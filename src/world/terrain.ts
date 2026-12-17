@@ -11,24 +11,26 @@ export type Mix = { packed: number, worn: number, soil: number }
 // sides of a seam give arbitrary brush layouts the same joins as the study.
 export class Terrain {
   readonly width: number
+  readonly height: number
   readonly values: Uint8Array
   private readonly weights: Float32Array
 
-  constructor(readonly side: number, seed: (x: number, y: number) => Material) {
+  constructor(readonly side: number, seed: (x: number, y: number) => Material, readonly rows = side) {
     this.width = side * CELLS
-    this.values = Uint8Array.from({length: this.width ** 2}, (_, i) =>
+    this.height = rows * CELLS
+    this.values = Uint8Array.from({length: this.width * this.height}, (_, i) =>
       seed((i % this.width + .5) / CELLS, (Math.floor(i / this.width) + .5) / CELLS))
     this.weights = new Float32Array(this.values.length * 3)
-    this.smooth(0, 0, this.width)
+    this.smooth(0, 0, Math.max(this.width,this.height))
   }
 
   private index(x: number, y: number) {
     const clamp = (n: number) => Math.min(this.width - 1, Math.max(0, n))
-    return clamp(y) * this.width + clamp(x)
+    return Math.min(this.height-1, Math.max(0,y)) * this.width + clamp(x)
   }
 
   private smooth(left: number, top: number, size: number) {
-    for (let y = Math.max(0,top); y < Math.min(this.width, top + size); y++) {
+    for (let y = Math.max(0,top); y < Math.min(this.height, top + size); y++) {
       for (let x = Math.max(0,left); x < Math.min(this.width, left + size); x++) {
         const i = 3 * this.index(x,y)
         this.weights.fill(0,i,i+3)
@@ -59,7 +61,7 @@ export class Terrain {
 
   // Return the complete prior patch so undo can restore a partial trail.
   paint(x: number, y: number, brush: Material | Uint8Array): Patch {
-    if (![x,y].every(n => Number.isInteger(n) && n >= 0 && n < this.side))
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= this.side || y >= this.rows)
       throw new RangeError('Tile outside field')
     const values = new Uint8Array(CELLS ** 2)
     for (let i = 0; i < values.length; i++) {

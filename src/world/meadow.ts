@@ -7,20 +7,20 @@ export const BASES = ['grass_base_01', 'grass_base_02', 'grass_base_03', 'grass_
 export const PLANTS = ['tuft', 'flower'].flatMap(kind =>
   Array.from({ length: 5 }, (_, i) => `grass_${kind}_0${i + 1}`))
 
-function randomStream(seed: number) {
+export function randomStream(seed: number) {
   return () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
     return seed / 4294967296
   }
 }
 
-export function makeTerrain() {
+export function makeTerrain(columns = SIDE, rows = SIDE) {
   const random = randomStream(1478)
-  return Array.from({ length: SIDE ** 2 }, (_, i) => {
+  return Array.from({ length: columns * rows }, (_, i) => {
     const roll = random()
     const id = roll < .4 ? 0 : roll < .7 ? 1 : roll < .88 ? 2 : 3
     return {
-      x: (i % SIDE) * TILE, y: Math.floor(i / SIDE) * TILE, id,
+      x: (i % columns) * TILE, y: Math.floor(i / columns) * TILE, id,
       dx: Math.floor(random() * TILE), dy: Math.floor(random() * TILE),
     }
   })
@@ -88,8 +88,8 @@ export function makeDetails(field: ReturnType<typeof makeField>) {
   return details
 }
 
-export function cameraAxis(center: number, pixels: number, zoom: number) {
-  const span = EXTENT * zoom
+export function cameraAxis(center: number, pixels: number, zoom: number, extent = EXTENT) {
+  const span = extent * zoom
   if (pixels >= span) return Math.round((pixels - span) / 2)
   return Math.min(0, Math.max(pixels - span, Math.round(pixels / 2 - center * zoom)))
 }

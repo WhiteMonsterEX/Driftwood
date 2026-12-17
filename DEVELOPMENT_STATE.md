@@ -11,6 +11,8 @@ Resume at the next unchecked phase after reading this log and the Git history.
 
 - 2. Preserved the original references and approved Earth atlases. Reviewed 36 tree designs plus four bloom variants, 20 wood and obstacle frames and 28 understory cutouts. Corrected paper edges and label spill. Exported and validated 120 component PNGs and their packed atlas. All 16 asset tests passed.
 
+- 3. The 120 × 80 generator passed strict types and 16 unit tests, including three seeds, every species and stage, route continuity, obstacle clearance, habitat and deterministic replay. Fixed a footprint rounding discrepancy.
+
 <!-- phase -->
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 
