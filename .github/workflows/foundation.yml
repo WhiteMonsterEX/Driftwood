@@ -1,7 +1,7 @@
 name: Validate and publish
 on:
   push:
-    branches: [develop, main]
+    branches: [develop, main, 'release/v*']
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
@@ -33,10 +33,56 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Check types, lint, unit tests, assets, build and browsers
         run: npm run check
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+      - name: Upload tested static files for release staging
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: tested-site
+          path: dist/
+          if-no-files-found: error
+      - name: Verify staged site against the tested build
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+        run: |
+          cmp index.html dist/index.html
+          diff -qr published dist/published
+
+  stage:
+    needs: validate
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tested-site
           path: dist
+      - name: Stage only the validated site on the release branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="v$(jq -r .version package.json)"
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "release/$version"
+          git merge-base --is-ancestor origin/main HEAD
+          if git show-ref --verify --quiet "refs/tags/$version"; then
+            echo "Release tag already exists"
+            exit 1
+          fi
+          git rm -r --ignore-unmatch -- published
+          cp -R dist/published published
+          cp dist/index.html index.html
+          git add -- index.html published
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Stage tested Pages build for $version"
+            git push origin "HEAD:$GITHUB_REF"
+          fi
 
   tag:
     needs: validate
@@ -62,22 +108,31 @@ jobs:
             git push origin "refs/tags/$tag"
           fi
 
-  deploy:
+  verify-pages:
     needs: tag
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      contents: read
     steps:
-      - name: Deploy validated build
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      - name: Check published entry point
-        env:
-          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the branch-based Pages deployment
+        shell: bash
         run: |
-          curl --fail --location --retry 4 --silent --show-error "$PAGES_URL" -o index.html
-          grep -q '/Driftwood/assets/' index.html
+          set -euo pipefail
+          url="https://whitemonsterex.github.io/Driftwood/"
+          for attempt in {1..25}; do
+            if curl -fsSL --max-time 10 "$url?build=$GITHUB_SHA" -o "$RUNNER_TEMP/home" &&
+               cmp -s index.html "$RUNNER_TEMP/home"; then
+              for file in published/*; do
+                curl -fsSL --retry 3 "$url$file" -o "$RUNNER_TEMP/download"
+                cmp "$file" "$RUNNER_TEMP/download"
+              done
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Pages has not served the staged entry point'
+          exit 1

@@ -1,0 +1,80 @@
+# Asset processing and approval
+
+Run from the repository root using the Python environment in the README.
+The input catalog is assets/manifest.json. Inspect the existing marker recipe
+and tests/assets/test_pipeline.py for working examples.
+
+| Location under assets/ | Purpose |
+| --- | --- |
+| references/ | Approved direction and review references, never imported by the game |
+| source/ | Original PNG inputs preserved byte for byte |
+| temporary/ | Synthetic lab inputs only |
+| processed/ | Rebuildable PNG sheets and matching JSON metadata |
+| approved/ | Explicitly accepted PNGs, read-only to the processor |
+
+Only commit originals and references you have permission to distribute in this
+public repository. Preserve original layered work separately if the PNG is
+an export. Keep the four cataloged folders flat. Use lowercase snake_case.
+One source may feed multiple output recipes. Use test_ only for temporary
+output. No production art has been approved.
+
+## Build and check
+
+```sh
+python tools/assets.py build
+python tools/assets.py validate
+npm run test:assets
+```
+
+Build refreshes processed files only. Validate recomputes expected pixels
+in memory and checks files, dimensions, alpha, metadata and approved checksums
+without refreshing them. Both commands print a JSON report and return a
+nonzero status on errors. To save a report, redirect the Python command to
+a file outside assets/, for example `python tools/assets.py validate > review.log`.
+Review flags require human inspection even when validation passes.
+`python tools/fixture.py` reproduces the temporary input only. Run it only
+when intentionally changing or recovering that fixture.
+
+## Recipe fields
+
+Each processed entry requires name, from (source or temporary), input, size
+and alpha. Size is [width, height] per output frame. Alpha must be opaque
+(all pixels opaque) or transparent (at least one fully clear pixel and one
+visible pixel per frame). Additional fields apply in this order.
+
+1. Set cell to [width, height] to slice an evenly spaced source sheet.
+   Default is the whole image. Select zero-based row-major frames with
+   frames, for example [2, 0, 1]. A one-element list extracts one frame.
+2. Set crop to [x, y, width, height] within every cell. Set pad to
+   [left, top, right, bottom] in the output. The cropped region is resized
+   to the target size minus padding. Start at native size and use explicit
+   padding to avoid unintended scaling.
+3. Set resample to nearest (default), box, bilinear, hamming, bicubic or
+   lanczos. Color remapping is optional. Supply palette as a list of up to
+   256 hexadecimal RGB strings such as ["#204449", "#eed89a"]. Alpha is
+   preserved. Filtering can introduce unwanted edge colors.
+4. Supply offsets as one [dx, dy] pair per selected frame. Positive values
+   move right and down. Visible clipping fails. The shared anchor defaults
+   to the bottom center. Offsets align poses to that anchor.
+5. Set columns for an evenly packed sheet with complete rows. The default
+   places all selected frames in one row. The adjacent JSON records the
+   recipe, source checksum, decoded pixel checksum, sheet and frame sizes,
+   frame order, pivot, status and review warnings.
+
+## Review and promotion
+
+1. Obtain explicit visual reference approval before producing any final art.
+   Record the provenance and review decision. Keep the original unchanged.
+2. Build a candidate. Resolve errors and review warnings, particularly aspect
+   ratio changes, remapped colors and resampling. Inspect native pixels,
+   transparency, contact points, frame jitter, edge seams and adjacent scale.
+   The current lab is wired to the temporary marker only. A different sheet
+   needs a deliberate development-only import and frame configuration.
+3. After explicit acceptance, manually copy the accepted PNG into approved/
+   using a fresh versioned name. Add an approved entry with name, size
+   (full sheet dimensions), alpha and sha256 (lowercase file digest from
+   `sha256sum` or equivalent). Record the decision in DEVELOPMENT_STATE.md.
+   Never silently replace earlier revisions or copy a test fixture.
+4. Revalidate, run the release checks and review the diff. Only approved
+   production assets may enter future game imports. Revert references to
+   a previous approved revision if a regression appears.

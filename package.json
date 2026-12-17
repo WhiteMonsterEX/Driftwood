@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests *.ts --max-warnings 0",
+    "lint": "eslint src web tests *.ts --max-warnings 0",
     "test": "vitest run tests/unit",
     "test:assets": "python -m unittest discover -s tests/assets -v",
     "assets:validate": "python tools/assets.py validate",

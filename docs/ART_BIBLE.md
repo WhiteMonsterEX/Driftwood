@@ -1,0 +1,65 @@
+# Driftwood art bible · initial production standards
+
+Keep the world small and richly observed. Reclaiming and personalizing an
+overgrown homestead should be legible through changes in vegetation, paths
+and structures. Woodland gives way to wild grass, coastal meadow, a narrow
+shoreline and a worn lane toward town. Favor quiet rural warmth, weathered
+materials and subtle hints of mystery. The visual reference remains pending.
+The Foundation horizon and marker are technical fixtures only.
+
+## Native grid
+
+| Asset | Native pixels |
+| --- | --- |
+| Terrain tile | 32 × 32 |
+| Character | 24 × 40 |
+| Grass and flowers | 16 × 32 |
+| Crops | 32 × 32 |
+| Small environmental props | 32 × 32 |
+| Large rocks and bushes | Up to 64 × 64 |
+| Mature trees | About 96 × 128 |
+| Starter cottage | About 160 × 160 |
+| Inventory icons | 32 × 32 |
+
+One native pixel occupies one world pixel at 1×. A generated or scanned
+source can be much larger. Judge its clusters and silhouettes at native scale
+beside the character and a 32-pixel tile before approval. Multi-tile trees and
+buildings use the same pixel density. A mature tree is about three character
+heights and a cottage about five tiles wide. Reserve finer detail for still
+surfaces without mixing pixel sizes or adding subpixel outlines.
+
+## Composition and color
+
+- Use a fixed three-quarter top-down view. Show roofs, front walls and ground.
+  Keep verticals upright and tile edges on an orthogonal grid. Maintain one
+  camera angle and comparable visible ground depth across assets.
+- Favor moderately muted moss, sage, straw, weathered timber, sea glass and
+  slate blue. Use local value contrast to separate silhouettes. Reserve warm
+  highlights for points of attention. No final numeric palette is approved.
+- Default light comes from the upper left. Place compact cool contact shadows
+  at the base and cast shadows toward the lower right. Keep long or changing
+  shadows separable from sprites. Avoid baking a second light direction into art.
+- Terrain is opaque. Export cutouts as transparent PNG with clean zero-alpha
+  margins. Use crisp edges and reserve partial alpha for deliberate effects
+  such as translucent shadow. Inspect against light and dark backdrops.
+- Break up terrain borders with hand-placed clusters and compatible edge and
+  corner variants. Test repeated tiles and all seams at 1× and 3×. Keep
+  collision footprints legible under grass, shadows and decorative overlaps.
+
+## Placement and export
+
+Use top-left tile origins and a bottom-center ground point for standing
+sprites. Record a per-frame anchor in pixels from the top left. Align feet,
+trunks or foundations to it. Keep identical cell sizes and a stable pivot
+throughout an animation. Transparent padding preserves overhang. Verify frame
+order, baseline, silhouette and the loop seam.
+
+Draw terrain, ground details and shadows first. Sort objects by contact Y
+with a stable insertion order for ties. Separate foreground canopy or roof
+pieces when needed. Keep light and weather layers separate from interface
+elements. Use nearest filtering, integer zoom and whole-pixel positioning
+where practical. Inspect at 1× and enlarged integer steps without smoothing.
+
+Use lowercase ASCII snake_case PNG names such as terrain_meadow_edge_n.png.
+Reserve test_ for temporary assets. Record dimensions, origin and review status
+using the [asset workflow](ASSET_PIPELINE.md).

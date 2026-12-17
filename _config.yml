@@ -1,0 +1,15 @@
+# Branch-based Pages must serve only the staged production entry and its bundles.
+exclude:
+  - src
+  - web
+  - tools
+  - tests
+  - docs
+  - assets
+  - node_modules
+  - dist
+  - "*.md"
+  - "*.json"
+  - "*.ts"
+  - "*.txt"
+  - eslint.config.js

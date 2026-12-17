@@ -1,0 +1,55 @@
+# Working on Driftwood
+
+## Start and resume
+
+1. Read DEVELOPMENT_STATE.md, README.md and the relevant guides under docs.
+   Inspect git status, recent history, current branch, remote heads, tags and
+   applicable Actions runs. Read each existing file before modifying it.
+2. Resume at the last verified checkpoint. Compare pending changes with the
+   intended milestone and preserve owner edits and approved work. Never
+   discard a dirty working tree or restart a release because a tool timed out.
+3. If a command fails, record its exact failure, environment and last good
+   step. Diagnose it and try a justified recovery. Report persistent blockers
+   with remaining work. Never repeatedly regenerate or rebuild to mask errors.
+4. Respect the requested release boundary. Do not start the next milestone
+   without direction. Keep this repository and its history intact.
+
+## Engineering
+
+- Keep TypeScript strict. Use PascalCase for scene and class names, camelCase
+  for functions and variables, UPPER_SNAKE_CASE for shared constants and
+  lowercase snake_case for PNG files. Keep code grouped by responsibility.
+- Prefer small focused changes. Avoid unrelated rewrites, speculative systems
+  and new dependencies without a concrete use. Update package-lock.json with
+  npm and pin Python tooling. Document significant decisions and tradeoffs in
+  docs/ARCHITECTURE.md.
+- Preserve backward compatibility for published file formats, URLs and future
+  saves. Document and test migrations before introducing breaking changes.
+- Guard development imports with import.meta.env.DEV. Keep paths compatible
+  with /Driftwood/. Edit web/index.html and source modules. Root index.html
+  and published/ are generated release outputs only.
+- Prioritize visual consistency, stability, accessible controls, integer pixel
+  alignment and frame time on desktop and mobile. Inspect the actual browser
+  output after visual changes. Release listeners and timers with their scenes.
+- Never commit credentials, local configuration, tokens, private references
+  or secret values in logs, screenshots, tests, documentation or artifacts.
+  Keep automation permissions scoped to the jobs that need them.
+
+## Art and verification
+
+- Follow docs/ART_BIBLE.md and docs/ASSET_PIPELINE.md. Preserve original bytes
+  and provenance. Never automatically replace approved work or unnecessarily
+  regenerate accepted art. Obtain explicit reference approval before production
+  art and explicit asset approval before promotion. Keep fixtures visibly
+  temporary and outside production imports.
+- Add regression tests with fixes. From a clean install run npm run check
+  before release. Inspect CI for the exact candidate and ensure the staged
+  output matches its build. Stop promotion on any failure. Never describe
+  skipped, unavailable or unexecuted checks as passed.
+- Work on develop or a topic branch. Follow docs/DEVELOPMENT_WORKFLOW.md for
+  release staging, main promotion and rollback. Never force-push stable history,
+  move release tags or promote untested files. Confirm the prior stable tag.
+- At meaningful checkpoints update DEVELOPMENT_STATE.md with completed work,
+  evidence, limitations, pending steps and next milestone. Keep CHANGELOG.md
+  and relevant guides current. Distinguish local verification, remote CI,
+  staging, tagging and a verified live deployment.
