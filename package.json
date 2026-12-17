@@ -1,6 +1,6 @@
 {
   "name": "driftwood",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,7 @@
     "lint": "eslint src web tests *.ts --max-warnings 0",
     "test": "vitest run tests/unit",
     "test:assets": "python -m unittest discover -s tests/assets -v",
-    "assets:validate": "python tools/assets.py validate",
+    "assets:validate": "python tools/assets.py validate && python tools/woodland.py validate",
     "test:browser": "playwright test",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:assets && npm run assets:validate && npm run build && npm run test:browser"
   },

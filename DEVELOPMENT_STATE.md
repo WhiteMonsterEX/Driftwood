@@ -9,6 +9,8 @@ Resume at the next unchecked phase after reading this log and the Git history.
 
 - 1. Research completed. Checked the four profiles against forestry, extension and botanical sources. Reviewed hammock and pine photographs. See docs/SPECIES_CATALOG.md and docs/ENVIRONMENTAL_ECOLOGY.md.
 
+- 2. Preserved the original references and approved Earth atlases. Reviewed 36 tree designs plus four bloom variants, 20 wood and obstacle frames and 28 understory cutouts. Corrected paper edges and label spill. Exported and validated 120 component PNGs and their packed atlas. All 16 asset tests passed.
+
 <!-- phase -->
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 

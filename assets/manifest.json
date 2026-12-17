@@ -527,6 +527,24 @@
       ],
       "alpha": "transparent",
       "sha256": "665fa8a3dabbc7f3b318d2b6b283e2948499ca3d10a192d21b710fc65bade785"
+    },
+    {
+      "name": "earth_ground_v003.png",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": "opaque",
+      "sha256": "2482bb3f7bef6a5e87b6838460266da2ebadb6e539fa7e192e55f8cd9e5a033d"
+    },
+    {
+      "name": "earth_details_v003.png",
+      "size": [
+        128,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "a29c04de0b69cd4e3005065df6cf9c1a6363c9ed768b080f81a1fb1a321f9521"
     }
   ]
 }
