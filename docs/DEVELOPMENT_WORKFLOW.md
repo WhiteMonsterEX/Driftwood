@@ -29,8 +29,11 @@ excludes project sources if branch-based publishing is ever re-enabled.
    release where permitted. Sync develop with the resulting stable commit.
 5. On main the workflow repeats validation, checks the staged snapshot,
    packages dist/, creates the immutable version tag, explicitly deploys to
-   Pages and checks the live HTML and bundle bytes. Only staging and tagging
-   can write repository contents. Only deployment has Pages and OIDC write
+   Pages and checks the live HTML and bundle bytes. For versions with
+   docs/releases/vX.Y.Z.md, a main push publishes a GitHub Release after
+   live verification. The first line supplies its title, followed by a blank
+   line and the body. Existing releases are left alone. Only staging,
+   tagging and release publication have contents write permission. Only deployment has Pages and OIDC write
    permissions. Inspect the run and check the live site on desktop and mobile.
 
 The release branch is the pre-publication gate. No repository ruleset is

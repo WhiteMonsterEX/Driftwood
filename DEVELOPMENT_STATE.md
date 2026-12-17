@@ -1,5 +1,43 @@
 # Driftwood development state
 
+## v0.0.3 · Earth & Pathways · 2026-12-17
+
+The owner approved all four grass bases, five tufts and five flowers from
+[v0.0.2](https://github.com/WhiteMonsterEX/Driftwood/tree/v0.0.2) at
+65533f4. This is the stable recovery point. The 14 approved files match
+that tag's processed PNGs byte for byte. Original and historical files
+remain intact. Runtime grass references now use the approved copies.
+
+### Completed
+
+- Preserved the supplied WebP and extracted two candidate atlases. Documented
+  the source, crops and adjustments in the [asset guide](docs/ASSET_PIPELINE.md).
+- Built the 40 × 40 field with one main path, two trails and a fading spur.
+  88.57% of sampled terrain is path-free. The 948 plants and separate
+  decorations stay in place during terrain edits. Undo restores mixed tiles.
+- Inspected atlas frames and browser views at 1× through 4× with grid and
+  plant comparisons, including mobile rotation. Fixed spill from the sheet
+  background, green contamination, a repeated rock in the soil, overly
+  light track centers, repeated roots and sparse banks. Checked painted
+  islands and corners separately from the demonstration layout.
+
+### Verification and recovery
+
+Local npm ci and npm run check passed with strict types, lint, 12 Vitest,
+14 Python and 10 Playwright tests, catalog validation and production build.
+Transition tests exercise 32 directed joins and all 256 two-by-two material
+arrangements. The browser resource test initially flagged Phaser's temporary
+blob URL. Loading the atlas directly resolved it without changing that test.
+Mobile coverage is Chromium emulation. Physical devices remain untested.
+
+For the publication checkpoint, check the [release branch runs](https://github.com/WhiteMonsterEX/Driftwood/actions/workflows/foundation.yml?query=branch%3Arelease%2Fv0.0.3)
+for staging and the [main workflow](https://github.com/WhiteMonsterEX/Driftwood/actions/workflows/foundation.yml?query=branch%3Amain)
+for tag, deployment, live byte verification and [release notes](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.3).
+If interrupted, resume from the first incomplete gate per the
+[release procedure](docs/DEVELOPMENT_WORKFLOW.md). No subsequent milestone
+is authorized. After publication await owner visual review of dirt, wear,
+soil, transitions and ground decorations. Edits last only until reload.
+
 ## v0.0.2 · Grass integration test · 2026-12-17
 
 Previous stable tag v0.0.1 remains at b090086. The base de7ee75 includes

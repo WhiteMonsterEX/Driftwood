@@ -12,10 +12,15 @@ Evaluate 14 supplied candidates together at native density in a bounded
 20 × 20 study. Review the joins with the grid disabled, then assess texture,
 spacing, silhouettes and the intentional 7% grid at normal zoom.
 
+## v0.0.3 · Earth & Pathways
+
+Build on the approved grass with an editable 40 × 40 study of route
+hierarchy and automatic terrain transitions. See [world design](WORLD_DESIGN.md).
+
 ## Next decision · pending owner review
 
-Record the owner's assessment before promotion. The broader coastal
-reference and any further milestone need separate review and direction.
+Review the new earth surfaces, transitions, decorations and path hierarchy.
+Keep candidates separate until explicitly approved. Further scope is open.
 
 ## Longer direction
 

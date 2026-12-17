@@ -7,7 +7,7 @@ and tests/assets/test_pipeline.py for working examples.
 | Location under assets/ | Purpose |
 | --- | --- |
 | references/ | Approved direction and review references, never imported by the game |
-| source/ | Original PNG inputs preserved byte for byte |
+| source/ | Original PNG and WebP inputs preserved byte for byte |
 | temporary/ | Synthetic lab inputs only |
 | processed/ | Rebuildable PNG sheets and matching JSON metadata |
 | approved/ | Explicitly accepted PNGs, read-only to the processor |
@@ -16,7 +16,7 @@ Only commit originals and references you have permission to distribute in this
 public repository. Preserve original layered work separately if the PNG is
 an export. Keep the four cataloged folders flat. Use lowercase snake_case.
 One source may feed multiple output recipes. Use test_ only for temporary
-output. No production art has been approved.
+output. The v0.0.2 grass pack is approved.
 
 ## Build and check
 
@@ -78,10 +78,33 @@ from tools/grass.py before sheet processing.
   stem. The five flowers and tuft 05 have corrections. Other tufts retain
   their original pixels. All outputs retain native dimensions.
 
-GrassPreview is explicitly authorized to show these processed candidates for
-owner review. Keep the originals and metadata separate. Production game
-imports still require approval. Follow the [grid review](ART_BIBLE.md) after
-any recipe change. Automated edge and alpha tests cannot grant approval.
+The owner approved the 14 v0.0.2 outputs on 2026-12-17. Runtime imports
+use the versioned copies in approved/. Historical processed metadata still
+records the original candidate stage. The approved manifest entries and
+checksums identify the accepted files.
+
+## Earth sheet
+
+assets/source/earth_sheet.webp preserves the 1536 × 1024 supplied image
+byte for byte. The manifest pins its SHA-256. Only the named Earth recipes
+accept that WebP. tools/earth.py records the crop rectangles and mask rules.
+The regular build and validate commands reproduce both candidate PNGs.
+The preview explicitly loads them for review.
+
+| Atlas | Row-major frames | Purpose |
+| --- | --- | --- |
+| earth_ground | 0–3 | Packed bases with reduced vignetting |
+| earth_ground | 4–7 | Bare portions of the four worn tracks |
+| earth_ground | 8–9 | Dark patch and exposed earth with native grain |
+| earth_ground | 10–15 | Transition samples for grass edge color and grain |
+| earth_details | 0–3 | Small stones, pebble cluster, leaves and root |
+
+The sheet is a presentation image. The listed samples are normalized with
+box filtering and local exposure correction. The small dark swatch borrows
+grain from the first packed base. Details use transparent 32 × 32 frames,
+a centered anchor and a binary cutout mask. Keep the original WebP intact
+when revising crops. Rebuild only the affected candidates, then validate
+the full catalog. See [art review](ART_BIBLE.md) before promotion.
 
 ## Review and promotion
 

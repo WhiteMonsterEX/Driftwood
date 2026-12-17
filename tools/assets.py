@@ -9,8 +9,10 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 if __package__:
+    from .earth import extract
     from .grass import balance_grass, repair_mask
 else:
+    from earth import extract
     from grass import balance_grass, repair_mask
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -122,14 +124,24 @@ def process(root, spec, write):
     require(folder in ("source", "temporary"), "source or temporary input required")
     temporary = folder == "temporary"
     require(name.startswith("test_") == temporary, "reserve test_ for temporary assets")
-    source = file_in(root, folder, spec["input"])
+    if "earth" in spec:
+        require(folder == "source" and spec["input"] == "earth_sheet.webp", "invalid Earth source")
+        source = root / folder / spec["input"]
+        require(source.resolve() == source, "invalid Earth path")
+    else:
+        source = file_in(root, folder, spec["input"])
     dest = file_in(root, "processed", name)
     metadata = dest.with_suffix(".json")
     require(not metadata.is_symlink(), "invalid metadata path")
-    original = read_png(source)
     if "sourceSHA256" in spec:
         require(hashlib.sha256(source.read_bytes()).hexdigest() == spec["sourceSHA256"],
                 "original artwork changed")
+    if "earth" in spec:
+        with Image.open(source) as sheet:
+            require(sheet.format == "WEBP", "Earth source must be WebP")
+            original = extract(sheet.convert("RGB"), spec["earth"])
+    else:
+        original = read_png(source)
     if spec.get("balanceGrass"):
         original = balance_grass(original)
     if "maskEdits" in spec:

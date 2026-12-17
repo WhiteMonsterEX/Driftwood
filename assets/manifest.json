@@ -357,7 +357,176 @@
           28
         ]
       ]
+    },
+    {
+      "name": "earth_ground.png",
+      "from": "source",
+      "input": "earth_sheet.webp",
+      "sourceSHA256": "7b34b3b90c90e45fa270fff304c797493fc322db0aaa741c1a2555aefbe7bb65",
+      "earth": "ground",
+      "cell": [
+        32,
+        32
+      ],
+      "columns": 4,
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque"
+    },
+    {
+      "name": "earth_details.png",
+      "from": "source",
+      "input": "earth_sheet.webp",
+      "sourceSHA256": "7b34b3b90c90e45fa270fff304c797493fc322db0aaa741c1a2555aefbe7bb65",
+      "earth": "details",
+      "cell": [
+        32,
+        32
+      ],
+      "columns": 4,
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "alpha": "transparent"
     }
   ],
-  "approved": []
+  "approved": [
+    {
+      "name": "grass_base_01_v002.png",
+      "size": [
+        32,
+        32
+      ],
+      "alpha": "opaque",
+      "sha256": "757b9910d4a1dc6de359740c59fc55b398c4a5bf5ad1b7352b857033ea79adab"
+    },
+    {
+      "name": "grass_base_02_v002.png",
+      "size": [
+        32,
+        32
+      ],
+      "alpha": "opaque",
+      "sha256": "5d9e327e2503bf30205390e868bd14926c91ca6ffec74f33c0778bea19c8827a"
+    },
+    {
+      "name": "grass_base_03_v002.png",
+      "size": [
+        32,
+        32
+      ],
+      "alpha": "opaque",
+      "sha256": "8898826eea27e7cc3947d0ead6f349d8ebaccf329db9f83e83f94f6d27855d26"
+    },
+    {
+      "name": "grass_base_04_v002.png",
+      "size": [
+        32,
+        32
+      ],
+      "alpha": "opaque",
+      "sha256": "8678315b285bb68d1b016816329cb8702321fe1f067288f2e1db7898da2a1210"
+    },
+    {
+      "name": "grass_tuft_01_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "27055ce4ad85913b1b156a140d7c13a97d1d5cbab752043a9d3ebb31342d119e"
+    },
+    {
+      "name": "grass_tuft_02_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "ad45a6ea3b2f5ead616313d9856008c3eb3b6a47a259cfde3392ea01cb0ea4b1"
+    },
+    {
+      "name": "grass_tuft_03_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "fe89e1e819352f54778deb19712c53d53b27d79b5bdfb3ad910218c16e414c92"
+    },
+    {
+      "name": "grass_tuft_04_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "69ec3f289f4266e621dd71ab538035d676b89cd882d9e3f6deceb9a34b11e15a"
+    },
+    {
+      "name": "grass_tuft_05_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "a089a572fb730d1f0c6df9e2c0dfcbae2b148e89bf9dd3bc8edc93c34614216c"
+    },
+    {
+      "name": "grass_flower_01_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "9b1755d55dcea512e14a6e78077453b9885d702508ab67386f7b04c0c7fdc56b"
+    },
+    {
+      "name": "grass_flower_02_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "c8c352682d51fb7918b1052e9f36a22752a935fbf8f515122de8c146ca9f7566"
+    },
+    {
+      "name": "grass_flower_03_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "095dd813a64d1df80c3e6a654c641e3c73b34856de311b0b765760a31e5743d9"
+    },
+    {
+      "name": "grass_flower_04_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "cd80f03ec2f9f9a4e5269898bfb608ff55060a9eb39068b7aef869836471724b"
+    },
+    {
+      "name": "grass_flower_05_v002.png",
+      "size": [
+        16,
+        32
+      ],
+      "alpha": "transparent",
+      "sha256": "665fa8a3dabbc7f3b318d2b6b283e2948499ca3d10a192d21b710fc65bade785"
+    }
+  ]
 }

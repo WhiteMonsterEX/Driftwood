@@ -6,15 +6,20 @@ Driftwood is an original browser RPG about reclaiming an overgrown coastal
 homestead. The long-term setting connects woodland, wild meadows and shoreline
 to a small town along a worn path.
 
-[Open the grass preview](https://whitemonsterex.github.io/Driftwood/) ·
+[Open Earth & Pathways](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.2 · Grass integration test
+## v0.0.3 · Earth & Pathways
 
-Inspect the same 20 × 20 patch on every visit. Four weighted grass textures
-sit below an independent layer of five tufts and five flowers. All 14 supplied
-assets remain candidates pending visual review. This is a rendering study
-without gameplay or a production map.
+Explore a 40 × 40 grass and dirt study. One main path, two smaller trails
+and a fading footpath leave about 89% of the ground path-free. The owner
+approved the grass and vegetation from v0.0.2. Earth materials, edges and
+ground details await review. The controls below are temporary preview tools.
+
+Choose **Terrain** and a swatch, then tap or click a tile. Neighboring edges
+update automatically. **Done** or Escape returns to plant editing. Painting
+changes the ground only. A plant on a newly painted path stays where it was
+until you edit it. Reload to restore the demonstration layout.
 
 | Action | Control |
 | --- | --- |
@@ -64,4 +69,5 @@ an existing build locally.
 - [Contributor instructions](AGENTS.md) and [architecture](docs/ARCHITECTURE.md)
 - [Art bible](docs/ART_BIBLE.md) and [asset pipeline](docs/ASSET_PIPELINE.md)
 - [Release workflow and rollback](docs/DEVELOPMENT_WORKFLOW.md)
+- [World design](docs/WORLD_DESIGN.md)
 - [Roadmap](docs/ROADMAP.md)

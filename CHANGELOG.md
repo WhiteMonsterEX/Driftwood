@@ -1,5 +1,16 @@
 # Change log
 
+## v0.0.3 · Earth & Pathways · 2026-12-17
+
+- Preserved the 14 approved grass assets at their v0.0.2 checksums.
+- Added candidate packed dirt, worn path, exposed soil, edge samples and
+  separate stones, leaves and roots from the supplied WebP sheet.
+- Expanded the study to 40 × 40 with a winding track, two trails, one
+  disappearing footpath and clustered vegetation.
+- Added tile painting, local transition updates, undo and regression tests
+  for ordered material pairs, corners, touch input and exact frame recovery.
+- Added publication of versioned release notes after live verification.
+
 ## v0.0.2 · Grass integration test · 2026-12-17
 
 - Preserved all 14 original PNGs and documented repeatable tone and mask repairs.

@@ -1,0 +1,60 @@
+{
+  "frameSize": [
+    32,
+    32
+  ],
+  "anchor": [
+    0,
+    0
+  ],
+  "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "columns": 4,
+  "review": [
+    "Visual review required before approval"
+  ],
+  "sheetSize": [
+    128,
+    128
+  ],
+  "rgbaSHA256": "8a8d3d535d9a9a3923b184cf07600d86781171f09ba58901c3237485e08b914a",
+  "status": "candidate",
+  "recipe": {
+    "name": "earth_ground.png",
+    "from": "source",
+    "input": "earth_sheet.webp",
+    "sourceSHA256": "7b34b3b90c90e45fa270fff304c797493fc322db0aaa741c1a2555aefbe7bb65",
+    "earth": "ground",
+    "cell": [
+      32,
+      32
+    ],
+    "columns": 4,
+    "size": [
+      32,
+      32
+    ],
+    "anchor": [
+      0,
+      0
+    ],
+    "alpha": "opaque"
+  },
+  "sourceSHA256": "7b34b3b90c90e45fa270fff304c797493fc322db0aaa741c1a2555aefbe7bb65"
+}

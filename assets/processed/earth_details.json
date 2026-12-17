@@ -1,0 +1,48 @@
+{
+  "frameSize": [
+    32,
+    32
+  ],
+  "anchor": [
+    16,
+    16
+  ],
+  "frames": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "columns": 4,
+  "review": [
+    "Visual review required before approval"
+  ],
+  "sheetSize": [
+    128,
+    32
+  ],
+  "rgbaSHA256": "850f4bfba83d2b8c52bbfa8381b5d525c8db733ca217ebae7b1086cf7e838f39",
+  "status": "candidate",
+  "recipe": {
+    "name": "earth_details.png",
+    "from": "source",
+    "input": "earth_sheet.webp",
+    "sourceSHA256": "7b34b3b90c90e45fa270fff304c797493fc322db0aaa741c1a2555aefbe7bb65",
+    "earth": "details",
+    "cell": [
+      32,
+      32
+    ],
+    "columns": 4,
+    "size": [
+      32,
+      32
+    ],
+    "anchor": [
+      16,
+      16
+    ],
+    "alpha": "transparent"
+  },
+  "sourceSHA256": "7b34b3b90c90e45fa270fff304c797493fc322db0aaa741c1a2555aefbe7bb65"
+}

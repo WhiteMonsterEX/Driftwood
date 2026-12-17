@@ -66,7 +66,7 @@ test('grid affects only tile boundaries from 0 to 40 percent', async ({page}) =>
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
     const [x = 0,y = 0] = c.dataset.origin!.split(',').map(Number)
     const ctx = c.getContext('2d')!
-    return Array.from(ctx.getImageData(x+32,y+45,2,1).data)
+    return Array.from(ctx.getImageData(x+640,y+653,2,1).data)
   })
   const clear = await check()
   await page.keyboard.press('End')
@@ -79,7 +79,7 @@ test('grid affects only tile boundaries from 0 to 40 percent', async ({page}) =>
 test('a plant can be replaced, removed and restored without changing the ground', async ({page}) => {
   await openField(page)
   const canvas = page.locator('canvas')
-  const plant = makePlants().find(p => Math.abs(p.x-320) < 75 && Math.abs(p.y-320) < 75)!
+  const plant = makePlants().find(p => Math.abs(p.x-640) < 75 && Math.abs(p.y-640) < 75)!
   const [ox = 0, oy = 0] = (await canvas.getAttribute('data-origin'))!.split(',').map(Number)
   const position = { x: ox+plant.x*2, y: oy+(plant.y-7)*2 }
   await page.click('#plants')
@@ -128,5 +128,55 @@ test.describe('phone field', () => {
     await verifyPixels(page,4)
     await expect(page.locator('#opacity')).toBeInViewport({ratio:.99})
     expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
+  })
+})
+
+test('tile painting refreshes adjacent joins, preserves distant ground and undoes exactly', async ({page}) => {
+  await openField(page)
+  await page.click('#plants')
+  await page.click('#terrain')
+  const canvas = page.locator('canvas')
+  const [ox = 0,oy = 0] = (await canvas.getAttribute('data-origin'))!.split(',').map(Number)
+  const x = ox + 20*64, y = oy + 20*64
+  const sample = async () => canvas.evaluate(async (el: HTMLCanvasElement, {x,y}) => {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+    const ctx = el.getContext('2d')!
+    const patch = (dx: number, width: number) =>
+      Array.from(ctx.getImageData(x+dx,y,width,64).data).join(',')
+    return [patch(-16,16),patch(0,64),patch(64,16),patch(140,64)]
+  },{x,y})
+  const before = await sample()
+  const position = {x:x+32,y:y+32}
+  for (const k of [3,0,1,2]) {
+    await page.click('[data-brush="'+k+'"]')
+    const last = await sample()
+    await canvas.click({position})
+    const next = await sample()
+    expect(next[1] !== last[1]).toBe(true)
+    expect(next[0] !== last[0] || next[2] !== last[2]).toBe(true)
+    expect(next[3] === before[3]).toBe(true)
+    await verifyPixels(page,2)
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#brushes')).toBeHidden()
+  for (let i = 0; i < 4; i++) await page.click('#undo')
+  await expect(page.locator('#undo')).toBeDisabled()
+  expect(JSON.stringify(await sample()) === JSON.stringify(before)).toBe(true)
+})
+
+test.describe('touch terrain tools', () => {
+  test.use({ viewport: {width: 375, height: 740}, isMobile: true, hasTouch: true })
+  test('tap paints one tile and undo restores the original frame', async ({page}) => {
+    await openField(page)
+    await page.tap('#terrain')
+    await page.tap('[data-brush="3"]')
+    const original = await frame(page)
+    await page.locator('canvas').tap({position:{x:120,y:180}})
+    await expect(page.locator('#undo')).toBeEnabled()
+    expect(await frame(page) !== original).toBe(true)
+    await page.tap('#undo')
+    expect(await frame(page) === original).toBe(true)
+    await page.tap('#terrain')
+    await expect(page.locator('#brushes')).toBeHidden()
   })
 })

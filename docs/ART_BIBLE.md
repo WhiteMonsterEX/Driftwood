@@ -4,7 +4,10 @@ Keep the world small and richly observed. Reclaiming and personalizing an
 overgrown homestead should be legible through changes in vegetation, paths
 and structures. Woodland gives way to wild grass, coastal meadow, a narrow
 shoreline and a worn lane toward town. Favor quiet rural warmth, weathered
-materials and subtle hints of mystery. The visual reference remains pending.
+materials and subtle hints of mystery. The owner approved the four v0.0.2
+grass bases, five tufts and five flower sprites as the visual foundation.
+Keep their bytes, anchors, colors and pixel density unchanged. The earth
+sheet and its derivatives remain candidates.
 The Foundation horizon and marker are technical fixtures only.
 
 ## Native grid
@@ -42,6 +45,23 @@ repeating motifs. Restore the grid and vegetation to judge the composition at
 breaks that persist at 0%. Anchor this grass pack at (8, 31) within each
 16 × 32 frame, immediately below the last occupied row. Keep all four bases
 at 32 × 32. These review settings do not confer asset approval.
+
+## Earth and pathways
+
+**Paths should suggest destinations, not reveal every secret.**
+
+Follow the [route hierarchy](WORLD_DESIGN.md). Work in 32 × 32 cells.
+Reconstruct missing straight banks and inner and outer corners with shared
+pixel masks. Avoid hard squares, uniform outlines and identical edge stamps.
+Wear lightens the center. Lessen it near the grass, let earth show in small
+gaps and preserve irregular green margins. Retain the sheet's upper-left
+highlights. Keep stones, leaves and roots on a separate layer at native
+scale. Do not rotate the lighting or bake vegetation into the ground.
+
+Inspect repeated materials, every ordered pair on both axes, four-way
+junctions and islands at 1×–4×. Check with plants and grid independently
+hidden, then restore both. Pin approved versions before using them as input
+to future studies. The earlier grass approval does not extend to earth.
 
 ## Composition and color
 

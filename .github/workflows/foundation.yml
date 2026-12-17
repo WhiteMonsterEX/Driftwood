@@ -159,3 +159,31 @@ jobs:
           done
           echo 'Pages has not served the staged entry point'
           exit 1
+
+  release:
+    needs: verify-pages
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish release notes for the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(jq -r .version package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          notes="docs/releases/$tag.md"
+          test -f "$notes" || exit 0
+          if gh release view "$tag" >/dev/null 2>&1; then
+            exit 0
+          fi
+          title="$(head -n1 "$notes")"
+          test -n "$title"
+          tail -n +3 "$notes" > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --verify-tag --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
