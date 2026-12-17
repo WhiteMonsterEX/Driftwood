@@ -20,8 +20,8 @@ hierarchy and automatic terrain transitions. See [world design](WORLD_DESIGN.md)
 ## v0.0.4 · Roots & Wilderness
 
 Inspect the four woodland species, understory and deadwood across the
-expanded study. Earth & Pathways is approved. The next decision is owner
-review of the rendered woodland. No subsequent milestone is authorized.
+expanded study. Earth & Pathways is approved. The owner approved the woodland.
+Only the v0.0.4.1 shadow and transparency refinements await review.
 
 ## Longer direction
 

@@ -8,7 +8,7 @@ import type { Position } from '../world/spatial'
 import type { Terrain } from '../world/terrain'
 import { habitat, WIDTH, HEIGHT } from '../world/habitat'
 import { grid, paintTerrain, type View } from './meadow'
-import { inside, obstructs, opaque, fade } from './canopy'
+import { inside, obstructs, opaque, fade, MIN_OPACITY, branchPass } from './canopy'
 import { readPixels } from './earth'
 
 export const defaults = {terrain:true,trees:true,shadows:true,plants:true,details:true,density:false}
@@ -22,6 +22,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   const atlas=sources.get('woodland')!
   const pixels=readPixels(atlas)
   const shadows=shadowPass(atlas)
+  const branches=branchPass(atlas,pixels)
   const layers={...defaults}
   const fading=new Map<number,number>()
   let visible: Item[]=[]
@@ -83,14 +84,18 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     for (const o of visible) {
       if (o.layer==='detail') continue
       if (marker && !painted && o.y>=marker.y) pin()
-      sprite(o,o.key)
-      if (!o.species || o.stage<2) continue
+      if (!o.species || o.stage<2) {
+        sprite(o,o.key)
+        continue
+      }
       const hit=!!marker && obstructs(o,marker,pixels,atlas.width)
       const a=fade(fading.get(o.id)??1,hit,delta)
       if (hit) blocked.push(o.id)
       if (a!==1) fading.set(o.id,a)
       else fading.delete(o.id)
-      if (a!==(hit?.38:1)) changing=true
+      if (a!==(hit ? MIN_OPACITY : 1)) changing=true
+      if (a===1) sprite(o,o.key)
+      else branches(ctx,o,a)
       ctx.globalAlpha=a
       sprite(o,o.key+'_crown')
       ctx.globalAlpha=1

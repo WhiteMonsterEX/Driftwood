@@ -1,5 +1,11 @@
 # Change log
 
+## v0.0.4.1 · Woodland Refinement · 2026-12-17
+
+- Connected projected tree shade to the root pivot and darkened ground contact.
+- Matched upper branch opacity to the 40% crown fade with a gradual return
+  to solid roots. Preserved approved assets, placement and hit tests.
+
 ## v0.0.4 · Roots & Wilderness · 2026-12-17
 
 - Pinned the approved v0.0.3 ground and detail atlases.

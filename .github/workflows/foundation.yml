@@ -71,8 +71,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="v$(jq -r .version package.json)"
-          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="v$(jq -r '.version | sub("[+]"; ".")' package.json)"
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
           test "$GITHUB_REF_NAME" = "release/$version"
           git merge-base --is-ancestor origin/main HEAD
           if git show-ref --verify --quiet "refs/tags/$version"; then
@@ -105,8 +105,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
-          tag="v$(jq -r .version package.json)"
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$(jq -r '.version | sub("[+]"; ".")' package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             # Documentation and publisher repairs may redeploy identical release bytes.
             git merge-base --is-ancestor "refs/tags/$tag" "$GITHUB_SHA"
@@ -176,8 +176,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="v$(jq -r .version package.json)"
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$(jq -r '.version | sub("[+]"; ".")' package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
           notes="docs/releases/$tag.md"
           test -f "$notes" || exit 0
           if gh release view "$tag" >/dev/null 2>&1; then

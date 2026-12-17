@@ -23,7 +23,47 @@ export function obstructs(o: Item,p: Position,alpha: Uint8ClampedArray,width: nu
   return false
 }
 
+export const MIN_OPACITY=.4
 export function fade(current: number,blocked: boolean,ms: number) {
   const step=Math.min(50,ms)/310
-  return blocked ? Math.max(.38,current-step) : Math.min(1,current+step)
+  return blocked ? Math.max(MIN_OPACITY,current-step) : Math.min(1,current+step)
+}
+
+// Find the lowest substantial foliage row, ignoring dangling moss and twigs.
+// Broad crowns branch lower than the elevated crowns of older pines.
+export function branchLine(key: string,pixels: Uint8ClampedArray,stride: number) {
+  const f=frames[key+'_crown']!
+  const w=f[2]!, h=f[3]!
+  for (let y=Math.floor(h*.76);y>0;y--) {
+    const start=4*((f[1]!+y)*stride+f[0]!)+3
+    let covered=0
+    for (let x=0;x<w;x++) if (pixels[start+x*4]) covered++
+    if (covered>=w*.18) return y
+  }
+  return Math.floor(h*.5)
+}
+
+// One reusable scratch surface, only for trees actually transitioning or
+// occluding. The atlas partitions wood and leaves into disjoint pixels.
+export function branchPass(atlas: HTMLImageElement,pixels: Uint8ClampedArray) {
+  const lines=new Map<string,number>()
+  const buffer=document.createElement('canvas')
+  const wood=buffer.getContext('2d')!
+  return (ctx: CanvasRenderingContext2D,o: Item,a: number)=>{
+    const f=frames[o.key]!
+    const w=f[2]!,h=f[3]!
+    if (buffer.width<w) buffer.width=w
+    if (buffer.height<h) buffer.height=h
+    if (!lines.has(o.key)) lines.set(o.key,branchLine(o.key,pixels,atlas.width))
+    const ramp=wood.createLinearGradient(0,lines.get(o.key)!,0,h*.94)
+    ramp.addColorStop(0,'rgba(0,0,0,'+a+')')
+    ramp.addColorStop(1,'black')
+    wood.clearRect(0,0,w,h)
+    wood.drawImage(atlas,f[0]!,f[1]!,w,h,0,0,w,h)
+    wood.globalCompositeOperation='destination-in'
+    wood.fillStyle=ramp
+    wood.fillRect(0,0,w,h)
+    wood.globalCompositeOperation='source-over'
+    ctx.drawImage(buffer,0,0,w,h,o.x-f[4]!,o.y-f[5]!,w,h)
+  }
 }

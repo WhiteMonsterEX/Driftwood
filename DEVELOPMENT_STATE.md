@@ -1,5 +1,23 @@
 # Driftwood development state
 
+## v0.0.4.1 · Woodland Refinement · 2026-12-17
+
+The owner accepted the woodland art, proportions, distribution and terrain
+integration at v0.0.4 (9535ee8). Preserve that tag for recovery. The original
+candidate metadata remains intact. No asset, generator or collision changes.
+
+Connected compressed projections to the ground pivot, weighted shade by
+existing tree influence and added compact root contact. Crown and upper
+wood fade together to 40%. A per-design ramp keeps the roots solid.
+Reviewed [seed 42 comparisons](docs/reviews/v0.0.4.1/) across all species.
+Each test tree restored its initial pixels exactly. Stop after live verification
+for owner review of these two rendering changes.
+
+One clean local validation passed strict types, lint, 20 unit, 16 asset and
+13 browser checks, asset validation and the Vite build. On recovery, check
+release/v0.0.4.1 and main Actions before repeating any steps. The GitHub
+release job follows live byte verification.
+
 ## v0.0.4 · Roots & Wilderness · 2026-12-17
 
 Recovery tag v0.0.3 at a60e896 is preserved. The owner approved the existing

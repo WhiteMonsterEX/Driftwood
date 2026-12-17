@@ -153,6 +153,6 @@ Inspect gaps, thin branches and silhouettes at native scale before promotion.
 
 The atlas contains 36 tree designs, four extra blooming states, 32 matched
 crown layers, 20 timber and obstacle frames and 28 ground or understory
-frames. The two earliest stages are single cutouts. All 120 components are
-candidates. The scene imports one atlas. Archive future accepted revisions
-separately with checksums before switching runtime imports.
+frames. The two earliest stages are single cutouts. The owner approved the v0.0.4
+woodland. Preserve the atlas, frame data and original candidate metadata
+unchanged. Do not run the build command over these accepted files.

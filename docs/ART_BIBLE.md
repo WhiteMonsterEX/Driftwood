@@ -99,7 +99,7 @@ Use lowercase ASCII snake_case PNG names such as terrain_meadow_edge_n.png.
 Reserve test_ for temporary assets. Record dimensions, origin and review status
 using the [asset workflow](ASSET_PIPELINE.md).
 
-## Woodland candidates
+## Approved woodland artwork
 
 Use [regional ecology](ENVIRONMENTAL_ECOLOGY.md) and the
 [species catalog](SPECIES_CATALOG.md) as permanent companions. Preserve the

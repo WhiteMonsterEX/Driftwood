@@ -72,8 +72,9 @@ are walk-through. This is a geometry API, with no character or physics loop.
 
 Insert the marker at ground depth. Test its inner 7 × 16 area against the
 actual alpha pixels of each intervening crown. Fade intersecting layers toward
-38% and restore on exit. Limit the time step after stalls. The trunk, small
-unsplit juveniles and ground shadow stay solid. Selecting a tree exposes
+40% and restore on exit. Upper branches follow the crown. The wood mask
+returns to full opacity from the lower crown to the root flare. Limit the
+time step after stalls. Roots, unsplit juveniles and shadows stay solid. Selecting a tree exposes
 species, maturity and design index. Hide trees to edit a covered plant.
 The density overlay visualizes habitat suitability for a stand, independent
 of the number of actual survivors.

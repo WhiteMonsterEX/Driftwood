@@ -9,11 +9,11 @@ to a small town along a worn path.
 [Open Roots & Wilderness](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.4 · Roots & Wilderness
+## v0.0.4.1 · Woodland Refinement
 
-Explore a 120 × 80 Coastal Plain woodland study. Grass, plants, earth and
-paths from earlier releases are approved. New woodland art awaits review.
-[Compare screenshots and performance](docs/reviews/v0.0.4/).
+Explore a 120 × 80 Coastal Plain woodland study. The owner approved the
+woodland art and placement. The revised tree shadows and synchronized
+branch fade await [visual review](docs/reviews/v0.0.4.1/).
 
 Open **Field guide** to jump to a region, change seed, isolate layers or
 inspect density. Tap a tree to identify its species and stage. Choose

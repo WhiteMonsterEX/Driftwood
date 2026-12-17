@@ -18,7 +18,9 @@ excludes project sources if branch-based publishing is ever re-enabled.
    The initial pre-release base was 4fc66b3.
 2. Update package.json, its lockfile, visible version, change log and state
    on develop. Resolve validation failures. Push the tested commit to
-   release/vX.Y.Z matching the package version. Never reuse a stable tag.
+   release/vX.Y.Z matching the package version. For a four-part patch use
+   npm metadata X.Y.Z+N, which maps to release/vX.Y.Z.N and tag vX.Y.Z.N.
+   Never reuse a stable tag.
 3. On a release push, the validate job uploads dist/ only after all checks
    pass. A separate contents-write job stages the artifact on that same
    release branch. It checks ancestry, version and tag availability, then
