@@ -54,3 +54,17 @@ it('connects the worn track from the north boundary to the south',()=>{
   expect(seen.size).toBe(field.values.filter(k=>k===2).length)
   expect([...seen].some(i=>i>=field.values.length-field.width)).toBe(true)
 })
+
+it('skips blending only where interpolation cannot reach any earth sample',()=>{
+  for (let ty=0;ty<field.rows;ty++) for (let tx=0;tx<field.side;tx++) {
+    if(field.hasEarth(tx,ty)) continue
+    for(let y=0;y<=32;y+=4) for(let x=0;x<=32;x+=4) {
+      const m=field.sample(tx*32+x,ty*32+y)
+      if(m.worn+m.soil+m.packed) throw Error('Missed earth at '+[tx,ty])
+    }
+  }
+  const patch=field.paint(0,0,3)
+  expect(field.hasEarth(1,1)).toBe(true)
+  field.paint(0,0,patch.values)
+  expect(field.hasEarth(1,1)).toBe(false)
+})

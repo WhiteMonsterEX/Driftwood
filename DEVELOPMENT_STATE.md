@@ -15,6 +15,8 @@ Resume at the next unchecked phase after reading this log and the Git history.
 
 - 4. Rendering complete. Typecheck, lint, 18 unit and 11 Chromium tests passed after fixing the Node JSON import. Verified alpha-mask occlusion and restoration, anchored sort, zoom, seed replay, layer switches, editing and rotation. Initial frames showed overly regular shadows and litter for phase 6 review.
 
+- 5. Measured a cold oak jump at 219.5 ms on desktop. Added a three-cell material guard, reused grass buffers and kept the 64-chunk limit. Rechecked 19 unit tests and matched all 14 desktop and emulated phone PNGs byte for byte. Cold desktop jump in the repeat was 88.5 ms. Recheck performance after art tuning.
+
 <!-- phase -->
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 

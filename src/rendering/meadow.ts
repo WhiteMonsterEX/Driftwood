@@ -12,7 +12,7 @@ const key = (x: number,y: number) => y*1024+x
 export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
   const cache = new Map<number,HTMLCanvasElement>()
   const texture = (k: string) => readPixels(scene.textures.get(k).getSourceImage() as HTMLImageElement)
-  const grass = BASES.map(texture)
+  const grass = BASES.map(k=>new Uint32Array(texture(k).buffer))
   const atlas = texture('earth')
   const tiles = makeTerrain(COLS,ROWS)
 
@@ -33,11 +33,12 @@ export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
     for (let j=0;j<SIZE;j+=TILE) for (let i=0;i<SIZE;i+=TILE) {
       const x=cx*SIZE+i, y=cy*SIZE+j
       const tile=tiles[y/TILE*COLS+x/TILE]!
-      const src=new Uint32Array(grass[tile.id]!.buffer)
+      const src=grass[tile.id]!
+      const earth=field.hasEarth(x/TILE,y/TILE)
       for (let v=0;v<TILE;v++) for (let u=0;u<TILE;u++) {
         const slot=(j+v)*SIZE+i+u
         data[slot]=src[((v-tile.dy)&31)*32+((u-tile.dx)&31)]!
-        shade(field,atlas,pixels,slot*4,x+u,y+v)
+        if (earth) shade(field,atlas,pixels,slot*4,x+u,y+v)
       }
     }
     ctx.putImageData(block,0,0)

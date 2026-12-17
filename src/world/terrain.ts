@@ -47,6 +47,17 @@ export class Terrain {
     }
   }
 
+  // Two cells for the kernel, one for interpolation. No earth sample in
+  // this halo means every pixel is unmodified grass, including after undo.
+  hasEarth(tx: number,ty: number) {
+    const right=Math.min(this.width,(tx+1)*CELLS+3)
+    const bottom=Math.min(this.height,(ty+1)*CELLS+3)
+    const left=Math.max(0,tx*CELLS-3)
+    for (let y=Math.max(0,ty*CELLS-3);y<bottom;y++)
+      for (let x=left;x<right;x++) if (this.values[y*this.width+x]) return true
+    return false
+  }
+
   sample(x: number, y: number): Mix {
     const px = x / STEP - .5, py = y / STEP - .5
     const ix = Math.floor(px), iy = Math.floor(py)

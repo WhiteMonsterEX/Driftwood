@@ -14,7 +14,8 @@ async function openField(page: Page) {
 async function frame(page: Page) {
   return page.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
-    return canvas.toDataURL()
+    const data=canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data.buffer))).join(',')
   })
 }
 
