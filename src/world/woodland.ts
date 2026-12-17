@@ -151,6 +151,7 @@ export function generate(seed: number,field: Terrain) {
       }
     }
   }
+  const shedding=randomStream(seed+583)
   for (const tree of items.slice()) {
     if (!tree.species || tree.stage<2) continue
     const pine=tree.species==='longleaf'||tree.species==='loblolly'
@@ -159,6 +160,8 @@ export function generate(seed: number,field: Terrain) {
       const x=tree.x+Math.floor((random()-.5)*tree.radius*1.7)
       const y=tree.y+Math.floor((random()-.35)*tree.radius)
       if (x<14 || y<14 || x>WIDTH-14 || y>HEIGHT-14 || field.sample(x,y).worn>.42) continue
+      // Leave quiet ground between occasional pockets of litter.
+      if (shedding()>(i<2?.27:.23) || index.near(x,y,23).some(o=>o.layer==='detail')) continue
       const key=i<2?litter:pine?'cones':tree.species==='oak'?'acorns':'twigs'
       add(x,y,key,'detail').host=tree.id
     }

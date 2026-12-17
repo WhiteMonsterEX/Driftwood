@@ -16,8 +16,9 @@ it('keeps corridors clear and supports all species and ages across seeds',()=>{
   for (const seed of [17,42,91]) {
     const {items}=generate(seed,field)
     const trees=items.filter(o=>o.species)
-    console.log(seed,items.length,trees.length,SPECIES.map(s=>trees.filter(o=>o.species===s).length),
-      [...new Set(items.filter(o=>o.layer==='wood').map(o=>o.key))].sort())
+    expect(items.some(o=>o.key==='shelf')).toBe(true)
+    expect(trees.filter(o=>o.key.endsWith('_flower')).length).toBeLessThan(
+      trees.filter(o=>o.species==='magnolia').length*.15)
     expect(items.every(o=>o.layer==='plant'||o.key.startsWith('earth')||frames[o.key])).toBe(true)
     expect(items.filter(o=>o.rx).every(o=>!onRoute(field,o.x,o.y,o.rx,o.ry))).toBe(true)
     expect(items.filter(o=>o.layer==='wood'||o.species).every(o=>!habitat(o.x,o.y,seed).reserve)).toBe(true)

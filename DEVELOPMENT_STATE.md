@@ -17,6 +17,8 @@ Resume at the next unchecked phase after reading this log and the Git history.
 
 - 5. Measured a cold oak jump at 219.5 ms on desktop. Added a three-cell material guard, reused grass buffers and kept the 64-chunk limit. Rechecked 19 unit tests and matched all 14 desktop and emulated phone PNGs byte for byte. Cold desktop jump in the repeat was 88.5 ms. Recheck performance after art tuning.
 
+- 6. Browser QA complete on seeds 42, 17 and 91. Reduced piled litter, projected actual silhouettes into a shared shadow mask and inspected the corrected views. Both new decoration and touch tests passed. See docs/reviews/v0.0.4 for screenshots, timing and limitations. Added optional shared wind and rendering slots without enabling simulation.
+
 <!-- phase -->
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 

@@ -1,3 +1,5 @@
+import type { Environment } from './environment'
+import { shadowPass } from './shadows'
 import type Phaser from 'phaser'
 import { frames } from '../data/woodland'
 import { BASES, PLANTS } from '../world/meadow'
@@ -10,7 +12,7 @@ import { inside, obstructs, opaque, fade } from './canopy'
 import { readPixels } from './earth'
 
 export const defaults = {terrain:true,trees:true,shadows:true,plants:true,details:true,density:false}
-export function createView(scene: Phaser.Scene,field: Terrain) {
+export function createView(scene: Phaser.Scene,field: Terrain,environment?: Environment) {
   const terrain=paintTerrain(scene,field)
   const surface=scene.textures.createCanvas('field',2,2)!
   const image=scene.add.image(0,0,'field').setOrigin(0)
@@ -19,6 +21,7 @@ export function createView(scene: Phaser.Scene,field: Terrain) {
     [k,scene.textures.get(k).getSourceImage() as HTMLImageElement]))
   const atlas=sources.get('woodland')!
   const pixels=readPixels(atlas)
+  const shadows=shadowPass(atlas)
   const layers={...defaults}
   const fading=new Map<number,number>()
   let visible: Item[]=[]
@@ -50,27 +53,21 @@ export function createView(scene: Phaser.Scene,field: Terrain) {
     ctx.clip()
     if (layers.terrain) terrain.draw(ctx,v)
     if (opacity) grid(ctx,v,opacity)
-    visible=world.index.query(v.x-110,v.y-56,v.x+v.w+110,v.y+v.h+176)
+    visible=world.index.query(v.x-110,v.y-74,v.x+v.w+110,v.y+v.h+176)
       .filter(o=>enabled(o) && (inside(o,v) || o.radius>0)).sort(depth)
     for (const id of fading.keys())
       if (!enabled(world.items[id]!) || !inside(world.items[id]!,v)) fading.delete(id)
-    for (const o of visible) if (o.layer==='detail') sprite(o,o.key)
-    if (layers.shadows) {
-      // A single filled path caps overlapping shadows at one exposure.
-      for (const contact of [false,true]) {
-        ctx.fillStyle=contact?'#141d1375':'#14241949'
-        ctx.beginPath()
-        for (const o of visible) {
-          if (!o.radius && !o.rx) continue
-          const r=contact?o.rx*1.34+1:o.radius*.93
-          if (r<2) continue
-          const x=o.x+(contact?1:r*.28),y=o.y+(contact?-1:r*.15)
-          ctx.moveTo(x+r,y)
-          ctx.ellipse(x,y,r,contact?o.ry+1:r*.52,0,0,Math.PI*2)
-        }
-        ctx.fill()
-      }
+    for (const o of visible) if (o.layer==='detail') {
+      if (o.key==='leaves' || o.key==='needles') ctx.globalAlpha=.56
+      sprite(o,o.key)
+      ctx.globalAlpha=1
     }
+    if (layers.plants && environment?.raisedGrass) {
+      ctx.save()
+      environment.raisedGrass(ctx,v,world,environment.wind)
+      ctx.restore()
+    }
+    if (layers.shadows) shadows(ctx,v,visible)
     let painted=false,changing=false
     function pin() {
       if (!marker) return
@@ -99,6 +96,11 @@ export function createView(scene: Phaser.Scene,field: Terrain) {
       ctx.globalAlpha=1
     }
     if (!painted) pin()
+    if (environment?.atmosphere) {
+      ctx.save()
+      environment.atmosphere(ctx,v,world,environment.wind)
+      ctx.restore()
+    }
     if (layers.density) {
       for (let x=Math.floor(v.x/32)*32;x<v.x+v.w;x+=32)
         for (let y=Math.floor(v.y/32)*32;y<v.y+v.h;y+=32) {
