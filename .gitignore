@@ -155,3 +155,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Driftwood development and verification
+.venv/
+__pycache__/
+*.pyc
+test-results/
+playwright-report/
+reports/

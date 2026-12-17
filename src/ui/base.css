@@ -1,0 +1,76 @@
+:root {
+  font: 14px system-ui, sans-serif;
+  color: #fcf2d6;
+  background: #102c32;
+  --edge: clamp(16px, 3.4vmin, 42px);
+  --rule: #e9d49a50;
+}
+* { box-sizing: border-box }
+body, h1, p { margin: 0 }
+#app { height: 100vh; height: 100dvh; position: relative; isolation: isolate }
+#viewport { position: absolute; inset: 0; z-index: -1; overflow: hidden }
+canvas { display: block; image-rendering: pixelated }
+#title {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  background: linear-gradient(180deg,#081a2280,transparent 38%);
+  pointer-events: none;
+}
+#title::after {
+  content: '';
+  position: absolute;
+  inset: var(--edge) var(--edge) calc(var(--edge) + 52px);
+  border: 1px solid var(--rule);
+}
+.compass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 13vh auto 2vh;
+  color: #f5cb89;
+  font: clamp(20px, 5vmin, 52px)/1 Georgia,serif;
+}
+.compass::before, .compass::after { content: ''; width: 7vmin; border-top: 1px solid #e7cc9170 }
+h1 {
+  font: 400 min(17vw, 17vh)/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.055em;
+  padding-right: .055em;
+  text-shadow: 0 3px 18px #0c343570;
+}
+#title p, footer span, .legend {
+  text-transform: uppercase;
+  font: 600 clamp(10px, 1.4vmin, 14px)/1.4 ui-monospace, monospace;
+  letter-spacing: .22em;
+}
+#title p { margin-top: 3vh; letter-spacing: .34em; color: #ffe0af }
+footer {
+  position: absolute;
+  inset: auto var(--edge) calc(var(--edge) * .55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #aac2bd;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: #132f34;
+  padding: 8px 14px;
+  min-height: 42px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button[aria-pressed=true], button:hover { color: #ffe2ae; border-color: #e7cc91 }
+button:focus-visible { outline: 2px solid #ffcd82; outline-offset: 2px }
+@media (max-height: 460px) {
+  .compass { margin-top: 8vh }
+  #title p { margin-top: 1.8vh }
+}
+@media (max-width: 380px) {
+  footer span { letter-spacing: .08em }
+  button { padding: 6px 9px }
+}

@@ -1,0 +1,16 @@
+.lab { display: flex; flex-direction: column; overflow: auto }
+.lab #viewport { position: relative; flex: 1; min-height: 160px; z-index: 0; contain: size }
+.lab header, .lab nav, .lab nav div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.lab header, .lab nav { padding: 16px var(--edge); justify-content: space-between }
+.lab strong { font: 24px Georgia,serif }
+.lab i { color: #e5ba74; margin: 0 5px }
+.lab output { font: 14px monospace; min-width: 3em; text-align: center; color: #b4cfbf }
+.lab .legend { padding: 0 var(--edge) 14px; color: #ffce88 }
+.lab nav { border-top: 1px solid var(--rule) }
+.lab button[aria-pressed=true] { background: #394e44 }
+.lab #zoom button { min-width: 44px; font-size: 18px }
+@media (max-width: 600px), (max-height: 500px) {
+  .lab header, .lab nav { padding: 8px 12px }
+  .lab button { font-size: 13px; padding: 6px 9px }
+  .lab .legend { padding: 0 12px 8px }
+}

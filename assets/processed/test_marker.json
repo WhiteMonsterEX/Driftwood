@@ -1,0 +1,43 @@
+{
+  "frameSize": [
+    32,
+    32
+  ],
+  "anchor": [
+    16,
+    28
+  ],
+  "frames": [
+    0,
+    1
+  ],
+  "columns": 2,
+  "review": [
+    "Visual review required before approval"
+  ],
+  "sheetSize": [
+    64,
+    32
+  ],
+  "rgbaSHA256": "14233926d6ea7541df41c70665521d70755e3b28b7a7e751a068f6b2000d1529",
+  "status": "temporary",
+  "recipe": {
+    "name": "test_marker.png",
+    "from": "temporary",
+    "input": "test_marker_strip.png",
+    "cell": [
+      32,
+      32
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "anchor": [
+      16,
+      28
+    ],
+    "alpha": "transparent"
+  },
+  "sourceSHA256": "f9999df9505c6f7da0bf990507814a8daf7926ed83ecc088388a047e191179f0"
+}

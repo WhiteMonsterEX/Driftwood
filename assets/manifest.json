@@ -1,0 +1,14 @@
+{
+  "processed": [
+    {
+      "name": "test_marker.png",
+      "from": "temporary",
+      "input": "test_marker_strip.png",
+      "cell": [32, 32],
+      "size": [32, 32],
+      "anchor": [16, 28],
+      "alpha": "transparent"
+    }
+  ],
+  "approved": []
+}
