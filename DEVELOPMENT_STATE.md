@@ -13,6 +13,8 @@ Resume at the next unchecked phase after reading this log and the Git history.
 
 - 3. The 120 × 80 generator passed strict types and 16 unit tests, including three seeds, every species and stage, route continuity, obstacle clearance, habitat and deterministic replay. Fixed a footprint rounding discrepancy.
 
+- 4. Rendering complete. Typecheck, lint, 18 unit and 11 Chromium tests passed after fixing the Node JSON import. Verified alpha-mask occlusion and restoration, anchored sort, zoom, seed replay, layer switches, editing and rotation. Initial frames showed overly regular shadows and litter for phase 6 review.
+
 <!-- phase -->
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 

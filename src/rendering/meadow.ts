@@ -1,44 +1,73 @@
 import type Phaser from 'phaser'
-import { painter } from './earth'
+import { readPixels, shade } from './earth'
 import type { Terrain } from '../world/terrain'
 import { TILE } from '../data/metrics'
-import { BASES, EXTENT, makeTerrain } from '../world/meadow'
+import { BASES, makeTerrain } from '../world/meadow'
+import { COLS, ROWS, WIDTH, HEIGHT } from '../world/habitat'
 
-// Copy four wrapped sections per tile at native resolution. No interpolation,
-// rotation, extra art or per-frame texture edits.
-export function paintTerrain(scene: Phaser.Scene, field: Terrain) {
-  const surface = scene.textures.createCanvas('meadow', EXTENT, EXTENT)!
-  const ctx = surface.context
-  ctx.imageSmoothingEnabled = false
-  for (const { id, x, y, dx, dy } of makeTerrain()) {
-    const image = scene.textures.get(BASES[id]!).getSourceImage() as HTMLImageElement
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(x, y, TILE, TILE)
-    ctx.clip()
-    for (const ox of [dx, dx - TILE]) {
-      for (const oy of [dy, dy - TILE]) ctx.drawImage(image, x + ox, y + oy)
+export type View = { x: number, y: number, w: number, h: number }
+const SIZE = 256
+const key = (x: number,y: number) => y*1024+x
+
+export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
+  const cache = new Map<number,HTMLCanvasElement>()
+  const texture = (k: string) => readPixels(scene.textures.get(k).getSourceImage() as HTMLImageElement)
+  const grass = BASES.map(texture)
+  const atlas = texture('earth')
+  const tiles = makeTerrain(COLS,ROWS)
+
+  function chunk(cx: number,cy: number) {
+    const id=key(cx,cy)
+    const hit=cache.get(id)
+    if (hit) {
+      cache.delete(id)
+      cache.set(id,hit)
+      return hit
     }
-    ctx.restore()
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=SIZE
+    const ctx=canvas.getContext('2d')!
+    const block=ctx.createImageData(SIZE,SIZE)
+    const pixels=block.data
+    const data=new Uint32Array(pixels.buffer)
+    for (let j=0;j<SIZE;j+=TILE) for (let i=0;i<SIZE;i+=TILE) {
+      const x=cx*SIZE+i, y=cy*SIZE+j
+      const tile=tiles[y/TILE*COLS+x/TILE]!
+      const src=new Uint32Array(grass[tile.id]!.buffer)
+      for (let v=0;v<TILE;v++) for (let u=0;u<TILE;u++) {
+        const slot=(j+v)*SIZE+i+u
+        data[slot]=src[((v-tile.dy)&31)*32+((u-tile.dx)&31)]!
+        shade(field,atlas,pixels,slot*4,x+u,y+v)
+      }
+    }
+    ctx.putImageData(block,0,0)
+    cache.set(id,canvas)
+    if (cache.size>64) cache.delete(cache.keys().next().value!)
+    return canvas
   }
-  const paint = painter(field, ctx, scene.textures.get('earth').getSourceImage() as HTMLImageElement)
-  const redraw = (x?: number,y?: number) => {
-    paint(x,y)
-    surface.refresh()
+
+  return {
+    draw(ctx: CanvasRenderingContext2D,v: View) {
+      for (let y=Math.max(0,Math.floor(v.y/SIZE));y*SIZE<Math.min(HEIGHT,v.y+v.h);y++)
+        for (let x=Math.max(0,Math.floor(v.x/SIZE));x*SIZE<Math.min(WIDTH,v.x+v.w);x++)
+          ctx.drawImage(chunk(x,y),x*SIZE,y*SIZE)
+    },
+    redraw(tx: number,ty: number) {
+      for (let y=ty-1;y<=ty+1;y++) for (let x=tx-1;x<=tx+1;x++)
+        cache.delete(key(Math.floor(x*TILE/SIZE),Math.floor(y*TILE/SIZE)))
+    },
+    count: () => cache.size,
   }
-  redraw()
-  return { ground: scene.add.image(0, 0, 'meadow').setOrigin(0), redraw }
 }
 
-export function drawGrid(scene: Phaser.Scene) {
-  const grid = scene.add.graphics().fillStyle(0x182713)
-  for (let n = TILE; n < EXTENT; n += TILE) {
-    grid.fillRect(n, 0, 1, EXTENT)
-    // Avoid double opacity at intersections.
-    for (let x = 0; x < EXTENT; x += TILE) {
-      const inset = x === 0 ? 0 : 1
-      grid.fillRect(x + inset, n, TILE - inset, 1)
-    }
-  }
-  return grid
+export function grid(ctx: CanvasRenderingContext2D,v: View,opacity: number) {
+  ctx.fillStyle='#182713'
+  ctx.globalAlpha=opacity
+  ctx.beginPath()
+  for (let x=Math.max(32,Math.ceil(v.x/32)*32);x<Math.min(WIDTH,v.x+v.w);x+=32)
+    ctx.rect(x,0,1,HEIGHT)
+  for (let y=Math.max(32,Math.ceil(v.y/32)*32);y<Math.min(HEIGHT,v.y+v.h);y+=32)
+    ctx.rect(0,y,WIDTH,1)
+  ctx.fill()
+  ctx.globalAlpha=1
 }

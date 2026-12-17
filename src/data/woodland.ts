@@ -1,4 +1,4 @@
-import atlas from '../../assets/woodland/frames.json'
+import atlas from '../../assets/woodland/frames.json' with { type: 'json' }
 
 export const frames: Record<string,number[]> = atlas.frames
 export const STAGES = ['Seedling','Sapling','Young','Mature','Old growth']

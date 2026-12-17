@@ -35,7 +35,7 @@ export function bindMeadow(canvas: HTMLCanvasElement, controls: Controls, signal
   }
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return
-    if (e.target instanceof HTMLInputElement) return
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
     const dir = directions[e.key.toLowerCase()]
     if (dir) controls.pan(dir[0]*32, dir[1]*32)
     else if (e.key === '+' || e.key === '=') controls.zoom(1)

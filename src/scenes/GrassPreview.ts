@@ -1,13 +1,18 @@
 import Phaser from 'phaser'
-import earth from '../../assets/processed/earth_ground.png'
-import details from '../../assets/processed/earth_details.png'
-import { makeField } from '../world/pathways'
+import earth from '../../assets/approved/earth_ground_v003.png'
+import details from '../../assets/approved/earth_details_v003.png'
+import atlas from '../../assets/woodland/woodland.png'
 import { TILE } from '../data/metrics'
+import { species, STAGES } from '../data/woodland'
 import type { Material } from '../world/terrain'
-import { BASES, EXTENT, PLANTS, SIDE, makeDetails, cameraAxis, makePlants } from '../world/meadow'
-import { paintTerrain, drawGrid } from '../rendering/meadow'
+import type { Position } from '../world/spatial'
+import { BASES, PLANTS, cameraAxis } from '../world/meadow'
+import { WIDTH, HEIGHT, COLS, ROWS } from '../world/habitat'
+import { generate, worldField, type Item } from '../world/woodland'
+import { createView } from '../rendering/woodland'
 import { bindMeadow } from '../input/meadow'
 import { mountMeadow } from '../ui/meadow'
+import { mountGuide } from '../ui/guide'
 
 const images = import.meta.glob('../../assets/approved/grass_*_v002.png', {
   import: 'default', eager: true, query: '?url',
@@ -15,121 +20,144 @@ const images = import.meta.glob('../../assets/approved/grass_*_v002.png', {
 const asset = (key: string) => images[`../../assets/approved/${key}_v002.png`]!
 
 export class GrassPreview extends Phaser.Scene {
+  private refresh?: (delta: number) => void
   preload() {
-    // Resolve the atlas directly from the same Pages URL used by the toolbar.
     this.load.imageLoadType = 'HTMLImageElement'
     this.load.image('earth', earth)
-    this.load.spritesheet('details',details,{frameWidth: TILE,frameHeight: TILE})
+    this.load.image('details',details)
+    this.load.image('woodland',atlas)
     for (const key of [...BASES, ...PLANTS]) this.load.image(key, asset(key))
   }
 
+  update(_time: number, delta: number) { this.refresh?.(delta) }
+
   create() {
-    if (!['earth','details',...BASES, ...PLANTS].every(key => this.textures.exists(key))) {
-      document.querySelector('#status')!.textContent = 'Missing terrain assets'
+    if (!['earth','details','woodland',...BASES,...PLANTS].every(key=>this.textures.exists(key))) {
+      document.querySelector('#status')!.textContent='Missing woodland assets'
       return
     }
     const controller = new AbortController()
     const camera = this.cameras.main.setOrigin(0).setBackgroundColor('#192622')
-    // Phaser 3.90 Canvas adds half a pixel to each sprite when rounding.
-    // Positions are already integers, so keep the exact native frame extent.
     camera.roundPixels = false
-    const field = makeField(SIDE)
-    const {ground, redraw} = paintTerrain(this,field)
-    const decorations = makeDetails(field).map(d => this.add.image(d.x,d.y,'details',d.frame))
-    const grid = drawGrid(this).setAlpha(.07)
-    const plants = makePlants(field)
-    const sprites = plants.map(p => this.add.image(p.x, p.y, p.kind)
-      .setOrigin(8 / 16, 31 / 32).setDepth(p.y))
-    const layer = this.add.container(0, 0, [ground, grid, ...decorations, ...sprites.sort((a,b) => a.depth-b.depth)])
-
-    const undo: (() => void)[] = []
-    let brush: Material | null = null
-    let zoom = 2
-    let showPlants = true
-    const canvas = this.game.canvas
-    const move = (x: number, y: number) => {
-      layer.setPosition(cameraAxis(x, camera.width, zoom), cameraAxis(y, camera.height, zoom))
-      layer.setScale(zoom)
-      canvas.dataset.origin = `${layer.x},${layer.y}`
+    const canvas=this.game.canvas
+    const field=worldField()
+    const view=createView(this,field)
+    let world=generate(42,field)
+    let marker: Position|null=null
+    let testing=false
+    let dirty=true
+    let ox=0,oy=0,zoom=2,opacity=.07
+    const undo: (()=>void)[]=[]
+    let brush: Material|null=null
+    const invalidate=()=>{ dirty=true }
+    this.refresh=delta=>{
+      if (dirty) dirty=view.draw(world,ox,oy,zoom,opacity,marker,delta)
     }
-    const center = () => move(EXTENT / 2, EXTENT / 2)
-    const pan = (dx: number, dy: number) =>
-      move((camera.width / 2 - layer.x + dx) / zoom, (camera.height / 2 - layer.y + dy) / zoom)
-    const changeZoom = (value: number) => {
-      const x = (camera.width / 2 - layer.x) / zoom
-      const y = (camera.height / 2 - layer.y) / zoom
-      zoom = Phaser.Math.Clamp(value, 1, 4)
-      move(x, y)
-      ui.sync(zoom, showPlants, undo.length)
+    const sync=()=>{
+      ui.sync(zoom,view.layers.plants,undo.length)
+      invalidate()
     }
-    const ui = mountMeadow(asset, controller.signal, {
-      zoom: changeZoom, center,
-      brush: value => { brush = value },
-      grid: value => grid.setAlpha(value / 100),
-      toggle: () => {
-        showPlants = !showPlants
-        sprites.forEach(s => s.setAlpha(showPlants ? 1 : 0))
-        ui.sync(zoom, showPlants, undo.length)
-      },
-      undo: () => {
-        const last = undo.pop()
-        last?.()
-        ui.sync(zoom, showPlants, undo.length)
-      },
+    const move=(x:number,y:number)=>{
+      ox=cameraAxis(x,camera.width,zoom,WIDTH)
+      oy=cameraAxis(y,camera.height,zoom,HEIGHT)
+      canvas.dataset.origin=ox+','+oy
+      invalidate()
+    }
+    const center=()=>move(WIDTH/2,HEIGHT/2)
+    const pan=(dx:number,dy:number)=>move((camera.width/2-ox+dx)/zoom,(camera.height/2-oy+dy)/zoom)
+    const changeZoom=(value:number)=>{
+      const x=(camera.width/2-ox)/zoom, y=(camera.height/2-oy)/zoom
+      zoom=Phaser.Math.Clamp(value,1,4)
+      move(x,y)
+      sync()
+    }
+    const ui=mountMeadow(asset,controller.signal,{
+      zoom:changeZoom,center,
+      brush:value=>{ brush=value },
+      grid:value=>{ opacity=value/100; invalidate() },
+      toggle:()=>{ view.layers.plants=!view.layers.plants; sync() },
+      undo:()=>{ undo.pop()?.(); sync() },
     })
-    bindMeadow(canvas, {
-      pan, center, zoom: step => changeZoom(zoom + step),
-      select: (x,y) => {
-        if (brush !== null) {
-          const tx = Math.floor((x-layer.x)/(zoom*TILE))
-          const ty = Math.floor((y-layer.y)/(zoom*TILE))
-          if (tx < 0 || ty < 0 || tx >= SIDE || ty >= SIDE) return
-          const patch = field.paint(tx,ty,brush)
-          if (patch.values.every(v => v === brush)) return
-          redraw(tx,ty)
-          undo.push(() => {
-            field.paint(tx,ty,patch.values)
-            redraw(tx,ty)
-          })
-          ui.sync(zoom,showPlants,undo.length)
+    const record=()=>{
+      canvas.dataset.seed=String(world.seed)
+      canvas.dataset.plants=String(world.items.filter(o=>o.layer==='plant').length)
+      canvas.dataset.total=String(world.items.length)
+    }
+    const guide=mountGuide({
+      layers:view.layers,invalidate,jump:move,
+      seed:n=>{
+        while (undo.length) undo.pop()!()
+        world=generate(n,field)
+        view.reset()
+        record()
+        sync()
+        guide.note('Seed '+n)
+      },
+      marker:on=>{testing=on;marker=null;invalidate()},
+    },controller.signal)
+
+    function edit(selected: Item) {
+      const original=selected.key
+      ui.edit(original,key=>{
+        if (key===original) return
+        undo.push(()=>{selected.key=original; selected.removed=false})
+        if (key) selected.key=key
+        else selected.removed=true
+        sync()
+      },selected.layer)
+    }
+
+    bindMeadow(canvas,{
+      pan,center,zoom:step=>changeZoom(zoom+step),
+      select:(x,y)=>{
+        guide.close()
+        guide.note()
+        const p={x:Math.floor((x-ox)/zoom),y:Math.floor((y-oy)/zoom)}
+        const tx=Math.floor(p.x/TILE),ty=Math.floor(p.y/TILE)
+        if (tx<0 || ty<0 || tx>=COLS || ty>=ROWS) return
+        if (testing) {
+          marker=p
+          invalidate()
           return
         }
-        if (!showPlants) return
-        let best = Math.max(12 * zoom, 20)
-        let hit: Phaser.GameObjects.Image | undefined
-        for (const sprite of sprites) {
-          if (!sprite.visible) continue
-          const d = Math.hypot(x-layer.x-sprite.x*zoom, y-layer.y-(sprite.y-7)*zoom)
-          if (d < best) { hit = sprite; best = d }
+        if (brush!==null) {
+          const patch=field.paint(tx,ty,brush)
+          if (patch.values.every(v=>v===brush)) return
+          view.redraw(tx,ty)
+          undo.push(()=>{field.paint(tx,ty,patch.values);view.redraw(tx,ty)})
+          sync()
+          return
         }
-        if (!hit) return
-        const selected = hit
-        ui.edit(selected.texture.key, key => {
-          if (key === selected.texture.key) return
-          const oldKey = selected.texture.key
-          undo.push(() => { selected.setTexture(oldKey).setVisible(true) })
-          if (key) selected.setTexture(key)
-          else selected.setVisible(false)
-          ui.sync(zoom, showPlants, undo.length)
-        })
+        const tree=view.hit(p,true)
+        if (tree?.species) {
+          guide.note(species[tree.species].name+' · '+STAGES[tree.stage]+' · '+tree.key.split('_')[1])
+          return
+        }
+        const hit=view.hit(p,false)
+        if (hit?.layer==='wood') {
+          guide.note(hit.key.replaceAll('_',' '))
+          return
+        }
+        if (hit) return edit(hit)
+        const nearby=world.index.near(p.x,p.y,30).filter(o=>!o.removed && (
+          ((o.layer==='plant'||o.layer==='floor') && view.layers.plants) ||
+          (o.layer==='detail' && view.layers.details)))
+        const dist=(o:Item)=>Math.hypot(o.x-p.x,o.y-(o.layer==='detail'?1:7)-p.y)
+        const item=nearby.sort((a,b)=>dist(a)-dist(b))[0]
+        if (item && dist(item)<Math.max(12,20/zoom)) edit(item)
       },
-    }, controller.signal)
-    // Keep the viewed position when the browser rotates or changes size.
-    let width = camera.width
-    let height = camera.height
-    const resize = () => {
-      move((width / 2 - layer.x) / zoom, (height / 2 - layer.y) / zoom)
-      width = camera.width
-      height = camera.height
+    },controller.signal)
+    let width=camera.width,height=camera.height
+    const resize=()=>{
+      move((width/2-ox)/zoom,(height/2-oy)/zoom)
+      width=camera.width
+      height=camera.height
     }
-    this.scale.on('resize', resize)
-    this.events.once('shutdown', () => {
-      controller.abort()
-      this.scale.off('resize', resize)
-    })
+    this.scale.on('resize',resize)
+    this.events.once('shutdown',()=>{controller.abort();this.scale.off('resize',resize)})
     center()
-    ui.sync(zoom, showPlants, 0)
-    canvas.dataset.plants = String(sprites.length)
-    document.body.dataset.scene = 'grass'
+    record()
+    sync()
+    document.body.dataset.scene='grass'
   }
 }

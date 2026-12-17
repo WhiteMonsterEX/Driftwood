@@ -1,4 +1,3 @@
-import { TILE } from '../data/metrics'
 import type { Terrain } from '../world/terrain'
 
 // Hash by world pixel so repainting a tile never shuffles its neighbours.
@@ -57,27 +56,11 @@ export function shade(field: Terrain, atlas: Uint8ClampedArray, pixels: Uint8Cla
   }
 }
 
-export function painter(field: Terrain, ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
+export function readPixels(image: HTMLImageElement) {
   const sheet = document.createElement('canvas')
   sheet.width = image.width
   sheet.height = image.height
   const source = sheet.getContext('2d')!
   source.drawImage(image,0,0)
-  const atlas = source.getImageData(0,0,image.width,image.height).data
-  const size = field.side*TILE
-  const base = ctx.getImageData(0,0,size,size)
-  return (tx?: number, ty?: number) => {
-    const left = tx === undefined ? 0 : Math.max(0,(tx-1)*TILE)
-    const top = ty === undefined ? 0 : Math.max(0,(ty-1)*TILE)
-    const right = tx === undefined ? size : Math.min(size,(tx+2)*TILE)
-    const bottom = ty === undefined ? size : Math.min(size,(ty+2)*TILE)
-    const region = ctx.createImageData(right-left,bottom-top)
-    for (let y = top; y < bottom; y++) {
-      const row = (y-top)*region.width*4
-      region.data.set(base.data.subarray((y*size+left)*4,(y*size+right)*4),row)
-      for (let x = left; x < right; x++)
-        shade(field,atlas,region.data,row+(x-left)*4,x,y)
-    }
-    ctx.putImageData(region,left,top)
-  }
+  return source.getImageData(0,0,image.width,image.height).data
 }

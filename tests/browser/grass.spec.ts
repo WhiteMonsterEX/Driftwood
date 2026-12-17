@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { makePlants } from '../../src/world/meadow'
+import { generate, worldField } from '../../src/world/woodland'
 
 const production = 'http://127.0.0.1:4173/Driftwood/'
 
@@ -66,7 +66,7 @@ test('grid affects only tile boundaries from 0 to 40 percent', async ({page}) =>
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
     const [x = 0,y = 0] = c.dataset.origin!.split(',').map(Number)
     const ctx = c.getContext('2d')!
-    return Array.from(ctx.getImageData(x+640,y+653,2,1).data)
+    return Array.from(ctx.getImageData(x+1920,y+1293,2,1).data)
   })
   const clear = await check()
   await page.keyboard.press('End')
@@ -79,7 +79,8 @@ test('grid affects only tile boundaries from 0 to 40 percent', async ({page}) =>
 test('a plant can be replaced, removed and restored without changing the ground', async ({page}) => {
   await openField(page)
   const canvas = page.locator('canvas')
-  const plant = makePlants().find(p => Math.abs(p.x-640) < 75 && Math.abs(p.y-640) < 75)!
+  const plant = generate(42,worldField()).items.find(p => p.layer==='plant' &&
+    Math.abs(p.x-1920) < 142 && Math.abs(p.y-1280) < 110)!
   const [ox = 0, oy = 0] = (await canvas.getAttribute('data-origin'))!.split(',').map(Number)
   const position = { x: ox+plant.x*2, y: oy+(plant.y-7)*2 }
   await page.click('#plants')
@@ -137,7 +138,7 @@ test('tile painting refreshes adjacent joins, preserves distant ground and undoe
   await page.click('#terrain')
   const canvas = page.locator('canvas')
   const [ox = 0,oy = 0] = (await canvas.getAttribute('data-origin'))!.split(',').map(Number)
-  const x = ox + 20*64, y = oy + 20*64
+  const x = ox + 60*64, y = oy + 40*64
   const sample = async () => canvas.evaluate(async (el: HTMLCanvasElement, {x,y}) => {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
     const ctx = el.getContext('2d')!
@@ -179,4 +180,40 @@ test.describe('touch terrain tools', () => {
     await page.tap('#terrain')
     await expect(page.locator('#brushes')).toBeHidden()
   })
+})
+
+test('tree inspection, marker fade and restoration, layers and reproducible plots', async ({page})=>{
+  await openField(page)
+  const c=page.locator('canvas')
+  const [ox=0,oy=0]=(await c.getAttribute('data-origin'))!.split(',').map(Number)
+  const position={x:ox+57*64,y:oy+39*64-104}
+  const before=await frame(page)
+  await c.click({position})
+  await expect(page.locator('#readout')).toContainText('Southern live oak')
+  await page.click('#open-guide')
+  await page.click('#marker')
+  await c.click({position})
+  await expect(c).toHaveAttribute('data-blocked','0')
+  await expect(c).toHaveAttribute('data-fading','1')
+  await page.waitForTimeout(330)
+  expect(await frame(page)!==before).toBe(true)
+  await page.click('#stop-marker')
+  await expect(c).toHaveAttribute('data-fading','0')
+  expect(await frame(page)===before).toBe(true)
+  await page.click('#open-guide')
+  for (const id of ['terrain','trees','details','plants','density','shadows']) {
+    await page.click('#show-'+id)
+    expect(await frame(page)!==before).toBe(true)
+    await page.click('#show-'+id)
+  }
+  await page.selectOption('#plot','1')
+  await expect(page.locator('#readout')).toHaveText('Oak hammock')
+  await page.keyboard.press('Home')
+  for (const n of [17,42]) {
+    await page.click('#open-guide')
+    await page.fill('#seed',String(n))
+    await page.click('#options form button')
+    await expect(c).toHaveAttribute('data-seed',String(n))
+    expect(await frame(page)===before).toBe(n===42)
+  }
 })
