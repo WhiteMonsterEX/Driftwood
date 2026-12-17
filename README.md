@@ -6,15 +6,19 @@ Driftwood is an original browser RPG about reclaiming an overgrown coastal
 homestead. The long-term setting connects woodland, wild meadows and shoreline
 to a small town along a worn path.
 
-[Open Earth & Pathways](https://whitemonsterex.github.io/Driftwood/) ·
+[Open Roots & Wilderness](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.3 · Earth & Pathways
+## v0.0.4 · Roots & Wilderness
 
-Explore a 40 × 40 grass and dirt study. One main path, two smaller trails
-and a fading footpath leave about 89% of the ground path-free. The owner
-approved the grass and vegetation from v0.0.2. Earth materials, edges and
-ground details await review. The controls below are temporary preview tools.
+Explore a 120 × 80 Coastal Plain woodland study. Grass, plants, earth and
+paths from earlier releases are approved. New woodland art awaits review.
+[Compare screenshots and performance](docs/reviews/v0.0.4/).
+
+Open **Field guide** to jump to a region, change seed, isolate layers or
+inspect density. Tap a tree to identify its species and stage. Choose
+**Test canopy fade**, tap beneath a crown and finish the test to restore it.
+Hide trees to reach covered plants and details. Applying a seed resets edits.
 
 Choose **Terrain** and a swatch, then tap or click a tile. Neighboring edges
 update automatically. **Done** or Escape returns to plant editing. Painting
@@ -28,7 +32,7 @@ until you edit it. Reload to restore the demonstration layout.
 | Zoom | 1× through 4× buttons or − and + |
 | Inspect seams | Hide plants with the eye button and set Grid to 0% |
 | Adjust grid | 0–40% slider, initially 7%. Arrow keys adjust a focused slider. |
-| Edit one plant | Click or tap it, then choose a replacement or Remove |
+| Edit one plant or detail | Click or tap it, then choose a replacement or Remove |
 | Restore | Undo in reverse order. Reload to reset the entire study. |
 
 ### Run locally
@@ -69,5 +73,6 @@ an existing build locally.
 - [Contributor instructions](AGENTS.md) and [architecture](docs/ARCHITECTURE.md)
 - [Art bible](docs/ART_BIBLE.md) and [asset pipeline](docs/ASSET_PIPELINE.md)
 - [Release workflow and rollback](docs/DEVELOPMENT_WORKFLOW.md)
-- [World design](docs/WORLD_DESIGN.md)
+- [World design](docs/WORLD_DESIGN.md) and [generation](docs/WORLD_GENERATION.md)
+- [Environmental ecology](docs/ENVIRONMENTAL_ECOLOGY.md) and [species](docs/SPECIES_CATALOG.md)
 - [Roadmap](docs/ROADMAP.md)

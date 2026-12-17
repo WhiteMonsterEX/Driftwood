@@ -1,5 +1,15 @@
 # Change log
 
+## v0.0.4 · Roots & Wilderness · 2026-12-17
+
+- Pinned the approved v0.0.3 ground and detail atlases.
+- Integrated 120 candidate components from the woodland references.
+- Expanded to 120 × 80 with seeded stands, a protected meadow, gaps,
+  forest-floor associations and four species in five visual stages.
+- Added spatial queries, terrain caching, ground-based depth, silhouette
+  shadows, canopy occlusion, seed and layer controls, and detail undo.
+- Recorded the research, screenshots and performance measurements.
+
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 
 - Preserved the 14 approved grass assets at their v0.0.2 checksums.

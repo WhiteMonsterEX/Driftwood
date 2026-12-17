@@ -6,8 +6,8 @@ and structures. Woodland gives way to wild grass, coastal meadow, a narrow
 shoreline and a worn lane toward town. Favor quiet rural warmth, weathered
 materials and subtle hints of mystery. The owner approved the four v0.0.2
 grass bases, five tufts and five flower sprites as the visual foundation.
-Keep their bytes, anchors, colors and pixel density unchanged. The earth
-sheet and its derivatives remain candidates.
+Keep their bytes, anchors, colors and pixel density unchanged. The owner also
+approved the v0.0.3 earth surfaces, transitions, paths and details.
 The Foundation horizon and marker are technical fixtures only.
 
 ## Native grid
@@ -61,7 +61,7 @@ scale. Do not rotate the lighting or bake vegetation into the ground.
 Inspect repeated materials, every ordered pair on both axes, four-way
 junctions and islands at 1×–4×. Check with plants and grid independently
 hidden, then restore both. Pin approved versions before using them as input
-to future studies. The earlier grass approval does not extend to earth.
+to future studies. Preserve the approved earth bytes and anchors.
 
 ## Composition and color
 
@@ -98,3 +98,21 @@ where practical. Inspect at 1× and enlarged integer steps without smoothing.
 Use lowercase ASCII snake_case PNG names such as terrain_meadow_edge_n.png.
 Reserve test_ for temporary assets. Record dimensions, origin and review status
 using the [asset workflow](ASSET_PIPELINE.md).
+
+## Woodland candidates
+
+Use [regional ecology](ENVIRONMENTAL_ECOLOGY.md) and the
+[species catalog](SPECIES_CATALOG.md) as permanent companions. Preserve the
+fixed angle and native density. The approximate tree target above permits
+species-specific proportions. Mature live oaks span 97–132 × 91–99 pixels,
+loblollies 59–74 × 133–140, longleaf pines 51–67 × 140–145 and magnolias
+78–101 × 94–98. Veteran forms can extend to 154 pixels wide or 162 high.
+Sizes compress vertical scale. Never upscale a seedling to represent age.
+
+Preserve oak spread, elevated pine crowns, longleaf grass and bottlebrush
+forms and the magnolia's glossy evergreen mass. Limit blossoms. Keep outer
+foliage, lower trunk, root flare and ground shadow separable when practical.
+Project shade down and right into a single mask, with compact contact shade
+under the obstacle. Use the frame's ground anchor, including asymmetric
+crowns. Keep edges crisp at all four zoom levels. See the
+[review captures](reviews/v0.0.4/) before any replacement or approval.

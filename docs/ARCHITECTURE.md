@@ -1,4 +1,4 @@
-# Architecture · v0.0.3
+# Architecture · v0.0.4
 
 ## Runtime
 
@@ -33,7 +33,13 @@ and centers any dimension smaller than its viewport.
 Independent seeded generators keep terrain reproducible across plant edits.
 The terrain picks bases 01–04 with probabilities 40%, 30%, 18% and 12%.
 Each tile wraps at an integer offset to interrupt repeating silhouettes.
-The 1280 × 1280 native base is retained for exact local repainting.
+The 3,840 × 2,560 field uses 256-pixel terrain chunks in a 64-entry
+least-recently-used cache (16 MiB of raw color data at capacity). A
+three-cell halo around each tile guards the earth sampling fast path.
+The viewport composites visible sprites from a spatial index and atlas
+onto one native Phaser texture. Redraws occur for changes and active
+fades. A shared shadow mask bounds overlap. See the
+[generation guide](WORLD_GENERATION.md) for layer order and optional passes.
 The scene loads the same atlas URL as the swatches via HTMLImageElement.
 The grid is independent of the terrain and avoids doubled intersections.
 Ground decorations sit below plants sorted by ground contact.
@@ -50,8 +56,8 @@ and vary sample positions, plus edge pixels from the reference sheet.
 Site-specific waypoints, width changes and patches live in pathways.ts.
 
 One brush edit replaces the selected tile's 16 samples, recomputes affected
-weights and repaints the tile and its eight neighbors, clipped at the map
-boundary. The renderer reads the original grass under each changed region.
+weights and evicts chunks touching the tile and its eight neighbors.
+Visible chunks rebuild on demand. The renderer reads the original grass under each changed region.
 Plants and decorations are independent of these pixels. Changes have a
 shared last-in-first-out undo stack. A terrain action retains the previous
 16 samples. Plant actions retain the sprite and its previous texture.

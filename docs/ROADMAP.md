@@ -17,10 +17,11 @@ spacing, silhouettes and the intentional 7% grid at normal zoom.
 Build on the approved grass with an editable 40 × 40 study of route
 hierarchy and automatic terrain transitions. See [world design](WORLD_DESIGN.md).
 
-## Next decision · pending owner review
+## v0.0.4 · Roots & Wilderness
 
-Review the new earth surfaces, transitions, decorations and path hierarchy.
-Keep candidates separate until explicitly approved. Further scope is open.
+Inspect the four woodland species, understory and deadwood across the
+expanded study. Earth & Pathways is approved. The next decision is owner
+review of the rendered woodland. No subsequent milestone is authorized.
 
 ## Longer direction
 

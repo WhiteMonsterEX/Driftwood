@@ -33,3 +33,11 @@ and turn the grid down to zero to check texture joins. Restore both to judge
 the composition. Edit isolated tiles, concave turns, islands and junctions,
 then undo in reverse order. This is a temporary layout for evaluating art
 and transitions. It establishes no final destinations or travel constraints.
+
+## Roots & Wilderness
+
+The 40 × 40 figures describe the earlier earth study. In the expanded
+120 × 80 study, preserve the route hierarchy, extend the worn road through
+the landscape, and leave broad unmarked areas to explore. Protect the
+southern meadow from woody obstacles. Follow the [generation guide](WORLD_GENERATION.md)
+and retain the permanent principle above across future layouts.

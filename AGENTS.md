@@ -53,3 +53,17 @@
   evidence, limitations, pending steps and next milestone. Keep CHANGELOG.md
   and relevant guides current. Distinguish local verification, remote CI,
   staging, tagging and a verified live deployment.
+
+## Permanent environmental guidance
+
+- Read docs/ENVIRONMENTAL_ECOLOGY.md, docs/SPECIES_CATALOG.md and
+  docs/WORLD_GENERATION.md alongside the art bible. Keep regional research,
+  stylized scale and placement weights distinct. Verify species claims before
+  naming cutouts. Avoid uniform seasonal changes across evergreens.
+- Preserve the approved v0.0.2 grass and v0.0.3 earth bytes. Owner approval
+  of a reference sheet is separate from acceptance of its rendered sprites.
+- Maintain ground pivots, separate canopy alpha, small obstacle footprints,
+  bounded caches and localized queries. Keep the underlying meadow intact.
+  Compare multiple seeds, all zooms and hidden layers in the actual browser.
+  Record physical device coverage separately from emulation. Save meaningful
+  verified checkpoints so recovery never requires regenerating approved art.

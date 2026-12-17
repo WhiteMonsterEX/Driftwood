@@ -19,7 +19,21 @@ Resume at the next unchecked phase after reading this log and the Git history.
 
 - 6. Browser QA complete on seeds 42, 17 and 91. Reduced piled litter, projected actual silhouettes into a shared shadow mask and inspected the corrected views. Both new decoration and touch tests passed. See docs/reviews/v0.0.4 for screenshots, timing and limitations. Added optional shared wind and rendering slots without enabling simulation.
 
-<!-- phase -->
+- 7. Final local gate passed. Clean npm ci, strict TypeScript, lint, 19 Vitest cases, 16 Python tests, both asset validators, Vite production build and 13 Playwright tests. Prior approved files are intact. For remote status check the Actions run for the staged revision, the v0.0.4 release and Pages. The release job requires successful live byte verification.
+
+### Review and recovery
+
+The release workflow records final remote status. If interrupted, inspect
+release/v0.0.4 and its Actions before retrying. If the [release](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.4)
+is published and the main workflow succeeded, stop for owner visual approval.
+Keep main and develop on the staged commit. Use the versioned previous tag
+for [rollback](docs/DEVELOPMENT_WORKFLOW.md). No later milestone is started.
+
+See [review notes](docs/reviews/v0.0.4/) for remaining limitations, including
+uncached camera jumps, approximate foliage masks and mobile emulation.
+Specific understory identities and seasonal imagery remain unconfirmed or
+absent. Earlier approval notes below describe the state at that release.
+
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 
 The owner approved all four grass bases, five tufts and five flowers from

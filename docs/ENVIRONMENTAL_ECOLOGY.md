@@ -32,3 +32,12 @@ Artistic direction determines composition.
 - Keep evergreen phenology species-specific. Reserve seasonal overlays and
   ground cover for a future pass. Frequent snow would need a separate climate
   decision. Keep motion, light and litter tied to common wind and canopy data.
+
+## Identification limits
+
+The supplied floor sheet supports broad fern forms, evergreen shrubs, a
+berry shrub, herbs, grasses, ground mushrooms and shelf fungi. Shapes alone
+do not securely identify Christmas fern, bracken, saw palmetto, yaupon
+holly or wax myrtle. Retain generic names until recognizable, reviewed art
+exists. Decorative examples such as the bright red mushroom were omitted.
+No separate frost, snow, dormant or full seasonal foliage set is supplied.

@@ -123,3 +123,36 @@ the full catalog. See [art review](ART_BIBLE.md) before promotion.
 4. Revalidate, run the release checks and review the diff. Only approved
    production assets may enter future game imports. Revert references to
    a previous approved revision if a regression appears.
+
+## Woodland sheets and approved terrain
+
+The owner subsequently approved both v0.0.3 earth atlases. Runtime uses
+versioned copies under approved/. The manifest pins them alongside the 14
+v0.0.2 grass assets. Preserve the historical review metadata.
+
+The separate woodland recipe in tools/woodland.py verifies SHA-256 for the
+original PNGs in assets/references/woodland/. Sheets 01–06 are oak,
+loblolly, longleaf, magnolia, deadwood and understory. The alternate oak
+reference is preserved unused. Source labels and display sizes are not
+native game dimensions.
+
+- `python tools/woodland.py validate` reconstructs the cutouts in memory and
+  checks packed pixels and frame metadata. Included in npm run check.
+- `python tools/woodland.py export` also writes 120 individual transparent
+  PNGs to reports/sprites for local inspection.
+- `python tools/woodland.py build` replaces only the candidate atlas and
+  frames.json in assets/woodland/. Use only for intentional recipe changes.
+  Frame fields are x, y, width, height, anchor X and anchor Y in pixels.
+
+Crop each sample separately, exclude neighboring labels and key pale and dark
+backgrounds separately. Normalize using alpha-aware box sampling, reduce
+saturation slightly, restore edge contrast and threshold alpha. Separate
+warm limbs and lower trunks from crowns. Use the root flare for horizontal
+alignment. Remap pale blossom pixels for matching green magnolia variants.
+Inspect gaps, thin branches and silhouettes at native scale before promotion.
+
+The atlas contains 36 tree designs, four extra blooming states, 32 matched
+crown layers, 20 timber and obstacle frames and 28 ground or understory
+frames. The two earliest stages are single cutouts. All 120 components are
+candidates. The scene imports one atlas. Archive future accepted revisions
+separately with checksums before switching runtime imports.
