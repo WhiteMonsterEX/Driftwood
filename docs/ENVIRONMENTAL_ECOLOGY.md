@@ -1,0 +1,34 @@
+# Environmental ecology
+
+Driftwood draws from the warm-temperate southeastern Atlantic and Gulf Coastal
+Plain. Its juxtaposition of habitats compresses geography and stand history.
+Randomness determines variation. Environmental conditions determine placement.
+Artistic direction determines composition.
+
+## Observations and design translation
+
+- The [NPS Cedar Point hammock](https://www.nps.gov/places/hammock.htm)
+  photograph shows a continuous uneven mass ending at low open vegetation.
+  [Cumberland Island](https://www.nps.gov/cuis/learn/nature/forests.htm)
+  provides maritime forest context. Group broad crowns, shade the forest
+  floor and interrupt the margin with low cover. Do not copy shoreline or
+  infer that every hammock species appears in the art.
+- The [Longleaf Alliance photographs](https://longleafalliance.org/what-is-longleaf/)
+  show long needles, gaps between high branches and a needle-covered floor
+  among distinct boles. Historical frequent fire helped keep many longleaf
+  systems open. Use space and low woody cover to depict that legacy. Do not
+  simulate ignition or assume every pine stand has the same history.
+- After disturbance, exposed sites can recruit sun-demanding pines.
+  Crowding limits recruitment, especially for longleaf. In sheltered areas
+  shade-tolerant hardwoods can establish, and canopy losses open new light
+  gaps. Use the [species catalog](SPECIES_CATALOG.md) as a guide. The map
+  is one plausible snapshot. Its weights and thresholds are artistic choices.
+- Mortality can leave standing snags, fractures, downed wood and eventually
+  fragments. Wet sheltered surfaces favor moss. Timber provides resources
+  for decomposers. Ground fungi may instead associate with living roots.
+  [Penn State Extension](https://extension.psu.edu/forest-mycology-101)
+  explains these distinct roles. Visual proximity is an environmental cue,
+  not proof of a species or fungal association.
+- Keep evergreen phenology species-specific. Reserve seasonal overlays and
+  ground cover for a future pass. Frequent snow would need a separate climate
+  decision. Keep motion, light and litter tied to common wind and canopy data.

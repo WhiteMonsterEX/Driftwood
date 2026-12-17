@@ -1,5 +1,15 @@
 # Driftwood development state
 
+## v0.0.4 · Roots & Wilderness · 2026-12-17
+
+Recovery tag v0.0.3 at a60e896 is preserved. The owner approved the existing
+terrain, transitions, grass, plants and ground details. The six woodland sheets
+set direction only. New in-world artwork awaits separate owner review.
+Resume at the next unchecked phase after reading this log and the Git history.
+
+- 1. Research completed. Checked the four profiles against forestry, extension and botanical sources. Reviewed hammock and pine photographs. See docs/SPECIES_CATALOG.md and docs/ENVIRONMENTAL_ECOLOGY.md.
+
+<!-- phase -->
 ## v0.0.3 · Earth & Pathways · 2026-12-17
 
 The owner approved all four grass bases, five tufts and five flowers from
