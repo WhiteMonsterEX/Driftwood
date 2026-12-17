@@ -1,0 +1,39 @@
+{
+  "frameSize": [
+    16,
+    32
+  ],
+  "anchor": [
+    8,
+    31
+  ],
+  "frames": [
+    0
+  ],
+  "columns": 1,
+  "review": [
+    "Visual review required before approval"
+  ],
+  "sheetSize": [
+    16,
+    32
+  ],
+  "rgbaSHA256": "5926996fc90cdad59fd7b347097a2ccd730854670f8150f9e5e7f7bfa8c698f6",
+  "status": "candidate",
+  "recipe": {
+    "name": "grass_tuft_01.png",
+    "from": "source",
+    "input": "grass_tuft_01.png",
+    "sourceSHA256": "27055ce4ad85913b1b156a140d7c13a97d1d5cbab752043a9d3ebb31342d119e",
+    "size": [
+      16,
+      32
+    ],
+    "anchor": [
+      8,
+      31
+    ],
+    "alpha": "transparent"
+  },
+  "sourceSHA256": "27055ce4ad85913b1b156a140d7c13a97d1d5cbab752043a9d3ebb31342d119e"
+}

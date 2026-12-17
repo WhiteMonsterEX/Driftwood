@@ -1,0 +1,53 @@
+{
+  "frameSize": [
+    16,
+    32
+  ],
+  "anchor": [
+    8,
+    31
+  ],
+  "frames": [
+    0
+  ],
+  "columns": 1,
+  "review": [
+    "Visual review required before approval"
+  ],
+  "sheetSize": [
+    16,
+    32
+  ],
+  "rgbaSHA256": "56e0bf737080b2c167e9bb5365253e07d9dd4c490612e837e46635310917c425",
+  "status": "candidate",
+  "recipe": {
+    "name": "grass_flower_04.png",
+    "from": "source",
+    "input": "grass_flower_04.png",
+    "sourceSHA256": "fa42a5540b94ca4b7a2d428cc57e349bbfcc456e298213c44949681a41c35b98",
+    "size": [
+      16,
+      32
+    ],
+    "anchor": [
+      8,
+      31
+    ],
+    "alpha": "transparent",
+    "maskEdits": [
+      [
+        4,
+        24,
+        7,
+        28
+      ],
+      [
+        12,
+        25,
+        7,
+        28
+      ]
+    ]
+  },
+  "sourceSHA256": "fa42a5540b94ca4b7a2d428cc57e349bbfcc456e298213c44949681a41c35b98"
+}

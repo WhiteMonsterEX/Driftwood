@@ -8,6 +8,11 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
+if __package__:
+    from .grass import balance_grass, repair_mask
+else:
+    from grass import balance_grass, repair_mask
+
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 NAME = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.png")
 FILTERS = {f.name.lower(): f for f in Image.Resampling}
@@ -121,7 +126,15 @@ def process(root, spec, write):
     dest = file_in(root, "processed", name)
     metadata = dest.with_suffix(".json")
     require(not metadata.is_symlink(), "invalid metadata path")
-    sheet, info = render(read_png(source), spec)
+    original = read_png(source)
+    if "sourceSHA256" in spec:
+        require(hashlib.sha256(source.read_bytes()).hexdigest() == spec["sourceSHA256"],
+                "original artwork changed")
+    if spec.get("balanceGrass"):
+        original = balance_grass(original)
+    if "maskEdits" in spec:
+        original = repair_mask(original, spec["maskEdits"])
+    sheet, info = render(original, spec)
     info.update(status="temporary" if temporary else "candidate", recipe=spec,
                 sourceSHA256=hashlib.sha256(source.read_bytes()).hexdigest())
     if write:

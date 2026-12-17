@@ -6,14 +6,25 @@ Driftwood is an original browser RPG about reclaiming an overgrown coastal
 homestead. The long-term setting connects woodland, wild meadows and shoreline
 to a small town along a worn path.
 
-[Open the Foundation preview](https://whitemonsterex.github.io/Driftwood/) ·
+[Open the grass preview](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.1 · Foundation
+## v0.0.2 · Grass integration test
 
-The public build is a responsive Phaser rendering check. Pause the moving
-reflections or use the browser’s reduced-motion preference. The geometric
-horizon is temporary. There is no playable map, farming or final artwork.
+Inspect the same 20 × 20 patch on every visit. Four weighted grass textures
+sit below an independent layer of five tufts and five flowers. All 14 supplied
+assets remain candidates pending visual review. This is a rendering study
+without gameplay or a production map.
+
+| Action | Control |
+| --- | --- |
+| Pan | Drag with mouse or touch, or use arrows or WASD |
+| Center | Target button or Home |
+| Zoom | 1× through 4× buttons or − and + |
+| Inspect seams | Hide plants with the eye button and set Grid to 0% |
+| Adjust grid | 0–40% slider, initially 7%. Arrow keys adjust a focused slider. |
+| Edit one plant | Click or tap it, then choose a replacement or Remove |
+| Restore | Undo in reverse order. Reload to reset the entire study. |
 
 ### Run locally
 

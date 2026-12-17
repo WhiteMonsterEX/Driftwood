@@ -61,6 +61,28 @@ visible pixel per frame). Additional fields apply in this order.
    recipe, source checksum, decoded pixel checksum, sheet and frame sizes,
    frame order, pivot, status and review warnings.
 
+## Grass study recipes
+
+The supplied driftwood_grass_test ZIP has SHA-256
+`c077da1e0be892d0e35be2ff02689d05588c87d84452d2ae952aa30e1c58b087`.
+Each of the 14 original PNGs has a pinned sourceSHA256 in the catalog.
+The regular build and validate commands apply these opt-in corrections
+from tools/grass.py before sheet processing.
+
+- balanceGrass accepts opaque 32 × 32 tiles. It reduces broad light bands,
+  moderates edge contrast and blends a wrapped (9, 13) sample from the same
+  tile at 32%. Selected columns shift vertically by one pixel. Matching
+  average tone and contrast reduces alternating dark and light squares.
+- maskEdits lists native pixel coordinates. [x, y] clears an isolated pixel.
+  [x, y, sx, sy] copies a pixel from the same original frame to reconnect a
+  stem. The five flowers and tuft 05 have corrections. Other tufts retain
+  their original pixels. All outputs retain native dimensions.
+
+GrassPreview is explicitly authorized to show these processed candidates for
+owner review. Keep the originals and metadata separate. Production game
+imports still require approval. Follow the [grid review](ART_BIBLE.md) after
+any recipe change. Automated edge and alpha tests cannot grant approval.
+
 ## Review and promotion
 
 1. Obtain explicit visual reference approval before producing any final art.

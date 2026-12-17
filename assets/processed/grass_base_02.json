@@ -1,0 +1,40 @@
+{
+  "frameSize": [
+    32,
+    32
+  ],
+  "anchor": [
+    0,
+    0
+  ],
+  "frames": [
+    0
+  ],
+  "columns": 1,
+  "review": [
+    "Visual review required before approval"
+  ],
+  "sheetSize": [
+    32,
+    32
+  ],
+  "rgbaSHA256": "e72c16270775b52647848d9fe30ea4bc291401f61aead59c97276d39b584b966",
+  "status": "candidate",
+  "recipe": {
+    "name": "grass_base_02.png",
+    "from": "source",
+    "input": "grass_base_02.png",
+    "sourceSHA256": "734868408e29e958a620566bc3148868006cc796100e11665bcd129fba0a807d",
+    "size": [
+      32,
+      32
+    ],
+    "anchor": [
+      0,
+      0
+    ],
+    "alpha": "opaque",
+    "balanceGrass": true
+  },
+  "sourceSHA256": "734868408e29e958a620566bc3148868006cc796100e11665bcd129fba0a807d"
+}

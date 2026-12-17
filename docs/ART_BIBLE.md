@@ -28,6 +28,21 @@ buildings use the same pixel density. A mature tree is about three character
 heights and a cottage about five tiles wide. Reserve finer detail for still
 surfaces without mixing pixel sizes or adding subpixel outlines.
 
+## Intentional tile visibility
+
+A faint, regular grid is part of Driftwood's visual direction. Default to
+7% opacity with a 0–40% inspection range. Draw one native pixel at each
+internal 32-pixel boundary above ground and below plants. Composite each
+intersection once. Keep the grid out of the source artwork.
+
+Inspect all ordered terrain pairs in both directions, including self-pairs.
+Turn off both vegetation and grid to check for color steps, cut edges and
+repeating motifs. Restore the grid and vegetation to judge the composition at
+1× through 4×. Treat a subtle regular line at 7% as intentional. Fix texture
+breaks that persist at 0%. Anchor this grass pack at (8, 31) within each
+16 × 32 frame, immediately below the last occupied row. Keep all four bases
+at 32 × 32. These review settings do not confer asset approval.
+
 ## Composition and color
 
 - Use a fixed three-quarter top-down view. Show roofs, front walls and ground.

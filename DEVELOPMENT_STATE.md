@@ -1,5 +1,46 @@
 # Driftwood development state
 
+## v0.0.2 · Grass integration test · 2026-12-17
+
+Previous stable tag v0.0.1 remains at b090086. The base de7ee75 includes
+the [verified deployment repair](https://github.com/WhiteMonsterEX/Driftwood/actions/runs/50110685702).
+Preserve both when resuming.
+
+### Implementation and visual review
+
+- Compared all 14 original PNG files directly with the ZIP. They are identical.
+  All processed outputs remain candidates. No generated or approved artwork
+  was added. See the [processing notes](docs/ASSET_PIPELINE.md).
+- Reviewed individual crops, neighboring variations and all 32 directional
+  joins. The fourth base was darker and mirrored highlights made a repeated V.
+  After the first tone pass a checker pattern persisted in the browser.
+  Matched contrast and staggered blade groups reduced the repeated marks.
+  The worst mean absolute luminance change across the original horizontal
+  and vertical pairs fell from 15.2 and 20.3 to 7.8 and 9.4 out of 255.
+  Fixed stray alpha specks and disconnected stems at native scale.
+- Reviewed the 20 × 20 field at 1×–4× on desktop and emulated touch screens.
+  All ten vegetation types occur independently of the ground. The current
+  seed places 239 plants. Hide them and lower the grid from 7% to 0% to
+  inspect joins. Faint directional grain is still visible at 4×. Review
+  that texture before approving any artwork. Edits reset on reload.
+
+### Verification and release
+
+Local npm ci and npm run check succeeded. Strict types, lint, 8 Vitest,
+12 Python tests, catalog validation, Vite and 8 Playwright tests passed.
+Pixel comparisons initially detected uneven blocks above 1× on desktop and
+mobile. Disabling Phaser's half-pixel expansion in GrassPreview fixed both.
+Touch coverage includes rotation in Chromium emulation. Physical devices
+and Safari remain unverified.
+
+Use [release runs](https://github.com/WhiteMonsterEX/Driftwood/actions/workflows/foundation.yml?query=branch%3Arelease%2Fv0.0.2)
+to identify the validated source and staging job. Verify the staged bytes
+before promotion. Check [main runs](https://github.com/WhiteMonsterEX/Driftwood/actions/workflows/foundation.yml?query=branch%3Amain)
+and the [release tag](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.2)
+for publication evidence. If a gate is incomplete resume there using the
+[release procedure](docs/DEVELOPMENT_WORKFLOW.md). After deployment stop
+for owner review of the rendered candidates. No further milestone is scoped.
+
 ## v0.0.1 · Foundation · 2026-12-17
 
 | Checkpoint | Evidence |
@@ -34,14 +75,3 @@ automatic branch build was observed. The connector lacks a Pages source
 setting and the browser was signed out. The follow-up workflow explicitly
 deploys the same validated site using GitHub Pages and OIDC permissions.
 Only deployment automation and documentation differ from the release tag.
-
-Before resuming, inspect the latest [main workflow](https://github.com/WhiteMonsterEX/Driftwood/actions/workflows/foundation.yml?query=branch%3Amain).
-Its deploy and verify-pages jobs record publication and byte checks.
-If either failed, resume from that gate using the
-[release procedure](docs/DEVELOPMENT_WORKFLOW.md). Never retag v0.0.1.
-
-## Pending decision
-
-The owner must approve the visual reference before production artwork.
-The next milestone is a visual review and a separate scope decision.
-Stop development at v0.0.1.

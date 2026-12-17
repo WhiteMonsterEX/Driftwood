@@ -1,0 +1,95 @@
+.meadow {
+  --ink: #182621;
+  --sand: #f8e9ca;
+  --gold: #e9c07e;
+  --rule: #ccdbb82e;
+  background: var(--ink);
+  color: var(--sand);
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.meadow #viewport { position: relative; z-index: 0; flex: 1; contain: size; min-height: 0 }
+.meadow canvas { cursor: grab; touch-action: none }
+.meadow canvas:active { cursor: grabbing }
+.meadow :is(header,.bar,.settings,.levels,.actions,label,button,.dialog-actions) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.meadow header, .bar { padding: 12px clamp(14px, 2.5vw, 40px); border-bottom: 1px solid var(--rule) }
+.brand { font: 32px/38px Georgia,serif; letter-spacing: -.045em }
+.meadow h1 {
+  font: 500 15px system-ui,sans-serif;
+  text-shadow: none;
+  letter-spacing: normal;
+  border-left: 1px solid #e8d7a355;
+  margin-left: 10px;
+  padding-left: 20px;
+}
+.meadow h1 span, .bar p { font-size: 13px; color: #bbcabd; font-weight: 400 }
+.meadow h1 span { margin-left: 10px }
+.meadow small { margin-left: auto; color: var(--gold); text-transform: uppercase; font: 11px monospace; letter-spacing: .12em }
+.meadow .bar { justify-content: space-between; border-top: 1px solid var(--rule); border-bottom: none }
+.meadow .settings { gap: 28px }
+.meadow button {
+  justify-content: center;
+  padding: 0 11px;
+  border-color: var(--rule);
+  min-width: 44px;
+  min-height: 44px;
+  background: #ffffff05;
+  color: var(--sand);
+  border-radius: 7px;
+}
+.meadow button:disabled { opacity: .4; cursor: default }
+.meadow button:enabled:hover { border-color: var(--gold) }
+.meadow .levels { gap: 3px; padding: 3px; background: #101b17; border-radius: 9px }
+.meadow .levels button { border: none; background: transparent; font-weight: 600; font-variant-numeric: tabular-nums }
+.meadow .levels button[aria-pressed=true] { background: var(--gold); color: var(--ink) }
+.meadow #plants[aria-pressed=true] { background: #344c3a; border-color: #758b68 }
+.meadow #plants[aria-pressed=false] { text-decoration: line-through; color: #bac5ba }
+.meadow svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+.meadow label { font-weight: 500 }
+.meadow input { width: clamp(90px,10vw,170px); accent-color: var(--gold); height: 36px; cursor: pointer; margin: 0 }
+.meadow output { min-width: 3ch; color: var(--gold); font-variant-numeric: tabular-nums }
+.meadow dialog { padding: 20px; border: 1px solid #a49972; border-radius: 12px; background: var(--ink); color: var(--sand) }
+.meadow dialog::backdrop { background: #0c160c6e }
+.meadow h2 { font: 26px Georgia,serif; margin: 0 0 16px }
+.picker { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px }
+.meadow .picker button { background: #49592f; height: 50px; padding: 0; width: min(13vw,58px) }
+.meadow .picker button[aria-pressed=true] { outline: 2px solid var(--gold) }
+.picker img { image-rendering: pixelated; width: 32px; height: 64px; transform: translateY(-14px); pointer-events: none }
+.dialog-actions { margin-top: 20px; justify-content: space-between }
+.meadow #remove { color: #ffc4a7 }
+@media (max-width: 1000px) {
+  .bar p { display: none }
+  .meadow .settings { gap: 16px }
+}
+@media (max-width: 740px) {
+  .meadow header { padding: 10px 14px }
+  .brand { font-size: 24px; line-height: 30px }
+  .meadow h1 { padding-left: 10px; margin: 0; font-size: 13px }
+  .meadow h1 span, .meadow #plants span { display: none }
+  .meadow small { font-size: 9px; max-width: 95px; text-align: right; line-height: 14px }
+  .meadow .bar { padding: 8px 10px max(8px,env(safe-area-inset-bottom)); gap: 6px }
+  .meadow .actions { gap: 4px }
+  .meadow .levels { gap: 0 }
+  .meadow .settings { gap: 12px }
+  .meadow input { width: 78px }
+  .meadow label { gap: 6px }
+}
+@media (max-width: 570px) {
+  .meadow .bar { display: grid; grid-template-columns: 1fr auto; justify-items: center }
+  .meadow .settings { display: contents }
+  .meadow label { grid-column: 1/-1; grid-row: 2; width: 100%; padding: 0 6px }
+  .meadow input { flex: 1 }
+  .meadow .levels { width: 100%; justify-content: space-between }
+  .meadow .levels button { flex: 1; min-width: 32px; padding: 0 5px }
+  .meadow .bar p { display: block; grid-column: 1/-1; grid-row: 3; font-size: 12px }
+}
+@media (max-height: 480px) {
+  .meadow header { display: none }
+  .meadow .bar { padding-block: 4px }
+  .meadow .bar p { display: none }
+}

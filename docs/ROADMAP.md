@@ -6,12 +6,16 @@ Establish a repeatable install, test, build, review and release process.
 Provide a minimal browser rendering check and a separate development lab.
 See [development state](../DEVELOPMENT_STATE.md) for verification evidence.
 
+## v0.0.2 · Grass integration test
+
+Evaluate 14 supplied candidates together at native density in a bounded
+20 × 20 study. Review the joins with the grid disabled, then assess texture,
+spacing, silhouettes and the intentional 7% grid at normal zoom.
+
 ## Next decision · pending owner review
 
-Review the coastal countryside visual reference at the 32-pixel tile scale.
-Confirm the desired density, relative proportions, perspective and lighting
-before approving any production work. Scope the next milestone separately.
-No v0.0.2 implementation has begun.
+Record the owner's assessment before promotion. The broader coastal
+reference and any further milestone need separate review and direction.
 
 ## Longer direction
 

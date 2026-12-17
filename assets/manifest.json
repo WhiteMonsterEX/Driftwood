@@ -4,10 +4,359 @@
       "name": "test_marker.png",
       "from": "temporary",
       "input": "test_marker_strip.png",
-      "cell": [32, 32],
-      "size": [32, 32],
-      "anchor": [16, 28],
+      "cell": [
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        28
+      ],
       "alpha": "transparent"
+    },
+    {
+      "name": "grass_base_01.png",
+      "from": "source",
+      "input": "grass_base_01.png",
+      "sourceSHA256": "565b1ec50aaa6c32fa760ad117b8555b2a8461df8e2db2dc059344a52e019851",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "balanceGrass": true
+    },
+    {
+      "name": "grass_base_02.png",
+      "from": "source",
+      "input": "grass_base_02.png",
+      "sourceSHA256": "734868408e29e958a620566bc3148868006cc796100e11665bcd129fba0a807d",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "balanceGrass": true
+    },
+    {
+      "name": "grass_base_03.png",
+      "from": "source",
+      "input": "grass_base_03.png",
+      "sourceSHA256": "031456756c299b273ca34ef9f2d9741f3672a550d62e2953e134749838d98016",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "balanceGrass": true
+    },
+    {
+      "name": "grass_base_04.png",
+      "from": "source",
+      "input": "grass_base_04.png",
+      "sourceSHA256": "480aa7ff6f218696a29369810e3e84481927ec48aa17fca7071e07df3eae5615",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "balanceGrass": true
+    },
+    {
+      "name": "grass_tuft_01.png",
+      "from": "source",
+      "input": "grass_tuft_01.png",
+      "sourceSHA256": "27055ce4ad85913b1b156a140d7c13a97d1d5cbab752043a9d3ebb31342d119e",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent"
+    },
+    {
+      "name": "grass_tuft_02.png",
+      "from": "source",
+      "input": "grass_tuft_02.png",
+      "sourceSHA256": "ad45a6ea3b2f5ead616313d9856008c3eb3b6a47a259cfde3392ea01cb0ea4b1",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent"
+    },
+    {
+      "name": "grass_tuft_03.png",
+      "from": "source",
+      "input": "grass_tuft_03.png",
+      "sourceSHA256": "fe89e1e819352f54778deb19712c53d53b27d79b5bdfb3ad910218c16e414c92",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent"
+    },
+    {
+      "name": "grass_tuft_04.png",
+      "from": "source",
+      "input": "grass_tuft_04.png",
+      "sourceSHA256": "69ec3f289f4266e621dd71ab538035d676b89cd882d9e3f6deceb9a34b11e15a",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent"
+    },
+    {
+      "name": "grass_tuft_05.png",
+      "from": "source",
+      "input": "grass_tuft_05.png",
+      "sourceSHA256": "3f433294d110f630f0afef865e5502036b04afcc7c70781bd052793ca7a20b84",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent",
+      "maskEdits": [
+        [
+          10,
+          18
+        ]
+      ]
+    },
+    {
+      "name": "grass_flower_01.png",
+      "from": "source",
+      "input": "grass_flower_01.png",
+      "sourceSHA256": "2250669fd4f8d99dde47817683007e13ec75b193082111427f4a73fde989e667",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent",
+      "maskEdits": [
+        [
+          6,
+          19,
+          7,
+          28
+        ],
+        [
+          6,
+          20,
+          7,
+          27
+        ],
+        [
+          9,
+          22,
+          8,
+          24
+        ],
+        [
+          4,
+          25,
+          7,
+          28
+        ],
+        [
+          12,
+          26,
+          7,
+          27
+        ],
+        [
+          8,
+          28,
+          7,
+          28
+        ]
+      ]
+    },
+    {
+      "name": "grass_flower_02.png",
+      "from": "source",
+      "input": "grass_flower_02.png",
+      "sourceSHA256": "5b40298a25345ebbd953101fc23a8338efa3c6db5395b4683f6d8e9b67ccebfe",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent",
+      "maskEdits": [
+        [
+          4,
+          26,
+          8,
+          27
+        ],
+        [
+          12,
+          23,
+          8,
+          27
+        ]
+      ]
+    },
+    {
+      "name": "grass_flower_03.png",
+      "from": "source",
+      "input": "grass_flower_03.png",
+      "sourceSHA256": "d4a6a32263ddb5c7c4f7b008c78531b49036bfa9221d1ee6c3d02c90355e015a",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent",
+      "maskEdits": [
+        [
+          13,
+          18
+        ],
+        [
+          11,
+          19
+        ],
+        [
+          7,
+          22,
+          7,
+          28
+        ],
+        [
+          4,
+          26,
+          7,
+          28
+        ],
+        [
+          12,
+          25,
+          7,
+          28
+        ],
+        [
+          12,
+          26,
+          7,
+          29
+        ]
+      ]
+    },
+    {
+      "name": "grass_flower_04.png",
+      "from": "source",
+      "input": "grass_flower_04.png",
+      "sourceSHA256": "fa42a5540b94ca4b7a2d428cc57e349bbfcc456e298213c44949681a41c35b98",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent",
+      "maskEdits": [
+        [
+          4,
+          24,
+          7,
+          28
+        ],
+        [
+          12,
+          25,
+          7,
+          28
+        ]
+      ]
+    },
+    {
+      "name": "grass_flower_05.png",
+      "from": "source",
+      "input": "grass_flower_05.png",
+      "sourceSHA256": "6b3dfb444feab82316dc7279a47e6fcd77dc3a323f984cf6160b0e13547e3be3",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        31
+      ],
+      "alpha": "transparent",
+      "maskEdits": [
+        [
+          7,
+          20,
+          7,
+          19
+        ],
+        [
+          12,
+          26,
+          7,
+          28
+        ],
+        [
+          12,
+          27,
+          7,
+          28
+        ]
+      ]
     }
   ],
   "approved": []
