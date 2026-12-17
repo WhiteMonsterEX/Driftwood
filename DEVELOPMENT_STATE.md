@@ -7,6 +7,7 @@
 | Prior main | 4fc66b3, initial README and Node ignore rules |
 | First implementation | 16f032d on develop, [GitHub validation passed](https://github.com/WhiteMonsterEX/Driftwood/actions/runs/50108217621) |
 | Release preparation | Editable entry moved to web/ for branch-based Pages. All 16 local tests passed again under /Driftwood/. |
+| Release snapshot | [Validated and staged](https://github.com/WhiteMonsterEX/Driftwood/actions/runs/50109511740) as b090086. Main validation passed and tag v0.0.1 was verified at that SHA. |
 
 Completed the modular Phaser preview, dev-only marker lab, keyboard and touch
 controls, art bible, Pillow asset workflow, documentation and release checks.
@@ -26,14 +27,18 @@ The local Playwright browser CDN returned HTTP 403. Local tests used Chromium
 standard Chromium. Mobile coverage is Chromium emulation. Physical phones,
 Safari and sustained gameplay performance remain unverified.
 
-The original site published the README from main. The connector has no Pages
-settings operation and the browser was signed out. Keep the existing source.
-Use the tested release-branch snapshot and the release procedure in
-[DEVELOPMENT_WORKFLOW](docs/DEVELOPMENT_WORKFLOW.md). The staged commit,
-tag and live checks are recorded by GitHub. To resume, inspect
-[release runs](https://github.com/WhiteMonsterEX/Driftwood/actions/workflows/foundation.yml),
-the release/v0.0.1 head, main and tag v0.0.1. If staging or publication is
-incomplete, finish the first missing gate. Never repeat a completed release.
+A second clean installation reproduced all four static files byte for byte.
+The release branch, main and develop were synchronized at b090086. The
+original Pages site still served the README after promotion and no new
+automatic branch build was observed. The connector lacks a Pages source
+setting and the browser was signed out. The follow-up workflow explicitly
+deploys the same validated site using GitHub Pages and OIDC permissions.
+Only deployment automation and documentation differ from the release tag.
+
+Before resuming, inspect the latest [main workflow](https://github.com/WhiteMonsterEX/Driftwood/actions/workflows/foundation.yml?query=branch%3Amain).
+Its deploy and verify-pages jobs record publication and byte checks.
+If either failed, resume from that gate using the
+[release procedure](docs/DEVELOPMENT_WORKFLOW.md). Never retag v0.0.1.
 
 ## Pending decision
 

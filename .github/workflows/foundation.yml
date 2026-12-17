@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: driftwood-${{ github.ref }}
+  group: driftwood-build-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -46,6 +46,12 @@ jobs:
         run: |
           cmp index.html dist/index.html
           diff -qr published dist/published
+
+      - name: Package the verified build for GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
 
   stage:
     needs: validate
@@ -102,14 +108,31 @@ jobs:
           tag="v$(jq -r .version package.json)"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-            test "$(git rev-list -1 "$tag")" = "$GITHUB_SHA"
+            # Documentation and publisher repairs may redeploy identical release bytes.
+            git merge-base --is-ancestor "refs/tags/$tag" "$GITHUB_SHA"
+            git diff --exit-code "refs/tags/$tag" "$GITHUB_SHA" -- . \
+              ':(exclude).github/workflows/**' ':(exclude)docs/**' ':(exclude)*.md'
           else
             git tag "$tag" "$GITHUB_SHA"
             git push origin "refs/tags/$tag"
           fi
 
-  verify-pages:
+  deploy:
     needs: tag
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify-pages:
+    needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
@@ -118,7 +141,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify the branch-based Pages deployment
+      - name: Verify the live Pages deployment
         shell: bash
         run: |
           set -euo pipefail

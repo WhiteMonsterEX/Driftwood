@@ -6,12 +6,12 @@ Run npm run check locally. GitHub Actions repeats it on develop, release/v*
 and main pushes, and on pull requests into develop or main. Failed jobs
 block their dependent jobs. PR jobs have read-only repository access.
 
-## Branch-based Pages
+## GitHub Pages
 
-The existing GitHub Pages site publishes from main at the repository root.
 The editable Vite entry is web/index.html. Root index.html and published/
-are release snapshots. The Jekyll configuration excludes project sources.
-Do not switch to Actions artifact publishing without updating this workflow.
+preserve the exact validated static snapshot for each release. A separate
+Pages job deploys the matching dist/ artifact. The Jekyll configuration
+excludes project sources if branch-based publishing is ever re-enabled.
 
 1. Fetch tags and branches. Confirm the last stable tag resolves to the
    current main release. Preserve that tag and record any exceptional base.
@@ -27,15 +27,17 @@ Do not switch to Actions artifact publishing without updating this workflow.
    that staged head after successful validation. For a PR into main, CI also
    compares staged bytes with its build. Use a fast-forward for a clean
    release where permitted. Sync develop with the resulting stable commit.
-5. GitHub's built-in Pages workflow publishes the main snapshot. The custom
-   workflow independently repeats checks on main, verifies the snapshot,
-   creates an immutable version tag and checks live HTML and bundle bytes.
-   Tagging and staging are the only jobs with contents write access.
-   Inspect both workflows and open the live preview, including mobile layout.
+5. On main the workflow repeats validation, checks the staged snapshot,
+   packages dist/, creates the immutable version tag, explicitly deploys to
+   Pages and checks the live HTML and bundle bytes. Only staging and tagging
+   can write repository contents. Only deployment has Pages and OIDC write
+   permissions. Inspect the run and check the live site on desktop and mobile.
 
-Pages starts independently on every main push. The release branch is the
-pre-publication gate. Do not push source edits directly to main. No repository
-ruleset is assumed. A direct manual push could bypass the staging process.
+The release branch is the pre-publication gate. No repository ruleset is
+assumed. Keep source edits off main. For a publisher or documentation repair
+after tagging, validate the repair on develop and fast-forward main. The
+workflow permits the existing tag only if it is an ancestor and the difference
+is limited to workflows, documentation or Markdown. It never moves the tag.
 If a main check fails, stop further promotions and inspect the exact run.
 Retry a transient verification failure on the same commit after diagnosing it.
 Never change a released tag to hide a failed run.
