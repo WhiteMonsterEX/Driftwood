@@ -37,3 +37,11 @@ it('supports continuous bed slopes, dry and submerged bars, pools and a connecte
     expect(Math.min(wet,dry,pools)).toBeGreaterThan(4)
   }
 })
+
+import {surge} from '../../src/rendering/surf'
+it('keeps the shared swash continuous across tile and chunk boundaries',()=>{
+  for(const x of [32,256,5120])for(const t of [0,1,7,51]){
+    expect(surge(x-.001,256,t)).toBeCloseTo(surge(x+.001,256,t),3)
+    expect(surge(x,256,t)).not.toBe(surge(x,256,t+.25))
+  }
+})

@@ -13,6 +13,8 @@ the last recorded step after checking Git and Actions.
 
 - 3. The separate eastern fields passed continuity, depth, pool and bar checks at 200 × 80. All three combined terrain and population hashes matched v0.0.4.1. Inspected elevation maps and broke up the two dune ridges.
 
+- 4. Built and checked separate bed, tint, wash, wetness and ripple controls. Verified animated and paused pixels in Chromium, shared wave coordinates across boundaries, and initial beach, pool, marsh and shelf views. Replaced repetitive mirrored mud, sand and water motifs with irregular small samples. Cold coast jumps need optimization.
+
 <!-- coast -->
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 

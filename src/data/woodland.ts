@@ -24,4 +24,7 @@ export const PLOTS = [
   ['Crossroads',60,40], ['Oak hammock',17,31], ['Pine stand',95,16],
   ['Longleaf ridge',102,61], ['Mixed woods',49,14], ['Woodland edge',40,34],
   ['Clearing',24,22], ['Meadow',58,61],
+  ['Maritime woodland',131,37],['Coastal dunes',154,45],['Open beach',162,47],
+  ['Salt marsh',148,14],['Tidal pools',158,60],['Sandbar',171,16],
+  ['Seagrass beds',166,39],['Deep shelf',184,48],['Rocky cove',164,64],
 ] as const

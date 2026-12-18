@@ -6,12 +6,14 @@ import { BASES, PLANTS } from '../world/meadow'
 import { depth, type Item, type Woodland } from '../world/woodland'
 import type { Position } from '../world/spatial'
 import type { Terrain } from '../world/terrain'
-import { habitat, WIDTH, HEIGHT } from '../world/habitat'
+import { habitat, HEIGHT } from '../world/habitat'
+import { WORLD_WIDTH as WIDTH } from '../world/coast'
+import { WATER_LAYERS } from './surf'
 import { grid, paintTerrain, type View } from './meadow'
 import { inside, obstructs, opaque, fade, MIN_OPACITY, branchPass } from './canopy'
 import { readPixels } from './earth'
 
-export const defaults = {terrain:true,trees:true,shadows:true,plants:true,details:true,density:false}
+export const defaults = {...WATER_LAYERS,terrain:true,trees:true,shadows:true,plants:true,details:true,density:false}
 export function createView(scene: Phaser.Scene,field: Terrain,environment?: Environment) {
   const terrain=paintTerrain(scene,field)
   const surface=scene.textures.createCanvas('field',2,2)!
@@ -37,7 +39,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   }
 
   function draw(world: Woodland,ox: number,oy: number,z: number,opacity: number,
-                marker: Position|null,delta: number) {
+                marker: Position|null,delta: number,time:number) {
     const begin=performance.now()
     const canvas=scene.game.canvas
     const v: View={x:Math.floor(-ox/z),y:Math.floor(-oy/z),
@@ -52,10 +54,11 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     ctx.beginPath()
     ctx.rect(0,0,WIDTH,HEIGHT)
     ctx.clip()
-    if (layers.terrain) terrain.draw(ctx,v)
-    if (opacity) grid(ctx,v,opacity)
     visible=world.index.query(v.x-110,v.y-74,v.x+v.w+110,v.y+v.h+176)
       .filter(o=>enabled(o) && (inside(o,v) || o.radius>0)).sort(depth)
+    const water=layers.terrain && terrain.draw(ctx,v,world.seed,layers,time,()=>{})
+    canvas.dataset.water=String(water)
+    if (opacity) grid(ctx,v,opacity)
     for (const id of fading.keys())
       if (!enabled(world.items[id]!) || !inside(world.items[id]!,v)) fading.delete(id)
     for (const o of visible) if (o.layer==='detail') {

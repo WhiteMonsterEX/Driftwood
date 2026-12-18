@@ -10,6 +10,8 @@ type Options = {
 }
 export function mountGuide(actions: Options,signal: AbortSignal) {
   const layers = {terrain:'Terrain',trees:'Trees',shadows:'Shadows',details:'Details',density:'Density'}
+  const water={bed:'Seabed',tint:'Water tint',ripples:'Ripples',foam:'Foam',wet:'Wet sand',
+    coastal:'Coastal plants',submerged:'Seagrass',debris:'Debris & rocks',probe:'Probe depth',paused:'Pause water'}
   const root=document.querySelector('#app')!
   root.insertAdjacentHTML('beforeend',`
     <aside id="guide">
@@ -29,6 +31,11 @@ export function mountGuide(actions: Options,signal: AbortSignal) {
         <p>Density adds deeper blue to denser sites.</p>
         <button id="marker" aria-pressed="false">Test canopy fade</button>
         <p>Tap a tree to inspect it. Tap a plant or ground detail to edit it.</p>
+        <details><summary>Coastal layers</summary>
+          <div class="switches">${Object.entries(water).map(([k,label])=>
+            `<button id="show-${k}" aria-pressed="${actions.layers[k as keyof typeof water]}">${label}</button>`).join('')}</div>
+          <p>Enable Probe depth and tap the coast. Depth is in relative units.</p>
+        </details>
       </div>
     </aside>
     <button id="stop-marker" hidden>Finish marker test</button>
@@ -49,7 +56,7 @@ export function mountGuide(actions: Options,signal: AbortSignal) {
     options.hidden=false
     toggle.setAttribute('aria-expanded','true')
   })
-  for (const k of Object.keys(layers) as (keyof typeof layers)[]) click('show-'+k,()=>{
+  for (const k of Object.keys({...layers,...water}) as (keyof typeof layers|keyof typeof water)[]) click('show-'+k,()=>{
     actions.layers[k]=!actions.layers[k]
     button('show-'+k).setAttribute('aria-pressed',String(actions.layers[k]))
     actions.invalidate()

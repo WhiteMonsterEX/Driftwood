@@ -3,19 +3,24 @@ import { readPixels, shade } from './earth'
 import type { Terrain } from '../world/terrain'
 import { TILE } from '../data/metrics'
 import { BASES, makeTerrain } from '../world/meadow'
-import { COLS, ROWS, WIDTH, HEIGHT } from '../world/habitat'
+import { COLS, ROWS, WIDTH as INLAND, HEIGHT } from '../world/habitat'
+import { TOTAL_COLS, WORLD_WIDTH as WIDTH } from '../world/coast'
+import { shoreChunk, SIZE, type WaterLayers } from './surf'
 
 export type View = { x: number, y: number, w: number, h: number }
-const SIZE = 256
+type Chunk={canvas:HTMLCanvasElement,shore?:ReturnType<typeof shoreChunk>}
 const key = (x: number,y: number) => y*1024+x
 
 export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
-  const cache = new Map<number,HTMLCanvasElement>()
+  const cache = new Map<number,Chunk>()
+  let currentSeed=0
   const texture = (k: string) => readPixels(scene.textures.get(k).getSourceImage() as HTMLImageElement)
+  const sediment=texture('sediment')
   const grass = BASES.map(k=>new Uint32Array(texture(k).buffer))
   const atlas = texture('earth')
   const tiles = makeTerrain(COLS,ROWS)
 
+  const east=makeTerrain(TOTAL_COLS-COLS,ROWS)
   function chunk(cx: number,cy: number) {
     const id=key(cx,cy)
     const hit=cache.get(id)
@@ -32,26 +37,47 @@ export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
     const data=new Uint32Array(pixels.buffer)
     for (let j=0;j<SIZE;j+=TILE) for (let i=0;i<SIZE;i+=TILE) {
       const x=cx*SIZE+i, y=cy*SIZE+j
-      const tile=tiles[y/TILE*COLS+x/TILE]!
+      const tile=x<INLAND?tiles[y/TILE*COLS+x/TILE]!:east[y/TILE*(TOTAL_COLS-COLS)+x/TILE-COLS]!
       const src=grass[tile.id]!
-      const earth=field.hasEarth(x/TILE,y/TILE)
+      const earth=x<INLAND && field.hasEarth(x/TILE,y/TILE)
       for (let v=0;v<TILE;v++) for (let u=0;u<TILE;u++) {
         const slot=(j+v)*SIZE+i+u
         data[slot]=src[((v-tile.dy)&31)*32+((u-tile.dx)&31)]!
         if (earth) shade(field,atlas,pixels,slot*4,x+u,y+v)
       }
     }
+    const result:Chunk={canvas}
+    if(cx*SIZE>=INLAND){
+      result.shore=shoreChunk(cx*SIZE,cy*SIZE,currentSeed,pixels,sediment)
+      for(let j=0;j<SIZE;j+=TILE)for(let i=0;i<SIZE;i+=TILE){
+        const x=cx*SIZE+i,y=cy*SIZE+j
+        if(!field.hasEarth(x/TILE,y/TILE))continue
+        for(let v=0;v<TILE;v++)for(let u=0;u<TILE;u++)
+          shade(field,atlas,pixels,4*((j+v)*SIZE+i+u),x+u,y+v)
+      }
+    }
     ctx.putImageData(block,0,0)
-    cache.set(id,canvas)
+    cache.set(id,result)
     if (cache.size>64) cache.delete(cache.keys().next().value!)
-    return canvas
+    return result
   }
 
   return {
-    draw(ctx: CanvasRenderingContext2D,v: View) {
+    draw(ctx: CanvasRenderingContext2D,v: View,seed:number,flags:WaterLayers,time:number,
+         submerged:()=>void) {
+      if(currentSeed!==seed){cache.clear();currentSeed=seed}
+      const water=[]
       for (let y=Math.max(0,Math.floor(v.y/SIZE));y*SIZE<Math.min(HEIGHT,v.y+v.h);y++)
         for (let x=Math.max(0,Math.floor(v.x/SIZE));x*SIZE<Math.min(WIDTH,v.x+v.w);x++)
-          ctx.drawImage(chunk(x,y),x*SIZE,y*SIZE)
+          {
+            const {canvas,shore}=chunk(x,y)
+            if(!shore || flags.bed)ctx.drawImage(canvas,x*SIZE,y*SIZE)
+            if(shore?.active)water.push({shore,x:x*SIZE,y:y*SIZE})
+          }
+      submerged()
+      if(flags.tint)for(const w of water)ctx.drawImage(w.shore.tint,w.x,w.y)
+      for(const w of water)w.shore.animate(ctx,time,flags)
+      return water.length>0
     },
     redraw(tx: number,ty: number) {
       for (let y=ty-1;y<=ty+1;y++) for (let x=tx-1;x<=tx+1;x++)

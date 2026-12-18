@@ -22,8 +22,8 @@ export function prepareMeadow() {
   root.insertAdjacentHTML('afterbegin', `
     <header>
       <div class="brand">Driftwood</div>
-      <h1>Roots &amp; Wilderness <span>120 × 80 tiles</span></h1>
-      <small>Preview · v0.0.4.1</small>
+      <h1>Tides &amp; Shorelines <span>200 × 80 tiles</span></h1>
+      <small>Preview · v0.0.5</small>
     </header>`)
   root.querySelector('#viewport')!.insertAdjacentHTML('afterend', `
     <div class="toolbox">
