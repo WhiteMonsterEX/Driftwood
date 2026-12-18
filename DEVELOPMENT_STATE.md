@@ -1,5 +1,15 @@
 # Driftwood development state
 
+## v0.0.5 · Tides & Shorelines · 2026-12-18
+
+Owner approved the woodland rendering corrections at v0.0.4.1 (a75651c).
+Preserve this recovery tag and all inland assets, geography and populations.
+New coastal work requires separate in-world visual approval. Resume from
+the last recorded step after checking Git and Actions.
+
+- 1. Matched main, develop and the recovery tag. Confirmed the previous deployment, the six reference digests and a baseline pan in Chromium 158. Compared both NPS beach photos with sheets 01 and 05. See docs/COAST.md for sources and the plan for an independent 80-column extension.
+
+<!-- coast -->
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 
 The owner accepted the woodland art, proportions, distribution and terrain
