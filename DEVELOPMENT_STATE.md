@@ -9,6 +9,8 @@ the last recorded step after checking Git and Actions.
 
 - 1. Matched main, develop and the recovery tag. Confirmed the previous deployment, the six reference digests and a baseline pan in Chromium 158. Compared both NPS beach photos with sheets 01 and 05. See docs/COAST.md for sources and the plan for an independent 80-column extension.
 
+- 2. Preserved six original PNGs. Keyed backgrounds, corrected label spill, adapted fan crowns and checked native-scale proofs. The coastal validator and two new asset tests passed for ten 32px samples, 88 layers, crown registration and approved inland hashes.
+
 <!-- coast -->
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 
