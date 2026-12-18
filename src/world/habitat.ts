@@ -3,7 +3,7 @@ export const COLS = 120, ROWS = 80, WIDTH = COLS*TILE, HEIGHT = ROWS*TILE
 export const clamp = (x: number) => Math.max(0,Math.min(1,x))
 
 // Interpolated lattice values vary smoothly across tiles and stop at no parcel boundary.
-function noise(x: number, y: number, scale: number, seed: number) {
+export function noise(x: number, y: number, scale: number, seed: number) {
   const i = Math.floor(x/scale), j = Math.floor(y/scale)
   const u = x/scale-i, v = y/scale-j
   function value(a: number,b: number) {

@@ -11,6 +11,8 @@ the last recorded step after checking Git and Actions.
 
 - 2. Preserved six original PNGs. Keyed backgrounds, corrected label spill, adapted fan crowns and checked native-scale proofs. The coastal validator and two new asset tests passed for ten 32px samples, 88 layers, crown registration and approved inland hashes.
 
+- 3. The separate eastern fields passed continuity, depth, pool and bar checks at 200 × 80. All three combined terrain and population hashes matched v0.0.4.1. Inspected elevation maps and broke up the two dune ridges.
+
 <!-- coast -->
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 
