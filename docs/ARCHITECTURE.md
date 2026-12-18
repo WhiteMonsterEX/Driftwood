@@ -1,4 +1,4 @@
-# Architecture · v0.0.4
+# Architecture · v0.0.5
 
 ## Runtime
 
@@ -33,16 +33,25 @@ and centers any dimension smaller than its viewport.
 Independent seeded generators keep terrain reproducible across plant edits.
 The terrain picks bases 01–04 with probabilities 40%, 30%, 18% and 12%.
 Each tile wraps at an integer offset to interrupt repeating silhouettes.
-The 3,840 × 2,560 field uses 256-pixel terrain chunks in a 64-entry
-least-recently-used cache (16 MiB of raw color data at capacity). A
+The 6,400 × 2,560 field uses 256-pixel terrain chunks in a 64-entry
+least-recently-used cache (16 MiB of base color at capacity, plus coastal masks, tint, wash and edge samples). A
 three-cell halo around each tile guards the earth sampling fast path.
 The viewport composites visible sprites from a spatial index and atlas
-onto one native Phaser texture. Redraws occur for changes and active
-fades. A shared shadow mask bounds overlap. See the
+onto one native Phaser texture. Redraws occur for changes, active
+fades and visible unpaused water. A shared shadow mask bounds overlap. See the
 [generation guide](WORLD_GENERATION.md) for layer order and optional passes.
 The scene loads the same atlas URL as the swatches via HTMLImageElement.
 The grid is independent of the terrain and avoids doubled intersections.
 Ground decorations sit below plants sorted by ground contact.
+
+## Eastern extension
+
+The inland generator remains independent. coast.ts supplies continuous
+site data and littoral.ts adds to the same spatial index. The original and
+coastal atlases share one drawing surface and ground-based sort. surf.ts
+holds chunk-local masks and cached animation while the scene owns the
+shared clock. Seed changes invalidate the terrain cache. See [water
+layer order](COAST.md#water-rendering) for the submerged drawing pass.
 
 ## Terrain transitions
 

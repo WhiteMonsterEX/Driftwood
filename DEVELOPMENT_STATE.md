@@ -19,7 +19,20 @@ the last recorded step after checking Git and Actions.
 
 - 6. Reviewed seeds 42, 17 and 91, 1×–4× and touch layouts. Checked paired palm fades and recorded six seconds of moving surf. Narrowed the active wash, reused frames, isolated the pixel pass and skipped empty shadow masks. Cold jumps remain visible. See docs/reviews/v0.0.5 for captures and measurements.
 
-<!-- coast -->
+- 7. Clean npm install and full check passed locally. Strict types, lint, 24 Vitest, 18 Python and 16 browser tests, asset validation and production build passed. Release gate and recovery instructions below.
+
+[Release record](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.5)
+and [Actions](https://github.com/WhiteMonsterEX/Driftwood/actions) are the
+remote checkpoints. Stage the validated source, compare site bytes, then
+fast-forward main and develop to the same staged revision. The release job
+publishes only after the live byte comparison. Confirm the tag, both branch
+heads and a desktop and touch smoke test before closing the handoff.
+Recover from v0.0.4.1 using docs/DEVELOPMENT_WORKFLOW.md if needed.
+
+Known limits include synchronous first-view terrain generation, a fixed
+sea level and emulated mobile testing. See [timings and visual evidence](docs/reviews/v0.0.5/).
+Next decision is owner approval of the coast. Stop at this milestone.
+
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 
 The owner accepted the woodland art, proportions, distribution and terrain

@@ -1,5 +1,14 @@
 # Change log
 
+## v0.0.5 · Tides & Shorelines · 2026-12-18
+
+- Retained the approved inland study and added 80 columns of coastal
+  woodland, dunes, marsh, tidal pools, sandbars, seagrass and shelf.
+- Derived separate coastal frames and sediment samples from six references.
+  Added exposure-driven foam, wet sand, moving glints and depth attenuation.
+- Extended Field guide visits, inspection, pause and layer isolation.
+  See [captures, pan timings and cold-jump limits](docs/reviews/v0.0.5/).
+
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 
 - Connected projected tree shade to the root pivot and darkened ground contact.

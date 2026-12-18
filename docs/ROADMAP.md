@@ -21,7 +21,12 @@ hierarchy and automatic terrain transitions. See [world design](WORLD_DESIGN.md)
 
 Inspect the four woodland species, understory and deadwood across the
 expanded study. Earth & Pathways is approved. The owner approved the woodland.
-Only the v0.0.4.1 shadow and transparency refinements await review.
+The owner also approved the v0.0.4.1 shadow and transparency refinements.
+
+## v0.0.5 · Tides & Shorelines
+
+Review the [eastern extension](reviews/v0.0.5/) in motion and paused.
+Coastal artwork awaits owner approval. Stop here until new direction.
 
 ## Longer direction
 

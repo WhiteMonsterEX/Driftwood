@@ -1,4 +1,17 @@
-# World generation · Roots & Wilderness
+# World generation · Tides & Shorelines
+
+The full field is 200 × 80 tiles or 6,400 × 2,560 native pixels. Use
+WORLD_WIDTH from coast.ts for the camera. WIDTH in habitat.ts still
+describes the inland sample. Generate its original sites first. Append
+the east using a separate random stream seeded with the world seed plus
+4307. The eastern trail resumes beyond an unmarked stretch of pines.
+It stops behind the dunes. Preserving the original interior leaves that
+gap intact. Brush edits change material without moving the elevation field.
+
+See [coast](COAST.md) for the generation order, substrate and depth
+rules and [review](reviews/v0.0.5/) for seed counts and limitations.
+
+## Preserved inland study · Roots & Wilderness
 
 The study has 120 columns and 80 rows, 3,840 × 2,560 native pixels. All
 coordinates below use native pixels unless described as tiles. Use Field

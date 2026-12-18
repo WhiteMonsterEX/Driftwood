@@ -156,3 +156,25 @@ crown layers, 20 timber and obstacle frames and 28 ground or understory
 frames. The two earliest stages are single cutouts. The owner approved the v0.0.4
 woodland. Preserve the atlas, frame data and original candidate metadata
 unchanged. Do not run the build command over these accepted files.
+
+## Coastal candidates
+
+The six untouched PNGs and original notes live in assets/references/coast.
+Run `python tools/coast.py validate` to check the sources and outputs.
+Only use `python tools/coast.py build` for deliberate candidate revisions.
+It rebuilds assets/coast, separate from inland sources and approved art.
+
+Half-size proof coordinates select original-resolution rectangles. Remove
+background and stray label pixels, isolate marine plants from the water
+color, normalize color and contrast, reduce with BOX sampling, then
+separate crowns at matching pivots. The fan study supplies additional
+folded leaves on the arching palm designs. The atlas has 12 tree forms,
+nine registered crowns, three saw palmettos, 39 other plant frames and
+25 detail frames. Check the silhouettes against grass, sand and water.
+
+The ten-cell sediment strip keeps two comparison swatches. Runtime uses
+six terrain samples from sheet 01 and grain and foam from 02 and 03.
+Vary small patches in world space. Shading derives wetness, dune relief
+and water depth. The illustrated six frames guide a continuous wash.
+A repeated sequence would make adjacent waves advance in lockstep.
+Use the [review captures](reviews/v0.0.5/) before promoting any candidate.

@@ -116,3 +116,17 @@ Project shade down and right into a single mask, with compact contact shade
 under the obstacle. Use the frame's ground anchor, including asymmetric
 crowns. Keep edges crisp at all four zoom levels. See the
 [review captures](reviews/v0.0.4/) before any replacement or approval.
+
+## Tides & Shorelines · v0.0.5
+
+**Water must possess its own geography, ecology and visual depth, just like the woodland. Every coastal feature should feel like a natural consequence of its environment rather than a randomly placed decoration.**
+
+Woodland Refinement is approved. The six coastal sheets guide the look.
+Rendered coastal derivatives await review. Use 32 × 32 terrain even where
+sheet 01 says 16. Keep sand warm, with darker damp and wet margins and
+unbroken open patches between runners. Use muted green shallows, silt in
+marsh water and a blue-green drop-off. Preserve native pixel edges at
+1×–4×. Check the surf with the 7% grid and at zero. Keep foam, wrack,
+plants and rocks off repeating terrain. Maintain fan palms, broad low
+wind-shaped oaks and the same root shadows and coordinated fade inland
+and on the coast. See [coastal review](reviews/v0.0.5/).

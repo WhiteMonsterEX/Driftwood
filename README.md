@@ -6,14 +6,23 @@ Driftwood is an original browser RPG about reclaiming an overgrown coastal
 homestead. The long-term setting connects woodland, wild meadows and shoreline
 to a small town along a worn path.
 
-[Open Roots & Wilderness](https://whitemonsterex.github.io/Driftwood/) ·
+[Open the woodland](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.4.1 · Woodland Refinement
+## v0.0.5 · Tides & Shorelines
 
-Explore a 120 × 80 Coastal Plain woodland study. The owner approved the
-woodland art and placement. The revised tree shadows and synchronized
-branch fade await [visual review](docs/reviews/v0.0.4.1/).
+[Start at the tidal pools](https://whitemonsterex.github.io/Driftwood/?coast)
+or [compare captures and timings](docs/reviews/v0.0.5/). The 200 × 80 study
+retains the original 120 × 80 inland field. The v0.0.4.1 woodland is
+approved. All coastal derivatives await owner review.
+
+Choose **Field guide → Visit** to jump between the maritime woods, dunes,
+open beach, marsh, pools, bar, seagrass, deep shelf and rocky cove.
+Expand **Coastal layers** to isolate sediment, water, foam, wetness,
+plants or debris, pause the waves or enable **Probe depth**. Tap a coastal
+site for habitat, relative depth and exposure. Exit brush and canopy modes
+first. New coastal objects support inspection. The individual plant editor
+remains available for the inland study. See [coastal design](docs/COAST.md).
 
 Open **Field guide** to jump to a region, change seed, isolate layers or
 inspect density. Tap a tree to identify its species and stage. Choose
@@ -32,7 +41,7 @@ until you edit it. Reload to restore the demonstration layout.
 | Zoom | 1× through 4× buttons or − and + |
 | Inspect seams | Hide plants with the eye button and set Grid to 0% |
 | Adjust grid | 0–40% slider, initially 7%. Arrow keys adjust a focused slider. |
-| Edit one plant or detail | Click or tap it, then choose a replacement or Remove |
+| Edit one inland plant or detail | Click or tap it, then choose a replacement or Remove |
 | Restore | Undo in reverse order. Reload to reset the entire study. |
 
 ### Run locally

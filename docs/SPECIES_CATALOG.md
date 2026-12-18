@@ -30,3 +30,19 @@ descriptors are qualitative metadata, with no elapsed-time simulation.
 - USDA Forest Service, Silvics of North America on [live oak](https://research.fs.usda.gov/silvics/live-oak), [loblolly](https://research.fs.usda.gov/silvics/loblolly-pine), [longleaf](https://research.fs.usda.gov/silvics/longleaf-pine) and [magnolia](https://research.fs.usda.gov/silvics/southern-magnolia). Reproduction, competition and stand development.
 - [USDA seed transfer guide](https://www.fs.usda.gov/sites/default/files/fs_media/fs_document/seed-transfer-guidelines.pdf) for longleaf range and light dependence.
 - [Missouri Botanical Garden magnolia collection](https://www.missouribotanicalgarden.org/gardens-gardening/our-garden/notable-plant-collections/magnolia) for flowering context. Local dates vary.
+
+## Coast · v0.0.5
+
+See [habitat references and source links](COAST.md) for the regional
+analogues. Names describe design intent. Source labels alone cannot
+identify a plant from these pixels.
+
+| Candidate | Form and habitat |
+| --- | --- |
+| Cabbage palm (*Sabal palmetto*) | Seedling 15 × 16, juvenile 32 × 32, young 46 × 68, mature 65–73 × 110–118, old growth 80–82 × 134–140 px. Fan crowns on well-drained sheltered ground. Separate weathered and dead forms. |
+| Saw palmetto (*Serenoa repens*) | Three low colony forms in sandy scrub and woodland. |
+| Coastal live oak (*Quercus virginiana*) | Two low wind-shaped crowns, separate from inland live oak. Existing pine and oak variants bridge the woodland edge. |
+| Dunes and backshore | Sea oats, muhly grass, railroad vine, seacoast marshelder, sea purslane and bitter panicgrass. The latter substitutes for the American beachgrass label to represent warm dunes. |
+| Brackish margins | Smooth cordgrass, saltmeadow cordgrass, black needlerush and perennial glasswort for the pickleweed role. |
+| Submerged | Shoal grass, turtle grass and low marine algae. No kelp. |
+| Attached details | Oyster banks and barnacled surfaces on hard substrate. Loose shells and sand dollars represent remains. Crabs, horseshoe crabs and starfish stay on the reference sheet. |

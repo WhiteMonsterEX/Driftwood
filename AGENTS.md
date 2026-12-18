@@ -67,3 +67,10 @@
   Compare multiple seeds, all zooms and hidden layers in the actual browser.
   Record physical device coverage separately from emulation. Save meaningful
   verified checkpoints so recovery never requires regenerating approved art.
+- Preserve the approved v0.0.4.1 woodland and its original 120 × 80 sites.
+  Read docs/COAST.md before editing the east. Keep the six source sheets
+  intact. Candidate cutouts still require owner approval. Check submerged
+  silhouettes below tint and dry tips above, paused and moving surf,
+  world-space chunk joins, relative depth and habitat across seeds.
+  Record new-view latency separately from pan timings. Keep the water
+  clock shared and avoid updates on invisible tiles.

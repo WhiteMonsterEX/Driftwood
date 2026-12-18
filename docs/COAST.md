@@ -43,3 +43,66 @@ art direction. The distances, thresholds and abundance are design choices.
 Species names identify the intended analogues. Tiny cutouts cannot establish
 botanical identity. These assemblages represent a warm reach of the fictional
 coast rather than the full range of each plant.
+
+## From land to sea
+
+The elevation field in `src/world/coast.ts` uses tile coordinates and
+relative heights. Follow a cross-section from the pine belt eastward.
+Sand gradually takes over from grass. Two broken ridges interrupt the
+beach slope. To the north a sheltered depression and a forked creek cut
+through it. To the south two smaller hollows retain water near a rocky
+point. Offshore, an elongated ridge has a higher northern crest and a lower
+submerged reach. A trough separates the ridge from shore. The deeper shelf
+falls away along a different curve. These landmarks keep their broad
+location across seeds so the Field guide has reliable destinations.
+
+1. Blend the upland slope, ridges and drainage cuts into the offshore bed.
+   Vary grain, shoreline and shelf at different spatial scales.
+2. Take positive depth below a fixed datum of zero. Estimate exposure from
+   position relative to the lee, point, basins, channel and marsh.
+3. Derive moisture, salinity, inundation, clarity, sand and rock suitability.
+   Low wet ground represents slow drainage. These indices range from zero
+   to one. They have no real-world units. No water or sediment is transported.
+4. In `littoral.ts`, append trees to the existing population, use their shade
+   to screen colony sites, then recheck individual offsets for light,
+   exposure, spacing and substrate. Keep paths clear. Filter submerged
+   colonies by depth and clarity. Add hard substrate, attached details and
+   sparse deposits last. A host and its attached cluster count separately.
+5. Validate old placements, inspect all three seeds, then use **Probe depth**
+   and the layer switches to check water and habitat in the browser. An
+   ecological classification describes a patch. A ridge can be submerged.
+
+## Water rendering
+
+Each 256 px chunk samples the same world lattice at eight-pixel intervals.
+The last samples are shared with the next chunk. Interpolate the fields
+and shade native pixels with smaller grain offsets. This preserves texture
+and permits sub-tile edges. Probe values omit this fine surface roughness.
+
+Draw sediment, submerged leaves and the lower part of rock silhouettes,
+then the depth tint. Attenuation rises exponentially. Creek silt shifts the
+color toward olive, pools are quieter and the outer shelf darkens. Add
+thin glints, a broken moving wash and damp sand at the upper edge. Draw dry
+rock tops with short foam arcs and finally the depth-sorted land sprites.
+Rock coverage estimates height from the sprite. Foam follows that local
+waterline approximately, without tracing each rock pixel.
+
+A single clock advances when water is visible and unpaused, at intervals
+of at least 50 ms. Several directional waves use absolute world coordinates.
+The narrow edge mask stores height, exposure and texture samples. A lookup
+table and a cached wash reduce work between updates. Wet sand follows the
+wave phase and elevation without a persistent moisture simulation. Pausing
+freezes the clock while allowing camera moves and layer comparisons.
+
+The 64-entry terrain cache evicts old chunks. The first visit still builds
+pixels synchronously. Busy marshes cost more because they have more edge
+pixels and overlapping vegetation. See the [timings and captures](reviews/v0.0.5/).
+
+## Extension points
+
+Sample `coast(x,y,seed)` for the bed, habitat and future suitability queries.
+Keep the elevation datum separate from future water-level inputs. Rebuild
+affected masks, cover and placement suitability if that datum changes.
+The clock and exposure can take future weather inputs. Keep plant anchors
+and detail identities independent from wind, season and any future uses
+of those objects. The preview implements no tides, wildlife or gameplay.

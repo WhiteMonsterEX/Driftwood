@@ -41,3 +41,15 @@ do not securely identify Christmas fern, bracken, saw palmetto, yaupon
 holly or wax myrtle. Retain generic names until recognizable, reviewed art
 exists. Decorative examples such as the bright red mushroom were omitted.
 No separate frost, snow, dormant or full seasonal foliage set is supplied.
+
+## Eastern margin
+
+The [coastal study](COAST.md) separates observations from design thresholds.
+Exposure and elevation restrict establishment before a colony can spread.
+The upper beach stays open. Salt-tolerant runners occupy patches near the
+dunes. Flood-prone creek banks favor smooth cordgrass. Sheltered clear
+sediment supports rooted beds between 0.12 and 1.65 relative depth units.
+The turtle grass analogue requires clarity above 0.72, depth above 0.64
+and exposure below 0.54. Hard wet ground favors low algae instead. Wrack
+collects along a noisy high-water contour. Brighter bleached wood appears
+above it. These rules depict a single coastal snapshot.
