@@ -82,7 +82,8 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       environment.raisedGrass(ctx,v,world,environment.wind)
       ctx.restore()
     }
-    if (layers.shadows) shadows(ctx,v,visible.filter(o=>!o.cover))
+    if (layers.shadows && visible.some(o=>!o.cover && (o.species || o.rx)))
+      shadows(ctx,v,visible.filter(o=>!o.cover))
     let painted=false,changing=false
     function pin() {
       if (!marker) return
@@ -154,6 +155,9 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     canvas.dataset.blocked=blocked.join(',')
     canvas.dataset.fading=String(fading.size)
     canvas.dataset.drawMs=(performance.now()-begin).toFixed(2)
+    const origin=ox+','+oy+','+z
+    if(canvas.dataset.rendered!==origin)canvas.dataset.moveMs=canvas.dataset.drawMs
+    canvas.dataset.rendered=origin
     return changing
   }
   function hit(p: Position,tree: boolean) {

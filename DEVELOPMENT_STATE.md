@@ -17,6 +17,8 @@ the last recorded step after checking Git and Actions.
 
 - 5. Verified all five palm stages, habitat and host checks and deterministic replay. Replaced crowded palm and dune placements with mixed stands and bare openings. Tied rock cover to actual sprite height after a fixed threshold left no submerged rocks in two samples. Spaced large logs after reviewing the seagrass shore.
 
+- 6. Reviewed seeds 42, 17 and 91, 1×–4× and touch layouts. Checked paired palm fades and recorded six seconds of moving surf. Narrowed the active wash, reused frames, isolated the pixel pass and skipped empty shadow masks. Cold jumps remain visible. See docs/reviews/v0.0.5 for captures and measurements.
+
 <!-- coast -->
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 

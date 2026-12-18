@@ -71,11 +71,12 @@ export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
         for (let x=Math.max(0,Math.floor(v.x/SIZE));x*SIZE<Math.min(WIDTH,v.x+v.w);x++)
           {
             const {canvas,shore}=chunk(x,y)
-            if(!shore || flags.bed)ctx.drawImage(canvas,x*SIZE,y*SIZE)
+            ctx.drawImage(canvas,x*SIZE,y*SIZE)
+            if(!flags.bed && shore?.tint)ctx.drawImage(shore.hideBed(),x*SIZE,y*SIZE)
             if(shore?.active)water.push({shore,x:x*SIZE,y:y*SIZE})
           }
       submerged()
-      if(flags.tint)for(const w of water)ctx.drawImage(w.shore.tint,w.x,w.y)
+      if(flags.tint)for(const w of water)if(w.shore.tint)ctx.drawImage(w.shore.tint,w.x,w.y)
       for(const w of water)w.shore.animate(ctx,time,flags)
       return water.length>0
     },

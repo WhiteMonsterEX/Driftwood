@@ -12,9 +12,10 @@ for(const phone of [false,true]){
  await p.waitForTimeout(220)
  const initial=await c.getAttribute('data-draw-ms')
  await p.click('[data-zoom="1"]')
- await p.click('#open-guide'); await p.selectOption('#plot','1')
+ for (const plot of ['1','10','11','15']){
+ await p.click('#open-guide'); await p.selectOption('#plot',plot)
  await p.waitForTimeout(350)
- const cold=await c.getAttribute('data-draw-ms')
+ const jump=await c.getAttribute('data-move-ms')
  const stats=await c.evaluate(async el=>{
   const frames=[],draws=[]
   let t
@@ -30,7 +31,8 @@ for(const phone of [false,true]){
   }
   return {raf:quantiles(frames),draw:quantiles(draws),visible:el.dataset.visible,chunks:el.dataset.chunks}
  })
- console.log({chromium:b.version(),phone,ready,initial,cold,...stats})
+ console.log(JSON.stringify({plot,chromium:b.version(),phone,ready,initial,jump,...stats}))
+ }
  await p.close()
 }
 }finally{await b.close()}

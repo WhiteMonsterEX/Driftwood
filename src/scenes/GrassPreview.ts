@@ -176,7 +176,8 @@ export class GrassPreview extends Phaser.Scene {
     }
     this.scale.on('resize',resize)
     this.events.once('shutdown',()=>{controller.abort();this.scale.off('resize',resize)})
-    center()
+    if(new URLSearchParams(location.search).has('coast'))move(161*32,61*32)
+    else center()
     record()
     sync()
     document.body.dataset.scene='grass'
