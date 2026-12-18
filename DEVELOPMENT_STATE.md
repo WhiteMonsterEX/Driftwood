@@ -15,6 +15,8 @@ the last recorded step after checking Git and Actions.
 
 - 4. Built and checked separate bed, tint, wash, wetness and ripple controls. Verified animated and paused pixels in Chromium, shared wave coordinates across boundaries, and initial beach, pool, marsh and shelf views. Replaced repetitive mirrored mud, sand and water motifs with irregular small samples. Cold coast jumps need optimization.
 
+- 5. Verified all five palm stages, habitat and host checks and deterministic replay. Replaced crowded palm and dune placements with mixed stands and bare openings. Tied rock cover to actual sprite height after a fixed threshold left no submerged rocks in two samples. Spaced large logs after reviewing the seagrass shore.
+
 <!-- coast -->
 ## v0.0.4.1 · Woodland Refinement · 2026-12-17
 

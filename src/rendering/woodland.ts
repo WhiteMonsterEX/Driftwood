@@ -1,7 +1,7 @@
 import type { Environment } from './environment'
 import { shadowPass } from './shadows'
 import type Phaser from 'phaser'
-import { frames } from '../data/woodland'
+import { frames, SHORE_Y } from '../data/woodland'
 import { BASES, PLANTS } from '../world/meadow'
 import { depth, type Item, type Woodland } from '../world/woodland'
 import type { Position } from '../world/spatial'
@@ -21,14 +21,23 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   const ctx=surface.context
   const sources=new Map([...BASES,...PLANTS,'woodland','details'].map(k=>
     [k,scene.textures.get(k).getSourceImage() as HTMLImageElement]))
-  const atlas=sources.get('woodland')!
+  const shore=scene.textures.get('shore').getSourceImage() as HTMLImageElement
+  const atlas=document.createElement('canvas')
+  atlas.width=shore.width
+  atlas.height=SHORE_Y+shore.height
+  const sheets=atlas.getContext('2d')!
+  sheets.drawImage(sources.get('woodland')!,0,0)
+  sheets.drawImage(shore,0,SHORE_Y)
   const pixels=readPixels(atlas)
   const shadows=shadowPass(atlas)
   const branches=branchPass(atlas,pixels)
   const layers={...defaults}
   const fading=new Map<number,number>()
   let visible: Item[]=[]
-  const enabled=(o: Item)=>!o.removed && (o.layer==='tree'?layers.trees:
+  const enabled=(o: Item)=>!o.removed && (o.coastal==='bed'?layers.submerged:
+    o.coastal==='rock'||o.coastal==='debris'?layers.debris:
+    o.coastal==='herb'?layers.coastal && layers.plants:
+    o.layer==='tree'?layers.trees && (!o.coastal||layers.coastal):
     o.layer==='plant'||o.layer==='floor'?layers.plants:layers.details)
 
   function sprite(o: Item,key: string) {
@@ -56,7 +65,9 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     ctx.clip()
     visible=world.index.query(v.x-110,v.y-74,v.x+v.w+110,v.y+v.h+176)
       .filter(o=>enabled(o) && (inside(o,v) || o.radius>0)).sort(depth)
-    const water=layers.terrain && terrain.draw(ctx,v,world.seed,layers,time,()=>{})
+    const water=layers.terrain && terrain.draw(ctx,v,world.seed,layers,time,()=>{
+      for(const o of visible)if(o.coastal==='bed' || (o.cover??0)>0)sprite(o,o.key)
+    })
     canvas.dataset.water=String(water)
     if (opacity) grid(ctx,v,opacity)
     for (const id of fading.keys())
@@ -71,7 +82,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       environment.raisedGrass(ctx,v,world,environment.wind)
       ctx.restore()
     }
-    if (layers.shadows) shadows(ctx,v,visible)
+    if (layers.shadows) shadows(ctx,v,visible.filter(o=>!o.cover))
     let painted=false,changing=false
     function pin() {
       if (!marker) return
@@ -85,7 +96,26 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     }
     const blocked:number[]=[]
     for (const o of visible) {
-      if (o.layer==='detail') continue
+      if (o.layer==='detail'||o.coastal==='bed'||o.cover===1) continue
+      if(o.coastal==='rock' && o.cover){
+        const f=frames[o.key]!,r=Math.floor(f[2]!*.45)
+        const line=o.y-Math.round(f[3]!*o.cover)
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(o.x-r-5,o.y-f[3]!,2*r+10,line-o.y+f[3]!+1)
+        ctx.clip()
+        sprite(o,o.key)
+        ctx.restore()
+        if(layers.foam && layers.terrain && o.energy){
+          const wave=Math.sin(time*1.58+o.y*.023+o.x*.016)
+          ctx.fillStyle='rgba(237,246,219,'+o.energy*(.59+.28*wave)+')'
+          for(let u=-r;u<=r;u++) {
+            const v=Math.round(line+1+wave-u*u/(r*3))
+            if(Math.sin(u*.86+time*2)>-.56)ctx.fillRect(o.x+u,v,1,2)
+          }
+        }
+        continue
+      }
       if (marker && !painted && o.y>=marker.y) pin()
       if (!o.species || o.stage<2) {
         sprite(o,o.key)

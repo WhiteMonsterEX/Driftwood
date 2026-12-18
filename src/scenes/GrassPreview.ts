@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import earth from '../../assets/approved/earth_ground_v003.png'
 import details from '../../assets/approved/earth_details_v003.png'
+import shore from '../../assets/coast/shore.png'
 import sediment from '../../assets/coast/sediment.png'
 import atlas from '../../assets/woodland/woodland.png'
 import { TILE } from '../data/metrics'
@@ -10,7 +11,8 @@ import type { Position } from '../world/spatial'
 import { BASES, PLANTS, cameraAxis } from '../world/meadow'
 import { WIDTH, HEIGHT, ROWS } from '../world/habitat'
 import { expandedField, coast, TOTAL_COLS as COLS, WORLD_WIDTH } from '../world/coast'
-import { generate, type Item } from '../world/woodland'
+import { populate } from '../world/littoral'
+import type { Item } from '../world/woodland'
 import { createView } from '../rendering/woodland'
 import { bindMeadow } from '../input/meadow'
 import { mountMeadow } from '../ui/meadow'
@@ -25,6 +27,7 @@ export class GrassPreview extends Phaser.Scene {
   private refresh?: (delta: number) => void
   preload() {
     this.load.imageLoadType = 'HTMLImageElement'
+    this.load.image('shore',shore)
     this.load.image('sediment',sediment)
     this.load.image('earth', earth)
     this.load.image('details',details)
@@ -35,7 +38,7 @@ export class GrassPreview extends Phaser.Scene {
   update(_time: number, delta: number) { this.refresh?.(delta) }
 
   create() {
-    if (!['sediment','earth','details','woodland',...BASES,...PLANTS].every(key=>this.textures.exists(key))) {
+    if (!['shore','sediment','earth','details','woodland',...BASES,...PLANTS].every(key=>this.textures.exists(key))) {
       document.querySelector('#status')!.textContent='Missing woodland assets'
       return
     }
@@ -45,7 +48,7 @@ export class GrassPreview extends Phaser.Scene {
     const canvas=this.game.canvas
     const field=expandedField()
     const view=createView(this,field)
-    let world=generate(42,field)
+    let world=populate(42,field)
     let marker: Position|null=null
     let testing=false
     let dirty=true
@@ -99,7 +102,7 @@ export class GrassPreview extends Phaser.Scene {
       layers:view.layers,invalidate,jump:move,
       seed:n=>{
         while (undo.length) undo.pop()!()
-        world=generate(n,field)
+        world=populate(n,field)
         view.reset()
         record()
         sync()
@@ -147,16 +150,17 @@ export class GrassPreview extends Phaser.Scene {
         }
         const tree=view.hit(p,true)
         if (tree?.species) {
-          guide.note(species[tree.species].name+' · '+STAGES[tree.stage]+' · '+tree.key.split('_')[1])
+          const stage=tree.species==='sabal' && tree.stage===1?'Juvenile':STAGES[tree.stage]
+          guide.note(species[tree.species].name+' · '+stage+' · '+tree.key.split('_')[1])
           return
         }
         const hit=view.hit(p,false)
-        if (hit?.layer==='wood') {
+        if (hit?.coastal || hit?.layer==='wood') {
           guide.note(hit.key.replaceAll('_',' '))
           return
         }
         if (hit) return edit(hit)
-        const nearby=world.index.near(p.x,p.y,30).filter(o=>!o.removed && (
+        const nearby=world.index.near(p.x,p.y,30).filter(o=>!o.removed && !o.coastal && (
           ((o.layer==='plant'||o.layer==='floor') && view.layers.plants) ||
           (o.layer==='detail' && view.layers.details)))
         const dist=(o:Item)=>Math.hypot(o.x-p.x,o.y-(o.layer==='detail'?1:7)-p.y)

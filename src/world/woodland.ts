@@ -10,6 +10,8 @@ export type Item = {
   id: number, x: number, y: number, key: string, layer: Layer, removed: boolean
   rx: number, ry: number, radius: number, shade: number, stage: number
   species?: Species, host?: number
+  coastal?: 'tree'|'debris'|'herb'|'rock'|'bed'
+  cover?: number, energy?: number
 }
 export const depth = (a: Item,b: Item) => a.y-b.y || a.id-b.id
 export const worldField = () => new Terrain(COLS,(x,y)=>landscape(x-40,y-20),ROWS)

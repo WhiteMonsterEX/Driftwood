@@ -45,3 +45,31 @@ it('keeps the shared swash continuous across tile and chunk boundaries',()=>{
     expect(surge(x,256,t)).not.toBe(surge(x,256,t+.25))
   }
 })
+
+import {populate,marine} from '../../src/world/littoral'
+import {frames} from '../../src/data/woodland'
+
+it('replays coastal stands, root zones, attachment hosts and seabed colonies',()=>{
+  for(const seed of seeds){
+    const world=populate(seed,field)
+    const coastItems=world.items.filter(o=>o.coastal)
+    const palms=coastItems.filter(o=>o.species==='sabal')
+    expect(new Set(palms.map(o=>o.stage)).size).toBe(5)
+    expect(coastItems.every(o=>frames[o.key] && o.x>=3840)).toBe(true)
+    expect(coastItems.filter(o=>o.host!==undefined).every(o=>world.items[o.host!]!.coastal==='rock')).toBe(true)
+    for(const o of coastItems){
+      const s=coast(o.x/32,o.y/32,seed)
+      if(o.species && (s.depth||s.moisture>.54||s.salinity>.14||s.elevation<.8||field.sample(o.x,o.y).packed>.05))
+        throw Error('Tree in unsuitable substrate')
+      if(o.coastal==='bed' && o.key.slice(0,-1)!==marine(s))throw Error('Unsuitable bed')
+      if(o.key.startsWith('oats') && (s.depth>0||s.distance>-4))throw Error('Exposed oats')
+      if(o.key.startsWith('cord') && s.inundation<=.56)throw Error('Dry cordgrass')
+    }
+    expect(coastItems.some(o=>o.coastal==='rock' && o.cover===1)).toBe(true)
+    expect(coastItems.some(o=>o.key==='oyster')).toBe(true)
+    if(seed===42){
+      expect(JSON.stringify(populate(seed,field).items)===JSON.stringify(world.items)).toBe(true)
+      expect(world.items.slice(0,7292)).toEqual(generate(seed,field).items)
+    }
+  }
+})

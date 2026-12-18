@@ -45,7 +45,7 @@ export function branchLine(key: string,pixels: Uint8ClampedArray,stride: number)
 
 // One reusable scratch surface, only for trees actually transitioning or
 // occluding. The atlas partitions wood and leaves into disjoint pixels.
-export function branchPass(atlas: HTMLImageElement,pixels: Uint8ClampedArray) {
+export function branchPass(atlas: HTMLImageElement | HTMLCanvasElement,pixels: Uint8ClampedArray) {
   const lines=new Map<string,number>()
   const buffer=document.createElement('canvas')
   const wood=buffer.getContext('2d')!

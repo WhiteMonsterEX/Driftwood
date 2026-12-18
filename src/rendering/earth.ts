@@ -56,7 +56,7 @@ export function shade(field: Terrain, atlas: Uint8ClampedArray, pixels: Uint8Cla
   }
 }
 
-export function readPixels(image: HTMLImageElement) {
+export function readPixels(image: HTMLImageElement | HTMLCanvasElement) {
   const sheet = document.createElement('canvas')
   sheet.width = image.width
   sheet.height = image.height

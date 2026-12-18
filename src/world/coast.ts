@@ -51,11 +51,11 @@ export function coast(x:number,y:number,seed:number) {
   const land=upland*(1-marsh)+marsh*backwater-1.08*flow
   const shelf=x-183+4*Math.sin(.13*y)+wide*5
   const axis=171+2.4*Math.sin(y*.2+seed*.021)+wobble*.62
-  const ridge=bell((x-axis)/(2.9+wide))*(bell((y-16)/11)+.8*bell((y-41)/8))
+  const ridge=bell((x-axis)/(3.65+wide*1.6))*(bell((y-16)/11)+.74*bell((y-41)/10))
   const trough=bell((x-axis+6)/2.3)*smooth(1,6,sea)
   const bed=-sea*.135-.65*trough-3.1*smooth(-3,5,shelf)-.85*smooth(4,17,shelf)
     +(.85*wide+.23*fine)*smooth(0,7,sea)
-  const seaFloor=easeMax(bed, -3.6+4.23*ridge+fine*.35,.65)
+  const seaFloor=easeMax(bed, -3.6+4.34*ridge+fine*.35,.65)
     -smooth(3,7,shelf)*3.3
   const offshore=smooth(0,4,sea)
   const height=land*(1-offshore)+seaFloor*offshore

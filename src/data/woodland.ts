@@ -1,15 +1,26 @@
 import atlas from '../../assets/woodland/frames.json' with { type: 'json' }
 
-export const frames: Record<string,number[]> = atlas.frames
+import shore from '../../assets/coast/frames.json' with {type:'json'}
+
+// Join the two immutable atlases in memory, leaving old frame origins intact.
+export const SHORE_Y=938
+export const frames: Record<string,number[]> = {...atlas.frames}
+for(const [name,rect] of Object.entries(shore)){
+  const f=rect.slice()
+  f[1]=f[1]!+SHORE_Y
+  frames[name]=f
+}
 export const STAGES = ['Seedling','Sapling','Young','Mature','Old growth']
 export const SPECIES = ['oak','loblolly','longleaf','magnolia'] as const
-export type Species = typeof SPECIES[number]
+export type Species = typeof SPECIES[number] | 'sabal'
 export type SeasonalArt = Partial<Record<'spring'|'summer'|'fall'|'winter'|'flower'|'dormant'|'frost'|'snow'|'shed'|'ground',string>>
 type Profile = {
   name: string, growth: string, foliage: string, season: SeasonalArt
   shade: number, light: number, trunk: number, evergreen: true
 }
 export const species: Record<Species,Profile> = {
+  sabal:{name:'Cabbage palm',growth:'juvenile rosette, then vertical trunk',foliage:'evergreen fans',
+    shade:.44,light:.56,trunk:7,evergreen:true,season:{}},
   oak: {name:'Southern live oak',growth:'moderate, spreading',foliage:'spring exchange',
     shade:.84,light:.43,trunk:12,evergreen:true,season:{ground:'leaves'}},
   loblolly: {name:'Loblolly pine',growth:'rapid early extension',foliage:'staggered needle loss',

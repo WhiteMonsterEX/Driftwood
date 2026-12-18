@@ -4,7 +4,7 @@ import type { View } from './meadow'
 
 // Flatten the tree from its ground pivot down and right. Cache each design
 // once, so panning never has to shear or merge individual sprite layers.
-function project(atlas: HTMLImageElement,o: Item) {
+function project(atlas: HTMLImageElement | HTMLCanvasElement,o: Item) {
   const f=frames[o.key]!
   const w=f[2]!,h=f[3]!
   const dx=Math.round(w*.09+h*.065),dy=Math.round(w*.22+h*.08)
@@ -32,7 +32,7 @@ function project(atlas: HTMLImageElement,o: Item) {
 
 // Project the actual silhouettes into one viewport mask. Even where several
 // trees meet, the ground receives a single layer of dappled shade.
-export function shadowPass(atlas: HTMLImageElement) {
+export function shadowPass(atlas: HTMLImageElement | HTMLCanvasElement) {
   const casts=new Map<string,ReturnType<typeof project>>()
   const mask=document.createElement('canvas')
   const shade=mask.getContext('2d')!
