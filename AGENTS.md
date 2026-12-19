@@ -21,6 +21,10 @@ scripts containing sprites and all captures showing them outside the checkout.
 Only ship art cleared for public use. Review the Git tree and built files,
 including media, before publishing. Follow docs/FIRST_STEPS.md.
 
+Apply the same boundary to all private tool and object references. Use
+only public placeholders for recordings and docs. Preserve save IDs and
+validate migrations before changing population order or versioned records.
+
 ## Engineering
 
 - Keep TypeScript strict. Use PascalCase for scene and class names, camelCase

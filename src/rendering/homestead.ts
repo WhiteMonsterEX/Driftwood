@@ -23,6 +23,9 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
   cutout.height=house.height
   function draw(ctx:Ctx,v:View,world:Woodland,layers:Layers,actor?:Actor){
     const feet=actor?.point
+    const work=actor?.gear?.work
+    let growthId=0
+    if(work)work.growth=[]
     // The roof remains in the foreground. Reveal only the silhouette
     // underneath it on a reusable surface, keeping the cached house intact.
     function building(a:number,b:number,w:number,h:number,paint:(c:Ctx)=>void){
@@ -107,6 +110,7 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       }
     })
     function prop(k:string,dx:number,dy:number,solid=false){
+      if(work?.data.changes[k])return
       const a=x+dx,b=y+dy,f=yardFrames[k]!
       if(solid)shadow(a,b,f[2]!-6,f[3]!)
       else if(layers.details&&layers.shadows&&dy>60){
@@ -122,6 +126,11 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     }
     function growth(k:string,a:number,b:number){
       if(!green)return
+      if(work){
+        const key='g'+growthId++
+        if(work.data.changes[key])return
+        work.growth.push({x:a,y:b,key,tool:'sickle',hits:k==='bush'?2:1,name:k==='vine'?'Vine':'Weeds',yield:{fiber:1}})
+      }
       const f=frames[k]!
       queue(a,b,f[2]!,f[3]!,()=>ctx.drawImage(woods,f[0]!,f[1]!,f[2]!,f[3]!,a-f[4]!,b-f[5]!,f[2]!,f[3]!))
     }

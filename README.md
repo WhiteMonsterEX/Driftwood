@@ -9,12 +9,23 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.7 · First Steps
+## v0.0.8 · Reclaiming Home
+
+Begin with an empty pack, find four abandoned tools and make the cottage
+your own, one part at a time. Use **E** to take or use, **I** for your pack,
+**1–8** to select and **R** to inspect the cottage from the front. Click or
+tap an object directly or hold its action to keep working. Progress saves
+in this browser per seed. Use the Driftwood menu to recover or reset.
+
+[Items, restoration and recovery](docs/RECLAIMING_HOME.md) ·
+[Gameplay review and recording](docs/reviews/v0.0.8/)
+
+### First Steps
 
 You wash ashore near a quiet tidal pool. Head west across the dunes or
 follow the surf. Walk with WASD or the arrow keys and hold Shift to run.
 On touch screens use the left stick and hold Run. Use + or − or tap 1×–4×.
-Only zoom persists. The Driftwood menu holds the optional grid and the
+Zoom is shared between walks. The Driftwood menu holds the optional grid and the
 [Field guide](https://whitemonsterex.github.io/Driftwood/?guide).
 
 [Controls, story and sprite replacement](docs/FIRST_STEPS.md) ·

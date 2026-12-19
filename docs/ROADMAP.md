@@ -38,7 +38,12 @@ The owner approved the v0.0.6.1 refinements.
 ## v0.0.7 · First Steps
 
 Walk, run and wade in the existing world. See [the narrative and controls](FIRST_STEPS.md).
-Pause for owner review. The character remains a replaceable placeholder.
+First Steps is owner approved. The character remains a replaceable placeholder.
+
+## v0.0.8 · Reclaiming Home
+
+Explore, collect, clear and repair the exterior. See [the gameplay guide](RECLAIMING_HOME.md).
+Pause for owner review. No new milestone is authorized.
 
 ## Longer direction
 

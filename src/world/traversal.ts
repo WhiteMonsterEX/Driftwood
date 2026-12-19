@@ -7,7 +7,7 @@ import { HEIGHT, WIDTH } from './habitat'
 import { Index, type Position } from './spatial'
 import type { Woodland } from './woodland'
 
-type Solid=Position & {rx:number,ry:number}
+type Solid=Position & {rx:number,ry:number,key?:string}
 export const depthAt=(x:number,y:number,seed:number)=>x<WIDTH?0:coast(x/TILE,y/TILE,seed).depth
 export function rate(depth:number){
   const w=rules.water
@@ -16,8 +16,8 @@ export function rate(depth:number){
 
 export function boundaries(home:Home){
   const solids=new Index<Solid>()
-  for(const [x,y,rx,ry] of Object.values(propertyBounds))
-    solids.add({x:x+anchor.x,y:y+anchor.y,rx,ry})
+  for(const [key,[x,y,rx,ry]] of Object.entries(propertyBounds))
+    solids.add({x:x+anchor.x,y:y+anchor.y,rx,ry,key})
   const edges=fencePlan(home)
   for(const e of fencePosts(edges,home.gate))solids.add({x:e.x*TILE,y:e.y*TILE,rx:4,ry:3})
   for(const e of edges){
@@ -33,12 +33,13 @@ export function traversal(world:Woodland,home=preview()){
   const fixed=boundaries(home)
   const {x:fx,y:fy}=rules.feet
   const depth=(x:number,y:number)=>depthAt(x,y,world.seed)
-  function free(x:number,y:number){
+  const dismantled=new Set<string>()
+  function free(x:number,y:number,except?:number|string){
     if(x<fx||y<fy||x>WORLD_WIDTH-fx||y>HEIGHT-fy)return false
     for(const o of fixed.near(x,y,128))
-      if(Math.abs(o.x-x)<o.rx+fx&&Math.abs(o.y-y)<o.ry+fy)return false
+      if(!(o.key&&(o.key===except||dismantled.has(o.key)))&&Math.abs(o.x-x)<o.rx+fx&&Math.abs(o.y-y)<o.ry+fy)return false
     for(const o of world.index.near(x,y,rules.searchRadius)){
-      if(o.removed||!o.rx)continue
+      if(o.removed||!o.rx||o.id===except)continue
       if(((x-o.x)/(o.rx+fx))**2+((y-o.y)/(o.ry+fy))**2<1)return false
     }
     if(x<WIDTH)return true
@@ -62,6 +63,6 @@ export function traversal(world:Woodland,home=preview()){
     }
     throw new Error('No open beach on this seed')
   }
-  return {free,depth,spawn}
+  return {free,depth,spawn,dismantled}
 }
-export type Traversal=ReturnType<typeof traversal>
+export type Traversal=Pick<ReturnType<typeof traversal>,'free'|'depth'|'spawn'>

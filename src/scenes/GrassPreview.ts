@@ -1,3 +1,4 @@
+import fieldIcons from '../../assets/items/field.svg?no-inline'
 import { explore } from '../core/explore'
 import { inspection, seed } from '../core/mode'
 import { publicSheet } from '../rendering/traveler'
@@ -33,7 +34,7 @@ export class GrassPreview extends Phaser.Scene {
   private refresh?: (delta: number) => void
   preload() {
     this.load.imageLoadType = 'HTMLImageElement'
-    if(!inspection)this.load.image('traveler',publicSheet)
+    if(!inspection){this.load.image('traveler',publicSheet);this.load.image('items',fieldIcons)}
     this.load.image('yard',yard)
     this.load.image('shore',shore)
     this.load.image('sediment',sediment)

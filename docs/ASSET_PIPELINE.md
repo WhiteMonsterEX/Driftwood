@@ -221,3 +221,11 @@ is an original placeholder. Keep private sheets and all derivatives outside
 this tree. The Python test checks RGBA dimensions, transparency and the
 foot baseline. The renderer checks enabled layer grids on load. Verify
 public media and the production build separately before a release.
+
+## Tools and materials
+
+Use [the field symbol contract](RECLAIMING_HOME.md) and tests/assets/test_items.py.
+Only original, self-contained public artwork belongs in assets/items.
+Keep the supplied reference pack and every crop, test strip and screenshot
+showing it outside the checkout. The coordinate notes stay private. An art
+change must preserve stable item IDs and pass both desktop and touch review.

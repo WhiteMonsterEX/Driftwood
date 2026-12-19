@@ -23,7 +23,7 @@ export function controls(signal:AbortSignal,zoom:(step:number)=>void){
   function reset(){pressed.clear();rest();release()}
   const options={signal}
   window.addEventListener('keydown',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||e.target instanceof HTMLInputElement)return
+    if(document.querySelector("dialog[open]")||e.metaKey||e.ctrlKey||e.altKey||e.target instanceof HTMLInputElement)return
     if(keys.includes(e.code))pressed.add(e.code)
     else if(['=','+','-'].includes(e.key))zoom(e.key==='-'?-1:1)
     else return

@@ -1,4 +1,4 @@
-# Architecture · v0.0.7
+# Architecture · v0.0.8
 
 ## Runtime
 
@@ -28,6 +28,23 @@ Dynamic imports exclude both fixtures from the Pages build in dist/.
 | src/audio | Reserved |
 | assets, tools | Asset catalog, originals, review stages and Pillow utilities |
 | tests | Vitest unit tests, Python pipeline tests and Playwright browser tests |
+
+## Reclaiming Home
+
+Only play creates the progress journal and Work controller. The existing
+walker and procedural world run unchanged. Reapply the seed-specific delta
+to the new world and footprint index before validating the foot position.
+The app stores deltas on mutation and movement checkpoints, keeping the
+previous local record. Never write these changes to a guide world.
+
+The registry in src/data/reclaim.ts maps stable IDs to visuals and tuning.
+src/entities/inventory.ts handles stacks. world/harvest.ts and restore.ts
+resolve object queries and work positions. core/work.ts owns impact timing,
+depletion, rewards and bounded effects. Tool art renders inside the actor's
+depth pass. The cottage compositor reads existing component states and skips
+removed props. The renderer registers deterministic yard plant pivots for
+the sickle. The index can now unlink entries while world.items retains its
+stable offsets. See [gameplay and save contracts](RECLAIMING_HOME.md).
 
 ## Decisions
 

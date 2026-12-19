@@ -18,7 +18,7 @@ async function place(page:Page,x:number,y:number){
   await expect.poll(async()=>(await state(page)).x).toBe(x)
 }
 
-test('begins on shore, follows at every zoom and remembers zoom alone',async({page})=>{
+test('begins on shore, follows at every zoom and remembers zoom, position and grid',async({page})=>{
   await page.goto(production)
   await expect(canvas(page)).toHaveAttribute('data-grid','0')
   await expect(page.locator('[data-zoom="2"]')).toHaveAttribute('aria-pressed','true')
@@ -48,8 +48,8 @@ test('begins on shore, follows at every zoom and remembers zoom alone',async({pa
   await expect(canvas(page)).toHaveAttribute('data-grid','21')
   await page.reload()
   await expect(page.locator('[data-zoom="3"]')).toHaveAttribute('aria-pressed','true')
-  expect((await state(page)).x).toBe(start.x)
-  await expect(canvas(page)).toHaveAttribute('data-grid','0')
+  expect((await state(page)).x).toBe(end.x)
+  await expect(canvas(page)).toHaveAttribute('data-grid','21')
   await page.click('#menu')
   await page.click('#panel a')
   await expect(page.locator('#open-guide')).toBeVisible()

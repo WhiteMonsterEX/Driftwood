@@ -1,5 +1,15 @@
 # Change log
 
+## v0.0.8 · Reclaiming Home · 2026-12-19
+
+- Added four abandoned tools, five resources, an eight-slot hotbar and a
+  24-slot pack. Worn tools are reusable and the traveler starts empty.
+- Implemented contextual collection, tool impacts, directed tree falls,
+  removable stumps, stone breaking, clearing and dismantling.
+- Linked 21 exterior layers to independent repairs or vine clearing.
+- Added versioned browser progress, previous-save recovery and confirmed
+  reset. Preserved the original guide and separate Cottage Lab.
+
 ## v0.0.7 · First Steps · 2026-12-19
 
 - Begin on the coast. Walk or run with keyboard or touch, follow at

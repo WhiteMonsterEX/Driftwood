@@ -1,5 +1,13 @@
 # Driftwood development state
 
+## v0.0.8 · Reclaiming Home · 2026-12-19
+
+- Owner approved First Steps. Verified 5510e2e against main, develop, release workflow and tag v0.0.7. Preserve it. Reference sheets, coordinates and native test strip remain outside Git. Only independently drawn symbols may ship.
+- Added the four tools, five materials, backpack, contextual aiming and strikes, falling trees, independent repairs and version 1 local journal. Kept the guide separate. Verified supply and clear approach points on five seeds. The default walk reached the porch using normal movement. Follow the fence opening to the shed. Confirmed the first repair, deductions and retained position on reload.
+- Resolved a mistyped tool union, premature browser placement before world load, a test position inside a raised bed and a selection race during hammer recovery. Adjusted overlapping weeds and loose board targeting. The local SVG conversion utility lacked its delegate, so reviewed the actual browser-rendered strip. The final touch pass moved ground pickups behind the traveler.
+- Clean install and npm run check passed locally with strict types, lint, 45 unit, 23 Python, asset validators, build and 26 browser checks. After the last layer edit repeated typecheck, lint, build and all six play browser tests successfully. Identical approved PNGs and no private file matches in the build or review media. [Evidence and timings](docs/reviews/v0.0.8/) · [Local recovery](docs/RECLAIMING_HOME.md).
+- Follow the release gates for [v0.0.8](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.8). Check remote Actions and the staged tree before promotion, verify Pages, then pause for owner review. No physical phone testing. Browser storage is local. First visits may hitch. Preserve IDs and registered placement order for future saves.
+
 ## v0.0.7 · First Steps · 2026-12-19
 
 - Owner approved Homestead Refinement. Verified de5400f at v0.0.6.1, main and develop. Preserve this tag. Verified the owner pack privately and tested one 16 × 32 layered composite outside the repository. Only the independent public token belongs in Git.

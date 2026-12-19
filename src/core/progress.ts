@@ -1,0 +1,88 @@
+import { bag,items,remnants,tools,isTool,type Id } from '../data/reclaim'
+import { count,empty,type Pack,type Stack } from '../entities/inventory'
+import { order,type Part } from '../world/homestead'
+import type { Position } from '../world/spatial'
+import type { Traversal } from '../world/traversal'
+
+export type Drop=Stack & Position & {manual?:boolean}
+export type Progress={
+  version:1,seed:number,position:Position,pack:Pack,slot:number,grid:number,
+  changes:Record<string,'gone'|'stump'>,hits:Record<string,number>,
+  parts:Partial<Record<Part,number>>,drops:Drop[]
+}
+export const fresh=(seed:number,position:Position):Progress=>({
+  version:1,seed,position,pack:empty(),slot:0,grid:0,changes:{},hits:{},parts:{},drops:[],
+})
+const integer=(n:number,max:number)=>Number.isInteger(n)&&n>=0&&n<=max
+const point=(p:Position)=>Number.isFinite(p.x)&&Number.isFinite(p.y)
+const stack=(s:Stack)=>typeof s.id==='string'&&Object.hasOwn(items,s.id)&&
+  integer(s.n,items[s.id].limit)&&s.n>0
+const record=(o:object)=>!!o&&Object.getPrototypeOf(o)===Object.prototype
+const objectKey=(s:string)=>/^[wg][0-9]+$/.test(s)||Object.hasOwn(remnants,s)
+export function read(raw:string,seed:number):Progress|null{
+  try{
+    const v:Progress=JSON.parse(raw)
+    if(v.version!==1||v.seed!==seed||!point(v.position)||!integer(v.slot,bag.bar-1)||!integer(v.grid,40)
+      ||!Array.isArray(v.pack)||v.pack.length!==bag.slots||!v.pack.every(s=>s===null||stack(s))
+      ||tools.some(k=>count(v.pack,k)>1)||!Array.isArray(v.drops)
+      ||!v.drops.every(s=>stack(s)&&point(s)&&!isTool(s.id)&&(s.manual===undefined||typeof s.manual==='boolean'))
+      ||!record(v.parts)||!Object.entries(v.parts).every(([k,n])=>order.includes(k as Part)&&integer(n,3))
+      ||!record(v.changes)||!Object.entries(v.changes).every(([k,c])=>objectKey(k)&&(c==='gone'||c==='stump'&&/^w\d+$/.test(k)))
+      ||!record(v.hits)||!Object.entries(v.hits).every(([k,n])=>objectKey(k)&&integer(n,99)))return null
+    return v
+  }catch{return null}
+}
+export function safePosition(space:Traversal,p:Position){
+  if(space.free(p.x,p.y)&&[[1,0],[0,1],[-1,0],[0,-1]].some(([x=0,y=0])=>{
+    for(let i=1;i<=5;i++)if(!space.free(p.x+x*i,p.y+y*i))return false
+    return true
+  }))return p
+  return space.spawn()
+}
+export function journal(seed:number,start:Position,storage:()=>Storage=()=>localStorage){
+  const key='driftwood.walk.'+seed,previous=key+'.previous'
+  let last:string|null=null,warning='',locked=false
+  let data=fresh(seed,start)
+  try{
+    last=storage().getItem(key)
+    if(last!==null){
+      const result=read(last,seed)
+      if(result)data=result
+      else{
+        locked=true
+        const backup=read(storage().getItem(previous)??'',seed)
+        if(backup)data=backup
+        warning='Save unreadable or incompatible. '+(backup?'Showing previous save. ':'')+'Saving paused.'
+      }
+    }
+  }catch{locked=true;warning='Storage unavailable. This walk is temporary.'}
+  function save(){
+    if(locked)return warning
+    try{
+      const raw=JSON.stringify(data)
+      if(raw===last)return ''
+      const db=storage()
+      if(db.getItem(key)!==last){
+        locked=true;warning='Another tab changed this save. Reload before continuing.'
+        return warning
+      }
+      if(last)db.setItem(previous,last)
+      db.setItem(key,raw)
+      last=raw
+      return ''
+    }catch{return 'Could not save. Check browser storage.'}
+  }
+  function reset(restore:boolean){
+    const db=storage()
+    if(db.getItem(key)!==last)return false
+    const copy=db.getItem(previous)
+    if(restore&&(!copy||!read(copy,seed)))return false
+    if(last)db.setItem(key+'.recovery',last)
+    if(restore)db.setItem(key,copy!)
+    else{db.removeItem(key);db.removeItem(previous)}
+    locked=true
+    return true
+  }
+  return {data,warning,save,reset}
+}
+export const selected=(data:Progress):Id|undefined=>data.pack[data.slot]?.id

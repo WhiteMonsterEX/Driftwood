@@ -10,7 +10,7 @@ export function preparePlay(){
       Driftwood <span>⌄</span>
     </button>
     <div id="panel" hidden>
-      <strong>First Steps</strong>
+      <strong>Reclaiming Home</strong>
       <p>Walk with WASD or the arrow keys. Hold Shift to run. On touch, steer with the stick and hold Run.</p>
       <label>Grid <input type="range" id="opacity" min="0" max="40" value="0"><output>0%</output></label>
       <a href="?guide">Field guide &amp; development preview ↗</a>
@@ -20,5 +20,5 @@ export function preparePlay(){
     </div>
     <div id="stick" aria-label="Movement joystick"><span></span></div>
     <button id="run" aria-pressed="false">Run</button>
-    <div id="status" role="status">First Steps</div>`)
+    <div id="status" role="status">Reclaiming Home · v0.0.8</div>`)
 }

@@ -1,3 +1,4 @@
+import { fieldwork,timber } from './work'
 import { paintPlayer, type Actor } from './traveler'
 import { property } from './homestead'
 import type { Environment } from './environment'
@@ -87,13 +88,14 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       ctx.restore()
     }
     if (layers.shadows && visible.some(o=>!o.cover && (o.species || o.rx)))
-      shadows(ctx,v,visible.filter(o=>!o.cover))
+      shadows(ctx,v,visible.filter(o=>!o.cover&&o!==actor?.gear?.work.falling?.target.object))
     let painted=false,changing=false
     function pin() {
       if (!marker) return
       painted=true
       if(actor){
         through?.(marker.y)
+        if(actor.gear)fieldwork(ctx,actor.gear,v)
         paintPlayer(ctx,actor,time)
         return
       }
@@ -129,6 +131,10 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
         continue
       }
       if (!actor && marker && !painted && o.y>=marker.y) pin()
+      if(actor?.gear&&actor.gear.work.busy&&timber(ctx,o,actor.gear.work,()=>{
+        sprite(o,o.key)
+        if(o.species&&o.stage>=2)sprite(o,o.key+'_crown')
+      }))continue
       if (!o.species || o.stage<2) {
         sprite(o,o.key)
         continue

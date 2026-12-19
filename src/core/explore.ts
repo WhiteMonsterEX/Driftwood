@@ -1,3 +1,6 @@
+import { journal,safePosition } from './progress'
+import { Work } from './work'
+import { mountWork } from '../ui/work'
 import type Phaser from 'phaser'
 import type { Woodland } from '../world/woodland'
 import type { createView } from '../rendering/woodland'
@@ -13,9 +16,14 @@ import { cameraAxis } from '../world/meadow'
 export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof createView>,signal:AbortSignal){
   const canvas=scene.game.canvas
   const space=traversal(world,view.home)
-  const p=player(space.spawn())
+  const book=journal(world.seed,space.spawn())
+  const p=player(book.data.position)
+  const work=new Work(book.data,world,space,view.home,p)
+  Object.assign(p,safePosition(space,p))
+  p.depth=space.depth(p.x,p.y)
   const actor=traveler(p,scene.textures.get('traveler').getSourceImage() as HTMLImageElement)
-  let dirty=true,time=0,elapsed=0,opacity=0
+  actor.gear={work,sheet:scene.textures.get('items').getSourceImage() as HTMLImageElement}
+  let dirty=true,time=0,elapsed=0,opacity=book.data.grid/100,since=0
   const {initial,min,max,key}=movement.zoom
   let zoom=initial
   try{
@@ -33,9 +41,14 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   buttons.forEach(b=>b.addEventListener('click',()=>magnify(+b.dataset.zoom!),options))
   magnify(zoom,false)
   const input=controls(signal,n=>magnify(zoom+n))
+  const ui=mountWork(work,book,canvas,scene.textures.get('yard').getSourceImage() as HTMLImageElement,
+    input,signal,()=>{dirty=true},()=>zoom)
+  window.addEventListener('pagehide',ui.save,options)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)ui.save()},options)
   const menu=document.getElementById('menu')!,panel=document.getElementById('panel')!
   const toggle=()=>{
     panel.hidden=!panel.hidden
+    work.held=false
     menu.setAttribute('aria-expanded',String(!panel.hidden))
     input.reset()
   }
@@ -43,8 +56,12 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   canvas.addEventListener('pointerdown',()=>{if(!panel.hidden)toggle()},options)
   window.addEventListener('keydown',e=>{if(e.key==='Escape')toggle()},options)
   const slider=document.querySelector<HTMLInputElement>('#opacity')!
+  slider.value=String(book.data.grid)
+  document.querySelector('output')!.textContent=slider.value+'%'
   slider.addEventListener('input',()=>{
     opacity=slider.valueAsNumber/100
+    book.data.grid=slider.valueAsNumber
+    ui.save()
     document.querySelector('output')!.textContent=slider.value+'%'
     dirty=true
   },options)
@@ -73,8 +90,12 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     const start=performance.now()
     const moving=p.speed>0,previous=p.facing
     const command=input.read()
-    if(!panel.hidden)command.x=command.y=0
+    if(!panel.hidden||ui.modal.open)command.x=command.y=0
     advance(p,command,delta,space)
+    if(work.tick(Math.min(100,delta)))dirty=true
+    ui.flush()
+    since+=delta
+    if(moving&&(!p.speed||since>3000)){ui.save();since=0}
     if(moving||p.speed||p.facing!==previous)dirty=true
     if(canvas.dataset.water==='true'){
       elapsed+=Math.min(delta,80)
@@ -86,8 +107,10 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     canvas.dataset.origin=ox+','+oy
     canvas.dataset.grid=slider.value
     canvas.dataset.player=[p.x,p.y,p.depth,p.speed].map(n=>n.toFixed(3)).join(',')
+    canvas.dataset.working=String(work.busy)
     canvas.dataset.facing=p.facing
     canvas.dataset.frame=String(frame(p,actor.look))
+    ui.update()
     dirty=view.draw(world,ox,oy,zoom,opacity,p,delta,time,actor)
     canvas.dataset.tickMs=(performance.now()-start).toFixed(2)
   }

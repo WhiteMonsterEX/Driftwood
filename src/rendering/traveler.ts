@@ -1,10 +1,11 @@
+import {hand,type Gear} from './work'
 import sheet from '../../assets/player/traveler.png?no-inline'
 import { appearance, movement, type Look } from '../data/player'
 import { frame, type Player } from '../entities/player'
 import { surge } from './surf'
 
 export const publicSheet=sheet
-export type Actor={point:Player, look:Look, images:HTMLImageElement[]}
+export type Actor={gear?:Gear,point:Player, look:Look, images:HTMLImageElement[]}
 
 export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number){
   const {point:p,look,images}=actor
@@ -16,6 +17,7 @@ export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number
   ctx.fillStyle=submerged?'#143d4338':'#1e191749'
   ctx.fillRect(x-8,y-2,16,4)
   ctx.fillRect(x-5,y-1,11,3)
+  if(actor.gear)hand(ctx,actor.gear,true)
   // Attenuate the strip below the moving waterline.
   const split=look.anchor.y-submerged
   for(const wet of [false,true]){
@@ -29,6 +31,7 @@ export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number
     }
   }
   ctx.globalAlpha=1
+  if(actor.gear)hand(ctx,actor.gear,false)
   if(submerged){
     ctx.fillStyle='#e8ffef9c'
     ctx.fillRect(x-9,y-submerged+1,6,1)

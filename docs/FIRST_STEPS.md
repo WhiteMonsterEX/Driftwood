@@ -16,8 +16,8 @@ Walk with WASD or arrows. Hold either Shift to run. On touch screens steer
 with the left stick and hold Run on the right. Beyond the 14% dead zone,
 direction is continuous and speed is constant for the selected gait. Losing
 focus or canceling touch clears input. Use +, − or the 1×–4× buttons to zoom.
-The default is 2×. Only zoom persists, under driftwood.zoom in local storage.
-Reloading starts a new walk. Escape or the Driftwood button opens the menu.
+The default is 2×. Zoom persists under driftwood.zoom in local storage.
+Since v0.0.8 a reload also resumes [the current walk](RECLAIMING_HOME.md). Escape or the Driftwood button opens the menu.
 Grid opacity starts at zero in play and adjusts up to 40%.
 
 The foot pivot follows a continuous world position. The camera and sprite
@@ -95,8 +95,9 @@ near the southern pools. Use ?seed=17 to test another world (1–999999).
 The search samples around row 60 for a sheltered shore with six clear dry
 tiles to the west. The house lies well inland. The configuration objects,
 species radii, property boxes and shared fence geometry are the source for
-future editor controls. Preserve stable IDs and native coordinates. There
-are no active interaction ranges, entrance triggers or tool hitboxes yet.
+future editor controls. Preserve stable IDs and native coordinates. For the
+active tool hitboxes and reach see src/data/reclaim.ts. Entrance triggers
+remain inactive.
 
 Under npm run dev only, ?playtest accepts a playtest CustomEvent containing
 detail {x,y} in world pixels. Positions must pass collision. The same hook
