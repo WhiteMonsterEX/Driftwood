@@ -141,3 +141,15 @@ canvas accommodates the gallery and small gable wing while keeping the door
 near a character's height. Register every variant to (112,184) before
 cropping. Keep wear and climbing vegetation independent. Prefer legible
 breaks over fine surface noise. Compare [the in-world examples](reviews/v0.0.6/).
+
+## Homestead Refinement · v0.0.6.1
+
+Preserve the approved cottage identity, palette and modular exterior.
+The south wall stays parallel to the grid. Show the shaded east return,
+porch soffit, highlights on the tread edges and the dark space behind
+the supports. Protect the chimney cap and window interiors when keying.
+Keep creeper leaves in irregular groups connected to stems. Avoid hiding
+the openings or disguising a break in the frame. A missing fence span
+should read differently from a rail that failed at one end. Preserve
+open ground between recognizable remnants. Allow individual stones to
+cross tile boundaries. The [comparisons](reviews/v0.0.6.1/) await review.

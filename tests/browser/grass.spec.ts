@@ -422,3 +422,25 @@ test.describe('portable cottage preview',()=>{
     expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true)
   })
 })
+
+test('restores the same paving, fence and planting after changing wear and gates',async({page})=>{
+  await page.goto(production+'?home&study')
+  await expect(page.locator('#home-stage')).toBeVisible()
+  await page.click('[data-zoom="1"]')
+  const start=await frame(page)
+  const choose=(control:string,value:string)=>page.selectOption('#home-'+control,value)
+  const gates=new Set<string>()
+  for(const n of ['0','1','2','3']){
+    await choose('gate',n)
+    gates.add(await frame(page))
+  }
+  expect(gates.size).toBe(4)
+  await choose('gate','1')
+  await choose('age','0')
+  expect(await frame(page)).not.toBe(start)
+  await choose('age','3')
+  await choose('path','4')
+  expect(await frame(page)).not.toBe(start)
+  await choose('path','0')
+  expect(await frame(page)).toBe(start)
+})

@@ -5,8 +5,10 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageEnhance
 if __package__:
+    from .remnants import SIZES, remnant, mend_shed
     from .cottage import PARTS, MATERIAL, paint
 else:
+    from remnants import SIZES, remnant, mend_shed
     from cottage import PARTS, MATERIAL, paint
 
 ASSETS=Path(__file__).resolve().parents[1]/'assets'
@@ -80,6 +82,10 @@ def props():
     for n,group in CUTS.items():
         sheet=Image.open(next((ROOT/'cottage').glob(f'{n:02}*.png'))).convert('RGB')
         for key,(*rect,w) in group.items():
+            if key in SIZES:
+                sprite=remnant(key)
+                yield key,sprite,sprite.width//2,sprite.height-2
+                continue
             sprite=sheet.crop(tuple(v*2 for v in rect))
             alpha=Image.new('L',sprite.size)
             alpha.putdata([255 if max(rgb)>52 or rgb[0]>32 or rgb[1]-rgb[2]>19 else 0
@@ -96,10 +102,20 @@ def props():
                 base.alpha_composite(sprite)
                 sprite=base
                 a=filled
+                if key in ('old_shed','shed','wing','well','old_well'):
+                    # Dark interiors are opaque. Only key holes connected
+                    # to the exterior background on these closed structures.
+                    from PIL import ImageDraw, ImageOps, ImageChops
+                    outside=ImageOps.expand(a,1)
+                    ImageDraw.floodfill(outside,(0,0),127)
+                    closed=outside.crop((1,1,a.width+1,a.height+1)).point(lambda v:0 if v==127 else 255)
+                    a=ImageChops.lighter(a,closed)
             sprite=ImageEnhance.Color(sprite.convert('RGB')).enhance(.67)
             sprite=ImageEnhance.Sharpness(sprite).enhance(1.38)
             sprite.putalpha(a)
             sprite=sprite.crop(sprite.getbbox())
+            if key=="beds": sprite=sprite.crop((0,4,sprite.width,sprite.height))
+            if key in ('old_shed','shed'): sprite=mend_shed(sprite,key=='old_shed')
             if key=='well':
                 canopy=sprite.crop((0,0,sprite.width,round(sprite.height*.61)))
             if key=='old_well':
@@ -142,7 +158,8 @@ def pack(entries):
     used={}
     x=y=1
     row=0
-    for name,im,ax,ay in entries:
+    # Group similar heights to keep the packed texture below 2048px.
+    for name,im,ax,ay in sorted(entries,key=lambda e:-e[1].height):
         if name in catalog: raise ValueError(name)
         w,h=im.size
         identity=(im.size,im.tobytes())

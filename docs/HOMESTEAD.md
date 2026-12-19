@@ -131,3 +131,26 @@ efficiency without imparting unrelated recipes. Equipment should remove
 repetition and broaden choices. Costs, experience curves and unlock
 thresholds remain undecided. There are no skills, NPCs, quests, inventories,
 crafting, farming or construction mechanics in this release.
+
+## Refinement notes · v0.0.6.1
+
+[NC State Extension on Virginia creeper](https://plants.ces.ncsu.edu/plants/parthenocissus-quinquefolia/)
+and [Illinois Extension on attachment](https://extension.illinois.edu/flowers/attachment-methods)
+informed the climbing layer. Virginia creeper attaches to surfaces with
+pads on tendrils. Suggest the five leaflets with small clusters. Run stems
+from the foundation up the posts, turn at the eaves and let unsupported
+tips hang. Keep that layer removable at every stage.
+
+All registered coordinates above remain unchanged. The east return fits
+inside the original canvas. Recess the door above five courses of porch
+boards. Cap the chimney with an open flue and flash it into the roof.
+In the field, set tall structures back, move equipment to the grass and
+let short remnants sit across the foreground. Keep the 5 × 3 plot and
+clear access. Leave some wild margins between the furrows.
+
+The walk still follows the same cell centers. Cobble, flagstone, stepping
+stones and patio now use irregular native courses sampled from the existing
+swatches, with sediment, moss and wear near the edges. Brick, boards and
+gravel retain cardinal masks. An intact rail meets a shared post. A bowed,
+split or fallen rail signals deterioration. Discovery also omits entire
+spans on the west and south runs. A double gate has no center post.

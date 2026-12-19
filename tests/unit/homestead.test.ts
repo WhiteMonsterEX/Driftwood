@@ -3,7 +3,7 @@ import { expandedField } from '../../src/world/coast'
 import { populate } from '../../src/world/littoral'
 import { checkSite, component, cottage, directions, finishes, integrate, intersects, mask,
   occupied, order, preview, snap, soil, yardFrames } from '../../src/world/homestead'
-import { connections, fencePlan } from '../../src/rendering/grounds'
+import { connections, damage, fencePlan, fencePosts, walkDistance } from '../../src/rendering/grounds'
 import { additions, facilities } from '../../src/data/property'
 
 it('preserves every remote site and replays the localized planting plan',()=>{
@@ -79,4 +79,33 @@ it('keeps cultivation, moisture and fertility independent',()=>{
   expect(soil(5).moisture).toBeGreaterThan(soil(4).moisture)
   expect(soil(6).fertility).toBeGreaterThan(soil(5).fertility)
   expect(soil(6).moisture).toBe(soil(3).moisture)
+})
+
+it('keeps one post per joint and both hinges clear of the double opening',()=>{
+  for(const stage of [0,1,2])for(const gate of [0,1,2,3]){
+    const home=preview(stage)
+    home.gate=gate
+    const edges=fencePlan(home)
+    const posts=fencePosts(edges,gate)
+    const ids=new Set(posts.map(p=>p.x+','+p.y))
+    expect(ids.size).toBe(posts.length)
+    for(const e of edges)for(const i of [0,1]){
+      const x=e.x+(e.vertical?0:i),y=e.y+(e.vertical?i:0)
+      const between=gate>=2&&((x===50&&y===64)||(x===58&&y===67))
+      expect(ids.has(x+','+y)).toBe(!between)
+    }
+    expect(edges.every(e=>damage(e,0)===0&&(!e.gate||damage(e,3)===0))).toBe(true)
+    expect(new Set(edges.map(e=>damage(e,3)))).toEqual(new Set([0,1,2,3]))
+  }
+})
+
+it('continues stone courses across both junctions and around the road end',()=>{
+  for(let x=16;x<=464;x++)expect(walkDistance(x,304)).toBe(0)
+  for(const x of [240,400]){
+    for(let y=x===240?240:208;y<=304;y++)expect(walkDistance(x,y)).toBe(0)
+    expect(walkDistance(x-6,298)).toBe(6)
+    expect(walkDistance(x+6,298)).toBe(6)
+  }
+  expect(walkDistance(7,292)).toBe(15)
+  expect(walkDistance(480,304)).toBe(16)
 })

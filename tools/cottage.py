@@ -67,31 +67,55 @@ def paint(part, state, m):
         return any(((x-a)/b)**2+((y-c)/d)**2 < (1 if not state else .45)+.33*sin(x+y)+.16*sin(x*.8)
                    for a,b,c,d in [(78,20,47,14),(165,21,68,13),(49,9,80,7)])
 
-    def leaf(x,y,size=1):
-        c=pick(['#365020','#536321','#738425','#677728','#88912c'])
-        box((x-1,y,x+size,y+size+1),'#283519')
-        line((x-1,y,x+size,y),c)
-        dot((x,y-1),tone(c,45))
-        if r(0,4)==0: dot((x-1,y-1),'#c4bc4c')
-
-    def cascade(x,y,w,h):
-        for i in range(w):
-            a=x+i
-            b=y+r(-3,2)+round(sin(i*.26)*2)
-            n=r(2,6)+(r(3,h) if r(0,4)==0 else 0)
-            line((a,b,a,b+n),'#41451f')
-            for j in range(0,n,2): leaf(a+r(-2,2),b+j,r(0,2))
+    def runner(points, density=3):
+        # Stems follow load-bearing timbers. Lateral shoots grip the surface
+        # while the unsupported tips turn down past the drip edge.
+        shoots=[]
+        for (x,y),(a,b) in zip(points,points[1:]):
+            n=max(abs(x-a),abs(y-b))
+            line((x+1,y+1,a+1,b+1),'#302b19')
+            line((x,y,a,b),'#69632a')
+            for j in range(0,n,r(3,5)):
+                if r(1,4)>density: continue
+                u=x+round((a-x)*j/n)
+                v=y+round((b-y)*j/n)
+                dx,dy=r(-5,5),r(-4,4)
+                if v>167: dx,dy=1,-1
+                line((u,v,u+dx,v+dy),'#41461e')
+                shoots.append((u+dx,v+dy,r(-13,13)))
+        for u,v,t in shoots:
+            pen.ellipse((u-3,v-1,u+4,v+4),'#253116')
+            for dx,dy in [(-3,1),(2,2),(-2,-1),(2,-1),(0,-3)]:
+                a,b=u+dx,v+dy
+                c=pick(['#697b26','#76882a','#556f27','#526426','#879433'])
+                light=t-dy*6
+                pen.polygon([(u,v),(a-1,b),(a,b-1),(a+1,b),(a,b+1)],tone(c,light-12))
+                line((a-1,b,a,b-1),tone(c,light+15))
+                if r(0,3)==0: dot((a,b-1),'#c9c550')
+            dot((u,v),'#3b501d')
 
     if part=='support':
-        box((14,138,203,175),GAP)
-        for i in range(16,200,22): post(i,140,37)
+        box((14,137,203,172),GAP)
+        for i in range(16,200,22): post(i,140,35)
     elif part=='foundation':
         for i in (14,45,76,134,165,187): stone(i,155,18,20)
         if state: stone(16,154,184,20)
         else:
             stone(15,146,44,25)
             stone(133,152,65,20)
+        # Receding side face and the stone water table under the porch.
+        for i in range(16):
+            y=173-i
+            line((203+i,y-24,203+i,y),INK)
+            for j in range(4):
+                v=-36 if (i+j*5)%9 else -69
+                line((203+i,y-j*5-4,203+i,y-j*5-1),tone('#a66042' if not m else '#8b8170',v))
+        for x in range(15,201,19):
+            line((x,167,x+16,167),'#a18b6d')
+            line((x,168,x+16,168),'#594335')
+        line((204,167,218,153),'#786351',2)
     elif part=='frame':
+        pen.polygon([(199,68),(206,21),(219,76),(219,155),(199,170)],INK)
         box((14,88,201,145),'#392c22')
         pen.polygon([(12,90),(39,54),(68,90)],'#644733')
         for x in range(14,201,16): plank(x,88,6,60,OAK,-43,True)
@@ -118,11 +142,30 @@ def paint(part, state, m):
                 if z-x>6: dot((x+2,y+3),'#805d40')
         if m==2:
             for i in range(a+3,b,12): plank(i,93,4,54,WALL[m],-wear*16,True)
+        if part=='east':
+            for j in range(14):
+                y=73+j*6
+                c=WALL[m]
+                v=-72-wear*5+r(-8,6)
+                for i in range(17):
+                    u=202+i
+                    b=y-i
+                    line((u,b,u,b+4),tone(c,v))
+                    dot((u,b),tone(c,v+32))
+                    if i==14 or (m==2 and i==6): line((u,b,u,b+5),tone(c,v-30))
+            for i in range(10):
+                a=205+i
+                y=112-i
+                line((a,y,a,y+20),INK,1)
+                if i not in [0,4,9]:
+                    line((a,y+3,a,y+15),'#41443b')
+                    dot((a,y+8),'#75796b')
+            line((204,134,215,123),tone(c,-40),2)
         if a==14:
             for i in range(6): line((14+i*4,87-4*i,49,87-4*i),tone(WALL[m],-28-i*5),3)
     elif part=='trim':
-        for i in [12,41,198]: plank(i,88,6,62,TRIM[m],-12*wear,True)
-        plank(12,146,192,6,TRIM[m],-12*wear)
+        for i in [12,41,198]: plank(i,88,6,55,TRIM[m],-12*wear,True)
+        plank(12,139,192,5,TRIM[m],-12*wear)
         box((21,105,34,130),GAP)
         for i in range(2):
             for j in range(2):
@@ -133,13 +176,31 @@ def paint(part, state, m):
         line((6,94,40,53,46,53),tone(TRIM[m],-20*wear),5)
         line((5,92,40,51),tone(TRIM[m],25-15*wear),2)
     elif part=='chimney':
-        stone(175,6,25,40)
-        box((195,7,199,44),(39,25,20,108))
-        stone(172,3,31,10)
-        box((173,2,201,5),'#c68d61')
-        box((177,2,197,4),GAP)
-        plank(173,43,29,5,'#524339',-16)
-        if state==0: box((172,0,179,4),0)
+        brick='#aa6242' if not m else '#867968'
+        # Counterflashing, running bond, shaded return, oversailing cap and flue.
+        pen.polygon([(168,49),(176,36),(205,36),(208,43),(196,51)],INK)
+        line((170,47,196,48,206,41),'#8d7863',2)
+        stone(173,10,23,35)
+        for j in range(7):
+            y=10+j*5
+            for i in range(8):
+                x=196+i
+                b=y-i//2
+                line((x,b,x,b+4),INK)
+                if i!=(3 if j%2 else 7):
+                    line((x,b+1,x,b+4),tone(brick,-38-wear*5+r(-7,5)))
+                    dot((x,b+1),tone(brick,-10))
+        box((171,7,196,13),INK)
+        for x in [172,180,188]:
+            box((x,8,x+6,11),tone(brick,r(-8,15)))
+            line((x,8,x+6,8),tone(brick,54))
+        pen.polygon([(196,7),(205,3),(205,9),(196,13)],INK)
+        line((197,9,204,6),tone(brick,-24),3)
+        pen.polygon([(170,7),(178,1),(206,1),(197,7)],'#c59668',INK)
+        line((172,6,197,6),'#ebbe86')
+        pen.polygon([(176,5),(180,2),(200,2),(195,5)],GAP)
+        line((180,3,197,3),'#54402f')
+        if wear>=2: line((186,8,184,12,186,16,184,20),GAP)
     elif part=='rafters':
         box((40,22,203,98),GAP)
         for y in range(27,98,17): plank(40,y,164,4,OAK,-47)
@@ -148,12 +209,22 @@ def paint(part, state, m):
         for x in (50,71,152,167): line((x,59,x+14,56),'#9f693c',2)
         for i in range(10): line((10+i*3,85-4*i,39,59-4*i),'#554433',5)
     elif part=='deck':
+        for i in range(8):
+            line((10+i*4,86-5*i,38,56-5*i),tone(ROOF[0],-15+i*2),4)
+            line((10+i*4,88-5*i,38,58-5*i),INK)
         for y in range(22,99,6):
             for x in range(39,204):
                 if state>=2 or not lost(x,y):
                     line((x,y,x,y+5),tone(OAK,-34+r(-9,6)))
                     dot((x,y+5),INK)
     elif part=='shingles':
+        # Roof return sits behind the face. The projecting lower pitch
+        # shades the gallery and runs past the side fascia.
+        pen.polygon([(201,19),(207,19),(222,83),(210,106),(203,99)],INK)
+        for i in range(10):
+            line((205,21,210+i,100-i*2),tone(ROOF[m],-29-i*3))
+        line((206,20,221,82,210,102),tone(ROOF[m],-10),2)
+        line((207,102,220,81),tone(OAK,-16),2)
         for row in range(12):
             y=21+row*7
             left,right=40-row//2,203+row//2
@@ -203,11 +274,23 @@ def paint(part, state, m):
         for i in range(40,201,10):
             line((i,79,i+7,79),tone(OAK,r(-34,16)))
         line((204,20,210,99),tone(ROOF[m],-36),3)
+        line((205,22,211,99),tone(ROOF[m],8))
+        for i in range(39,205,13):
+            box((i,104,i+5,107),INK)
+            line((i,104,i+3,104),'#a57950')
+            line((i,105,i+2,105),'#725134')
+        for x in range(35,209):
+            y=98+r(-1,1)
+            line((x,y,x,99),tone(ROOF[m],r(-27,0)))
+        line((34,100,210,100),tone(TRIM[0],8-wear*10))
+        line((34,103,209,103),'#462f21')
         if state==2:
             for x,y,w in [(63,39,32),(144,62,39)]:
                 for k in range(3): plank(x+r(-4,4),y+5*k,w,6,OAK,r(-4,15))
     elif part=='door':
-        box((96,104,128,147),GAP)
+        box((94,103,130,148),GAP)
+        line((95,109,95,145),tone(TRIM[0],-44))
+        line((129,109,129,146),tone(TRIM[0],-83))
         plank(96,104,5,44,TRIM[0],-33-wear*11,True)
         plank(124,104,5,44,TRIM[0],-33-wear*11,True)
         for i in range(4):
@@ -223,8 +306,16 @@ def paint(part, state, m):
         if state==2: plank(100,132,25,5)
         box((120,125,122,129),INK)
         dot((121,126),'#ffca68')
+        line((100,145,124,145),'#473427',2)
+        line((98,147,126,147),'#c5955e')
+        for u in (102,113):
+            for v in (111,130):
+                line((u+2,v+11,u+7,v+11),tone(DOOR[m],18))
+                line((u+2,v+1,u+7,v+1),INK)
+        im=im.crop((0,5,W,H+5))
     elif part in ('left','right'):
         x=52 if part=='left' else 151
+        box((x-3,104,x+26,139),'#372a1e')
         box((x-2,105,x+24,136),GAP)
         for i in (x-1,x+21): plank(i,105,4,32,TRIM[0],-18*wear,True)
         plank(x-3,133,30,5,TRIM[0],-15*wear)
@@ -234,6 +325,12 @@ def paint(part, state, m):
                 u=x+4+i*8
                 v=110+j*11
                 if state<2 and ((j+i==1 if x==52 else i==j) or (not state and i==0)):
+                    if x==151 and i==j:
+                        pen.polygon([(u,v),(u+6,v),(u+4,v+4),(u+2,v+2),(u,v+6)],'#526660')
+                        line((u,v+6,u+2,v+2,u+4,v+4,u+6,v),'#acb3a0')
+                        continue
+                    pen.polygon([(u+6,v+2),(u+6,v+9),(u+1,v+9),(u+4,v+7),(u+3,v+5)],'#40504e')
+                    line((u+1,v+9,u+4,v+7,u+3,v+5,u+6,v+2),'#acb3a0')
                     if (x+u+v)%3:
                         pen.polygon([(u,v),(u+4,v),(u+1,v+r(1,4))],'#758478')
                     else: line((u+2,v+9,u+6,v+6),'#617478')
@@ -247,6 +344,10 @@ def paint(part, state, m):
             line((x+1,135,x+6,135),'#637337',2)
         if state: line((x+2,120,x+21,120),'#967651',2)
         if state==2: plank(x-2,126,28,5)
+        line((x+2,109,x+2,132),'#5a3b28',2)
+        line((x+20,109,x+20,132),'#af895d')
+        line((x-2,133,x+25,133),'#d6bb8e',2)
+        line((x-2,137,x+25,137),'#493322')
     elif part.startswith('shutter'):
         for x in ([41,77] if part.endswith('L') else [140,176]):
             if not state and x==77: continue
@@ -262,17 +363,35 @@ def paint(part, state, m):
                 if wear>1 and r(0,4)==0: continue
                 line((x+2,j,x+6,j),tone(SHADE[m],23-wear*12))
     elif part=='floor':
-        box((34,148,205,163),GAP)
-        for x in range(34,201,7):
-            if state==0 and x in (62,69,181): continue
-            plank(x,148,8,14+(r(0,3) if wear>1 else 0),OAK,r(-13,10)-10*wear,True)
+        pen.polygon([(33,142),(201,142),(218,137),(206,165),(33,165)],GAP)
+        for j in range(5):
+            y=142+4*j
+            for x in range(34,205):
+                if state==0 and ((j==2 and 60<x<78) or (j>=3 and 167<x<183)): continue
+                v=j*11-wear*5-33+r(-7,7)
+                if (x+3*j)%48==0:v-=28
+                if any(0<=x-u+j*2<=6 for u in (44,98,140,209)): v-=31
+                line((x,y,x,y+2),tone(OAK,v))
+                dot((x,y),tone(OAK,v+24))
+            line((205,y,217,y-12),tone(OAK,-40+j*3),3)
         for x in range(34,204,34): plank(x,161+(2 if x==68 and wear>1 else 0),35,6,OAK,-11*wear)
+        line((205,162,217,150),tone(OAK,-27),3)
+        line((205,160,217,148),tone(OAK,17))
     elif part=='posts':
         for x in [34,88,130,199]:
             post(x,102,60,TRIM[0])
+            line((x+1,107,x+1,154),tone(TRIM[0],37-12*wear))
+            line((x+5,109,x+5,155),tone(TRIM[0],-64-10*wear))
             for d in (-1,1):
-                if 34<=x+d*8<=199: line((x+3,116,x+3+d*10,104),tone(TRIM[0],-21*wear),3)
+                if 34<=x+d*8<=199:
+                    line((x+3,116,x+3+d*10,104),INK,5)
+                    line((x+3,116,x+3+d*10,104),tone(TRIM[0],-12*wear),3)
+            line((x,156,x+6,156),tone(TRIM[0],20-wear*8),2)
     elif part=='rail':
+        for x in (207,212,216):
+            plank(x,343-x,3,20,TRIM[m],-55,True)
+        line((205,142,218,129),INK,4)
+        line((205,141,218,128),tone(TRIM[m],-12*wear),2)
         for a,b in [(39,89),(135,200)]:
             for x in range(a+4,b,7):
                 if wear>=2 and r(0,4)<wear: continue
@@ -288,7 +407,11 @@ def paint(part, state, m):
         for i in range(4):
             x,y=94-2*i,161+i*6
             plank(x,y,37+i*4,8,OAK,-wear*9-i*4)
-            if not state and i==2: box((x+24,y+1,x+33,y+6),GAP)
+            line((x+2,y+2,x+34+i*4,y+2),tone(OAK,38-wear*9))
+            line((x+1,y+5,x+35+i*4,y+5),tone(OAK,-51))
+            if not state and i==2:
+                pen.polygon([(x+23,y),(x+33,y),(x+31,y+6),(x+26,y+6)],GAP)
+                line((x+24,y+2,x+29,y+2),'#805435')
     elif part=='stains':
         for _ in range(wear*31):
             x,y=r(15,198),r(130,166)
@@ -303,23 +426,27 @@ def paint(part, state, m):
                 a,b=r(39,199),r(20,96)
                 if not lost(a,b): line((a,b,a+r(0,4),b),(143,134,65,r(28,98)))
     elif part=='ivy' and wear:
-        for x,y,length in [(15,171,87),(35,162,70),(198,171,79),(89,166,49),(131,161,28)]:
-            for i in range(length*wear//3):
-                u=x+round(sin(i*.2)*3)
-                line((u,y-i,u+1,y-i),'#484d21')
-                if r(0,2): leaf(u+r(-4,4),y-i,r(1,2))
-        for x,y,w,h in [(37,20,46,27),(20,79,62,23),(34,101,60,27),(150,99,52,14),
-                       (163,23,32,19),(37,157,37,13),(159,155,45,13),(100,34,22,8)]:
-            cascade(x,y,w*wear//3,h)
+        runner([(15,172),(19,156),(13,141),(16,121),(13,97)][:2+wear])
+        runner([(200,172),(195,159),(201,152),(202,132),(198,120)][:2+wear])
+        runner([(40,168),(42,157),(53,153),(66,156)][:1+wear])
+        if wear>=2:
+            runner([(13,98),(20,82),(31,77),(41,64),(38,46),(41,22)][:wear+3])
+            runner([(35,159),(38,141),(34,126),(40,114),(38,100)],2)
+            runner([(201,121),(205,106),(192,100),(183,104),(169,99)],3)
+            runner([(194,102),(193,114),(189,121)],2)
+            runner([(202,162),(188,154),(172,159),(155,156)],3)
         if wear==3:
-            for i in range(72): leaf(41+r(-6,7),22+i)
-            for i in range(100):
-                leaf(62+i,96+round(6*sin(i*.085))+r(-1,2))
-            for i in range(52): leaf(199+r(-3,4),56+i)
-            for i in range(33): leaf(12+i,89-i+r(-3,3))
-            cascade(93,98,19,19)
-            cascade(151,100,24,21)
-            cascade(82,69,35,10)
+            runner([(41,22),(55,23),(63,29),(76,21),(94,22)])
+            runner([(41,24),(53,34),(59,49)],2)
+            runner([(198,119),(204,101),(201,82),(190,77),(195,65)],2)
+            runner([(198,79),(180,81),(165,77),(150,85)],2)
+            runner([(14,96),(32,87),(44,78),(61,81),(72,76)])
+            runner([(38,101),(57,98),(70,105),(86,99),(102,102),(116,97)])
+            runner([(88,164),(93,142),(88,126),(93,119)],2)
+            runner([(37,110),(45,121),(41,134)],3)
+            runner([(168,101),(152,99),(141,107),(144,121)],2)
+            for x,y,n in [(49,99,21),(64,103,8),(81,101,12),(105,99,10),(161,101,18),(179,102,8),(78,23,9)]:
+                runner([(x,y),(x-2,y+n//2),(x+1,y+n)],2)
     # Restrained timber grain, eave recess and chipped lower edges.
     if part not in ('ivy','stains','shingles'):
         a1,b1,a2,b2=im.getbbox()

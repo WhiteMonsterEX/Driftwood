@@ -203,3 +203,13 @@ pinholes in buildings, trim, reduce by area, restrain saturation and
 sharpen edges. The old well retains a damaged roof section. Use ground
 pivots for props and the shared architectural pivot for cropped parts.
 Deduplicate identical pixels across registered variants.
+
+For v0.0.6.1, tools/remnants.py supplies eight native field replacements
+and repairs both keyed sheds. Fill enclosed holes on selected closed
+surfaces before detailing the panes. Keep open spaces between trellis
+slats. Sort candidate frames by decreasing height before packing. Atlas
+positions may change, so compare by ID, unpacked RGBA, dimensions and pivot.
+All 284 IDs survive. The 141 changed frames include 127 architectural
+variants, eight farm remnants and six other props. Unchanged frames moved
+within the sheet. No source originals are needed to validate the atlas,
+registered architecture or the eight rebuilt field props in CI.

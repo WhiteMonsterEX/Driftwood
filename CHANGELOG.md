@@ -1,5 +1,14 @@
 # Change log
 
+## v0.0.6.1 · Homestead Refinement · 2026-12-19
+
+- Connected fence runs and gate hinges, separated broken spans from partial failures.
+- Rebuilt eight field props. Spaced equipment around distinct weathered rows.
+- Laid worn stone courses across the original walk and reclaimed selected margins.
+- Recessed the porch, repaired chimney caps, glazing and shed details and traced
+  branching vines along the structure. [Compare the views](docs/reviews/v0.0.6.1/).
+- Preserved the 200 × 80 field, site plan, modular controls and recovery tag.
+
 ## v0.0.6 · The Forgotten Cottage · 2026-12-19
 
 - Placed a modular, overgrown cottage, shed, well, paths and abandoned

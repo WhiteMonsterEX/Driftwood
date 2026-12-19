@@ -100,3 +100,11 @@ projected shade at the foundation, then merge a local queue with the
 existing sorted woodland by ground y. Paint the optional plan last.
 No new animation tick or permanent full-map canvas. Roof and vegetation
 can be hidden independently. See [property design](HOMESTEAD.md).
+
+The v0.0.6.1 renderer keeps a single yard raster keyed by seed, wear,
+surface, cultivation and effective vegetation visibility. Stone courses
+use distance to connected tile centers in yard pixels. Soil samples
+exclude their black margins. Cache boundary spans and shared posts
+separately on small canvases by example, material, gate and wear.
+Submit them to the same sorted queue as the plant sprites. This keeps
+paving and fence generation out of steady camera movement.

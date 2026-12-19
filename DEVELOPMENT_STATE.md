@@ -1,5 +1,14 @@
 # Driftwood development state
 
+## v0.0.6.1 · Homestead Refinement · 2026-12-19
+
+- Verified v0.0.6 (7e92d5e) against main, develop and the live entry point. Matched all private checksums. Captured baseline views with seed 42.
+- Rebuilt the native cottage and field props with unchanged IDs. Initial atlas overflow was resolved by packing rows by height. Validated 284 frames at 1024 × 1821. Preserved construction coordinates.
+- First browser review found overly regular stones, weak equipment contact and thin vertical rails.
+- Second and final passes verified staggered stones, repaired joins, contact shading and removal of the dark source margin from the soil. Reviewed seed 42 at 1×–4× on desktop and touch emulation, additional seeds 17 and 91, all examples, mixed finishes, plan and gates with and without foreground foliage.
+- Clean install and npm run check passed with 32 unit, 21 Python and 20 browser tests plus types, lint, validators and production build. A workspace restart interrupted the upload session. Verified the files, test results and stable remote refs before resuming.
+- The release workflow must compare staged bytes with dist before promotion and verify the live site before publication. See the [release](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.6.1) and [comparisons, performance and limitations](docs/reviews/v0.0.6.1/). First visits were slower than the previous benchmark. Keep the ten original sheets private. Stop for owner visual review.
+
 ## v0.0.6 · The Forgotten Cottage · 2026-12-19
 
 The owner approved Tides & Shorelines. Its tag, main, develop and the

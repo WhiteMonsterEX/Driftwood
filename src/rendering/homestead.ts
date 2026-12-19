@@ -4,7 +4,7 @@ import { frames } from '../data/woodland'
 import type { Woodland } from '../world/woodland'
 import { randomStream } from '../world/meadow'
 import type { View } from './meadow'
-import { stamp, fencePlan, fence, ground, origin } from './grounds'
+import { stamp, fencePlan, fencePosts, fenceSprite, ground, origin } from './grounds'
 
 type Ctx=CanvasRenderingContext2D
 type Layers={shadows:boolean,plants:boolean,trees:boolean,details:boolean,terrain:boolean}
@@ -14,13 +14,14 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
   const house=document.createElement('canvas')
   house.width=224
   house.height=192
-  let last=''
+  let last='',boundary=''
+  let spans:{x:number,y:number,depth:number,image:HTMLCanvasElement,gate:boolean,post:boolean}[]=[]
   function draw(ctx:Ctx,v:View,world:Woodland,layers:Layers){
     if(v.x>69*32||v.y>70*32||v.x+v.w<45*32||v.y+v.h<52*32)return
     const green=home.plants&&layers.plants
-    const cache=[world.seed,home.age,home.surface,home.soil,home.plants].join()
+    const cache=[world.seed,home.age,home.surface,home.soil,green].join()
     if(signature!==cache){
-      paving=ground(atlas,home,world.seed)
+      paving=ground(atlas,{...home,plants:green},world.seed)
       signature=cache
     }
     if(layers.terrain)ctx.drawImage(paving!,origin.x,origin.y)
@@ -54,7 +55,12 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     }
     const {x,y}=anchor
     const old=home.stage===0,rich=home.stage===2
-    shadow(x-4,y-10,188,165)
+    shadow(x-2,y-10,194,165)
+    if(layers.shadows){
+      ctx.fillStyle='#1d191660'
+      ctx.fillRect(x-26,y-2,53,7)
+      ctx.fillRect(x+89,y-39,16,27)
+    }
     if(home.extension){
       shadow(x+135,y-14,74,72)
       queue(x+132,y-12,55,92,()=>stamp(ctx,atlas,'wing',x+132,y-12))
@@ -63,6 +69,12 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     function prop(k:string,dx:number,dy:number,solid=false){
       const a=x+dx,b=y+dy,f=yardFrames[k]!
       if(solid)shadow(a,b,f[2]!-6,f[3]!)
+      else if(layers.details&&layers.shadows&&dy>60){
+        ctx.fillStyle='#26190f56'
+        ctx.fillRect(a-Math.floor(f[2]!*.42),b-2,Math.floor(f[2]!*.89),5)
+        ctx.fillStyle='#26190f36'
+        ctx.fillRect(a-Math.floor(f[2]!*.29),b+2,Math.floor(f[2]!*.83),3)
+      }
       if(layers.details||solid)queue(a,b,f[2]!,f[3]!,()=>stamp(ctx,atlas,k,a,b))
     }
     function growth(k:string,a:number,b:number){
@@ -101,26 +113,27 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       }
     }
     if(home.soil===0){
-      prop('trellis',113,95)
-      prop('stakes',200,106)
-      prop('border',118,133)
-      prop('dead',165,119)
-      prop('wood_ditch',196,156)
-      prop('barrow',77,164)
-      prop('tools',232,143)
-      prop('marker',100,148)
+      prop('trellis',111,88)
+      prop('stakes',206,86)
+      prop('border',120,137)
+      prop('dead',165,105)
+      prop('wood_ditch',184,137)
+      prop('barrow',52,157)
+      prop('tools',55,78)
+      prop('marker',91,144)
+      prop('can',81,77)
     }else{
-      prop('raised',126,98)
-      prop('raised',205,98)
-      prop('ditch',165,156)
-      prop('crates',237,171)
+      prop('raised',121,89)
+      prop('raised',202,89)
+      prop('ditch',143,152)
+      prop('crates',216,133)
+      prop('can',70,83)
     }
-    prop('can',77,98)
     if(home.sample)prop(home.sample,100,58,true)
     const rng=randomStream(world.seed+331)
-    function clump(dx:number,dy:number,n:number,bank:string[]){
+    function clump(dx:number,dy:number,n:number,bank:string[],width=46){
       for(let i=0;i<n;i++){
-        const a=x+dx+Math.round((rng()+rng()-1)*46)
+        const a=x+dx+Math.round((rng()+rng()-1)*width)
         const b=y+dy+Math.round((rng()+rng()-1)*18)
         if(Math.abs(a-x)<25&&b-y<43)continue
         growth(bank[Math.floor(rng()*bank.length)]!,a,b)
@@ -138,18 +151,44 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       growth('fern',x+43,y+9)
       growth('frond',x-30,y+6)
     }
-    if(home.soil===0)for(const [a,b] of [[106,116],[195,138],[225,87],[143,80]] as const)clump(a,b,6,verge)
-    if(home.age===3)for(let i=0;i<6;i++)clump(-248+i*52,103+Math.round(rng()*27),4,verge)
-    for(const e of fencePlan(home)){
-      const a=e.x*32,b=e.y*32+(e.vertical?32:0)
-      if(layers.shadows && !e.gate){
-        ctx.fillStyle='#231f1642'
-        ctx.fillRect(a-2,b-1,9,5)
-        ctx.fillRect(a+1,b-(e.vertical?32:0),e.vertical?5:32,e.vertical?32:4)
+    if(home.soil===0){
+      for(const [a,b,n] of [[88,89,3],[224,114,4],[142,76,2],[155,148,4],[77,141,3]] as const)
+        clump(a,b,n,verge,17)
+    }
+    if(home.age===3){
+      for(const [a,b,n,w] of [[-239,72,12,37],[-104,58,10,41],[-64,80,6,21],
+        [43,48,13,26],[-137,164,13,41],[-107,172,9,29],[-29,149,6,27],
+        [131,-45,10,31],[-217,134,4,28],[31,126,3,12]] as const)
+        clump(a,b,n,verge,w)
+      prop('leaves',-126,42)
+      prop('leaves',22,83)
+      prop('leaves',-182,169)
+    }
+    const id=[home.stage,home.gate,home.fence,home.age].join()
+    if(boundary!==id){
+      const edges=fencePlan(home)
+      spans=[edges,fencePosts(edges,home.gate)].flatMap((group,i)=>group.map(e=>{
+        const post=i===1
+        const open=e.gate&&home.gate%2===1
+        const depth=e.y*32+(!post&&(e.vertical||open)?32:0)
+        return {x:e.x*32,y:e.y*32,depth,image:fenceSprite(e,home,post),gate:e.gate,post}
+      }))
+      boundary=id
+    }
+    for(const {x:a,y:b,depth,image,gate,post} of spans){
+      if(layers.shadows&&!post){
+        ctx.fillStyle='#251b123d'
+        const vertical=depth>b
+        if(!gate)ctx.fillRect(a+4,b+2,vertical?5:32,vertical?32:4)
       }
-      queue(a,b,43,58,()=>fence(ctx,e,home))
-      if(!e.gate && (home.age===3||rich) && rng()<.77)
-        clump(a-x+11,b-y+3,old?6:3,old?verge:flowers)
+      if(layers.shadows&&post){
+        ctx.fillStyle='#231f165c'
+        ctx.fillRect(a-3,b-1,11,5)
+        ctx.fillRect(a+3,b+2,9,3)
+      }
+      queue(a,depth,44,60,()=>ctx.drawImage(image,a-6,b-26))
+      if(!post&&!gate&&(home.age===3||rich)&&rng()<.68)
+        clump(a-x+11,depth-y+3,old?5:3,old?verge:flowers,29)
     }
     stack.sort((a,b)=>a.y-b.y)
     let index=0

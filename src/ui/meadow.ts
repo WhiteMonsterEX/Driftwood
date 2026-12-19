@@ -23,7 +23,7 @@ export function prepareMeadow() {
     <header>
       <div class="brand">Driftwood</div>
       <h1>The Forgotten Cottage <span>200 × 80 tiles</span></h1>
-      <small>Preview · v0.0.6</small>
+      <small>Preview · v0.0.6.1</small>
     </header>`)
   root.querySelector('#viewport')!.insertAdjacentHTML('afterend', `
     <div class="toolbox">

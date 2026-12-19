@@ -9,11 +9,11 @@ to a small town along a worn path.
 [Open the woodland](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.6 · The Forgotten Cottage
+## v0.0.6.1 · Homestead Refinement
 
 [Visit the cottage](https://whitemonsterex.github.io/Driftwood/?home) ·
 [Open the cottage lab](https://whitemonsterex.github.io/Driftwood/?home&study) ·
-[Compare screenshots and timings](docs/reviews/v0.0.6/)
+[Compare screenshots and timings](docs/reviews/v0.0.6.1/)
 
 The forgotten homestead sits in the sheltered meadow off the main path.
 Choose **Field guide → Cottage lab**. Switch examples, isolate a part,
@@ -21,7 +21,8 @@ try a different finish or choose **Inspect site plan**. Close the panel
 to see the result. Tap the ground in the plan to test a footprint.
 Use **Reset to discovery** to clear the study. These are temporary
 previews. The [design guide](docs/HOMESTEAD.md) records future intentions.
-The coast is approved. The rendered property awaits visual review.
+The cottage identity and materials are approved. The refined porch,
+climbers, paving, farm remnants and boundaries await owner review.
 
 ### Tides & Shorelines
 
