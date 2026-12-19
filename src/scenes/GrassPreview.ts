@@ -1,3 +1,4 @@
+import joinery from '../../assets/interior/joinery.png?no-inline'
 import fieldIcons from '../../assets/items/field.svg?no-inline'
 import { explore } from '../core/explore'
 import { inspection, seed } from '../core/mode'
@@ -34,7 +35,7 @@ export class GrassPreview extends Phaser.Scene {
   private refresh?: (delta: number) => void
   preload() {
     this.load.imageLoadType = 'HTMLImageElement'
-    if(!inspection){this.load.image('traveler',publicSheet);this.load.image('items',fieldIcons)}
+    if(!inspection){this.load.image('joinery',joinery);this.load.image('traveler',publicSheet);this.load.image('items',fieldIcons)}
     this.load.image('yard',yard)
     this.load.image('shore',shore)
     this.load.image('sediment',sediment)

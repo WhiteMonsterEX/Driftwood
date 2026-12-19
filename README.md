@@ -9,6 +9,17 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
+## v0.0.9 · Settling In
+
+Stand on the cottage porch or at the shed door. Press **E** or tap **Enter**.
+Inspect with **R**, the building button or a tap. A hammer and six wood
+will bring the workbench back into service. Open **I** indoors to place
+a crafted item. Leave through the south doorway. Previous walks upgrade
+automatically in the same browser.
+
+[Household guide and recipes](docs/SETTLING_IN.md) ·
+[Interior comparison and measurements](docs/reviews/v0.0.9/)
+
 ## v0.0.8 · Reclaiming Home
 
 Begin with an empty pack, find four abandoned tools and make the cottage

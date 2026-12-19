@@ -1,5 +1,12 @@
 # Driftwood development state
 
+## v0.0.9 · Settling In · 2026-12-19
+
+- Owner approved Reclaiming Home. Verified main, develop and v0.0.8 at b8e566a. Preserve that recovery tag. Verified all eleven concept sheets privately. No reference inputs to the sprite pipeline.
+- Native visual pass and validation complete for 142 frames. Increased temporary packing canvas after bounds assertion. Replaced generic repairs on quilts, cushions, pottery and lamps. First browser pass exposed repetitive tears and plaster noise. Reworked the surfaces, clipped light to room bounds, corrected alpha on damaged boards and validated 150 frames. Eight new unit scenarios passed after separating the backup fixture from the damaged inventory. Desktop and touch Chromium completed the version one walk. A review helper mistakenly resolved Playwright as TypeScript, then tested blank-page storage. Both were isolated to the local harness. Adjusted chair visibility after the pose review. The full run corrected a test-only slot narrowing error and the translucency expectation for web strands.
+- Verified migration from an actual v0.0.8 browser record and from populated fixtures. Reviewed 1×–4× at 1260 × 1120 and 390 × 844. Clean npm ci and npm run check passed locally. Strict types, lint, 53 unit tests, 24 Python tests, asset checks, production build and 28 Chromium scenarios passed. Preserved all prior asset files. No private byte matches in the release build. See [evidence](docs/reviews/v0.0.9/) and [limits and backlog](docs/SETTLING_IN.md).
+- Release gate for [v0.0.9](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.9) requires the tested bot snapshot, fast-forward of both branches and live verification. Use Actions for current remote status. Stop here for owner review. No physical handset tested.
+
 ## v0.0.8 · Reclaiming Home · 2026-12-19
 
 - Owner approved First Steps. Verified 5510e2e against main, develop, release workflow and tag v0.0.7. Preserve it. Reference sheets, coordinates and native test strip remain outside Git. Only independently drawn symbols may ship.

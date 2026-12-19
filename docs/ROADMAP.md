@@ -43,6 +43,11 @@ First Steps is owner approved. The character remains a replaceable placeholder.
 ## v0.0.8 · Reclaiming Home
 
 Explore, collect, clear and repair the exterior. See [the gameplay guide](RECLAIMING_HOME.md).
+Reclaiming Home is owner approved.
+
+## v0.0.9 · Settling In
+
+Restore and furnish the cottage and shed. See the [household guide and consolidated backlog](SETTLING_IN.md).
 Pause for owner review. No new milestone is authorized.
 
 ## Longer direction

@@ -1,3 +1,4 @@
+import { mountRooms,token } from './rooms'
 import './work.css'
 import icons from '../../assets/items/field.svg?no-inline'
 import { bag,items,isTool,plans,states,type Id } from '../data/reclaim'
@@ -12,7 +13,7 @@ import type { controls } from '../input/player'
 import { near,reachable } from '../world/harvest'
 
 const el=(id:string)=>document.getElementById(id)!
-const icon=(id:Id)=>'<i style="background-image:url('+icons+');background-position:'+items[id].icon*12.5+'% center"></i>'
+const icon=(id:Id)=>items[id].category==='furniture'||id==='lumber'?token(id):'<i style="background-image:url('+icons+');background-position:'+items[id].icon*12.5+'% center"></i>'
 const packArt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V3h6v2M4 11q0-6 6-6h4q6 0 6 6v9H4zM4 11h16M8 20v-5h8v5M9 10v3m6-3v3"/></svg>'
 export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanvasElement,atlas:HTMLImageElement,
   input:ReturnType<typeof controls>,signal:AbortSignal,dirty:()=>void,zoom:()=>number){
@@ -69,10 +70,11 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
       <div id="info">${stack?icon(stack.id)+'<div><strong>'+items[stack.id].name+' · '+stack.n+'</strong><br>'+items[stack.id].description+'</div>':'Select a stack, then its destination. The top row is your hotbar.'}</div>
       <div class="actions">${stack&&stack.n>1?'<button id="split" aria-pressed="'+half+'">'+(half?'Moving half':'Split half')+'</button>':''}
       ${stack&&cursor<bag.bar?'<button id="choose">Select</button>':''}
-      ${stack&&!isTool(stack.id)?'<button id="put">Set down</button>':''}</div>`
+      ${stack?.uid&&d.scene!=='outside'?'<button id="place">Place</button>':stack&&d.scene==='outside'&&!stack.uid&&stack.id!=='lumber'&&!isTool(stack.id)?'<button id="put">Set down</button>':''}</div>`
     if(stack){
       if(el('split'))el('split').onclick=()=>{half=!half;pack()}
       if(el('choose'))el('choose').onclick=()=>{select(cursor);close()}
+      if(stack.uid&&el('place'))el('place').onclick=()=>house.begin(stack.uid!)
       if(el('put'))el('put').onclick=()=>{
         // A deliberate drop waits for explicit retrieval.
         d.drops.push({...stack,x:w.p.x,y:w.p.y,manual:true})
@@ -110,7 +112,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     el('part').onchange=e=>inspect((e.target as HTMLSelectElement).value as Part)
     el('repair').onclick=()=>{close();w.startRepair(id)}
   }
-  function toggleBag(){if(modal.open)return close();cursor=-1;half=false;pack()}
+  function toggleBag(){if(house.a.pose)house.stand();if(modal.open)return close();cursor=-1;half=false;pack()}
   el('bag').onclick=toggleBag
   el('close').onclick=close
   modal.oncancel=()=>{input.reset();dirty()}
@@ -150,12 +152,15 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   }
   el('use').onpointerdown=e=>{e.preventDefault();use()}
   el('use').onclick=e=>{if(!e.detail)use()}
+  const house=mountRooms(w,{open,close,note,save,belt,dirty,icon,modal},input,signal)
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLInputElement)return
     if(e.code==='Escape'&&modal.open){e.preventDefault();e.stopImmediatePropagation();close();return}
+    if(house.pause())return
     if(e.code==='KeyI'&&!e.repeat&&el('panel').hidden){toggleBag();return}
     if(modal.open||!el('panel').hidden||e.repeat)return
     if(/^[1-8]$/.test(e.key))select(+e.key-1)
+    if(d.scene!=='outside'&&['KeyR','KeyE'].includes(e.code))return
     if(e.code==='KeyR')inspect()
     if(e.code==='KeyE'&&!pressed){pressed=true;use()}
   },{signal,capture:true})
@@ -164,6 +169,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     if(!el('panel').hidden||modal.open||e.button!==0||w.busy)return
     const [ox=0,oy=0]=canvas.dataset.origin!.split(',').map(Number)
     const pos={x:(e.offsetX-ox)/zoom(),y:(e.offsetY-oy)/zoom()}
+    if(house.point(pos))return
     const id=section(pos),t=w.target(pos)
     if(id&&(!t||pos.y<anchor.y-6||t.tool&&t.tool!==w.tool))inspect(id)
     else if(t)w.use(t,true)
@@ -173,6 +179,11 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   },options)
   belt()
   function update(){
+    house.update()
+    if(d.scene!=='outside'){
+      el('inspect').hidden=el('use').hidden=true
+      return
+    }
     const t=w.target()
     w.hint=t
     const button=el('use')
@@ -181,7 +192,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     if(button.textContent!==label)button.textContent=label
     button.hidden=!label;el('inspect').hidden=!atHouse(w.p)
   }
-  return {save,update,modal,flush(){
+  return {save,update,modal,house,flush(){
     if(w.changed){
       w.changed=false;belt();save();dirty()
       if(modal.open&&el('inventory'))pack()

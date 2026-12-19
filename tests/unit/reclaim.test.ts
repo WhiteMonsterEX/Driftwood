@@ -17,8 +17,8 @@ function fixture(seed=42){
   return new Work(data,world,space,preview(),p)
 }
 const w=fixture()
-it('registers only four individual tools and five stackable materials',()=>{
-  expect(Object.keys(items)).toHaveLength(9)
+it('registers four individual tools and six stackable materials',()=>{
+  expect(Object.values(items).filter(i=>i.category==='resource')).toHaveLength(6)
   expect(bag.bar).toBe(8)
   expect(empty()).toHaveLength(24)
   for(const tool of tools){
@@ -146,7 +146,7 @@ it('rejects invalid saves, preserves unreadable originals, guards other tabs and
   expect(locked.reset(true)).toBe(true)
   expect(count(journal(42,anchor,store).data.pack,'hammer')).toBe(1)
   expect(map.get(key+'.recovery')).toBe('broken')
-  for(const fields of [{version:2},{seed:17},{parts:{rail:4}},{pack:[]},{slot:-1},
+  for(const fields of [{version:3},{seed:17},{parts:{rail:4}},{pack:[]},{slot:-1},
     {pack:a.data.pack.map((s,i)=>i===1?{id:'hammer',n:1}:s)}])
     expect(read(JSON.stringify({...a.data,...fields}),42)).toBeNull()
   expect(safePosition(w.space,{x:anchor.x,y:anchor.y-70})).toEqual(w.space.spawn())

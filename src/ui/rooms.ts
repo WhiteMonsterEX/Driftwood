@@ -1,0 +1,274 @@
+import './rooms.css'
+import { roomsAtlas as frames,atlasSize } from '../../assets/interior/joinery'
+import atlas from '../../assets/interior/joinery.png?no-inline'
+import { furniture,reachInside,rooms,recipes,waste,well,type Piece,type Room,type Litter,type Surface } from '../data/interior'
+import { items,states,type Id,type Cost } from '../data/reclaim'
+import { area,contains,entrance,gap,getPiece,indoors,layout,pixels } from '../world/interior'
+import { clean,condition,cost,craft,finish,keyOf,mend,options,packPiece,place,price,proposal,restorePiece,storage,transfer } from '../core/house'
+import { count } from '../entities/inventory'
+import { player } from '../entities/player'
+import { near } from '../world/harvest'
+import { offset,type Arrangement } from '../rendering/room'
+import type { Work } from '../core/work'
+import type { Position } from '../world/spatial'
+import type { controls } from '../input/player'
+
+export function token(key:string){
+  const [x,y,w,h]=frames[key]!
+  const size=Math.max(w,h)
+  const [aw,ah]=atlasSize
+  const crop='inset('+(size-h)*50/size+'% '+(size-w)*50/size+'%)'
+  return '<i style="clip-path:'+crop+';background-image:url('+atlas+');background-size:'+aw*100/size+'% '+ah*100/size+'%;background-position:'+
+    (x-(size-w)/2)*100/(aw-size)+'% '+(y-(size-h)/2)*100/(ah-size)+'%;background-repeat:no-repeat"></i>'
+}
+const el=(key:string)=>document.getElementById(key)!
+const button=(label:string,id:string,disabled=false)=>'<button data-room="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
+const actions=(...buttons:string[])=>'<div class="actions house">'+buttons.join('')+'</div>'
+type UI={open:(title:string)=>void,close:()=>void,note:(text:string)=>void,save:()=>void,belt:()=>void,
+  dirty:()=>void,icon:(id:Id)=>string,modal:HTMLDialogElement}
+export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal:AbortSignal){
+  const {p,data:d}=w
+  const {close,open,note,dirty,modal}=ui
+  const a:Arrangement={list:[],error:'',pose:''}
+  let room:Room=d.scene==='outside'?'cottage':d.scene
+  let space=indoors(room,[]),locking=false
+  function refresh(){
+    a.list=layout(d,room)
+    space=indoors(room,a.list)
+    dirty()
+  }
+  refresh()
+  function commit(){
+    refresh();ui.belt();ui.save()
+  }
+  const root=el('app'),content=el('content')
+  el('context').insertAdjacentHTML('beforeend','<button id="house" hidden></button><button id="door" hidden></button>')
+  root.insertAdjacentHTML('beforeend','<div id="placing" hidden></div><div id="shade"></div>')
+  const door=el('door'),house=el('house'),bar=el('placing')
+  const outside=()=>d.scene==='outside'
+  const byWell=()=>outside()&&near(p,well)<well.range
+  const canExit=()=>!outside()&&contains(rooms[room].exit,p)
+  const pause=()=>locking||!!a.preview
+  function update(){
+    const entry=outside()?entrance(p):undefined
+    const label=entry?'Enter '+rooms[entry].title:byWell()?'Well':canExit()?'Go outside':''
+    door.hidden=!label||!!a.pose
+    if(door.textContent!==label)door.textContent=label
+    house.hidden=outside()
+    const action=a.pose?'Stand up':rooms[room].title
+    if(house.textContent!==action)house.textContent=action
+  }
+  let timer=0
+  signal.addEventListener('abort',()=>clearTimeout(timer),{once:true})
+  function transition(){
+    if(w.busy||pause()||modal.open||a.pose)return
+    if(byWell()){
+      open('Stone well')
+      content.innerHTML='<p>The water is clear and cool. The bucket draws from a steady spring.</p>'+actions(button('Draw water','draw'))
+      elAction('draw',()=>{close();note('You draw a bucket and lower it back.')})
+      return
+    }
+    const enter=outside()?entrance(p):undefined
+    if(!enter&&!canExit())return
+    const target=enter?rooms[enter].arrival:rooms[room].door
+    if(!enter&&!w.space.free(target.x,target.y))return note('Doorway obstructed')
+    input.reset();locking=true;w.held=false;el('shade').classList.add('dark')
+    timer=window.setTimeout(()=>{
+      if(enter)room=enter
+      d.scene=enter??'outside'
+      Object.assign(p,player(target),{facing:enter?'north':'south'})
+      w.hint=undefined;w.burst=undefined
+      commit()
+      el('shade').classList.remove('dark')
+      timer=window.setTimeout(()=>{locking=false;input.reset()},300)
+    },165)
+  }
+  function elAction(id:string,run:()=>void){
+    const b=content.querySelector<HTMLButtonElement>('[data-room="'+id+'"]')
+    if(b)b.onclick=run
+  }
+  function bill(c:Cost){
+    return Object.entries(c).map(([k,n])=>{
+      const id=k as Id,held=count(d.pack,id)
+      return '<span class="'+(held<n?'short':'')+'">'+ui.icon(id)+items[id].name+' '+held+'/'+n+'</span>'
+    }).join(' ')
+  }
+  function repairRow(rank:number,c:Cost){
+    return '<p>'+states[rank]+(rank===3?'':' → '+states[rank+1])+'</p>'+
+      (rank===3?'':'<div id="cost">'+bill(c)+'</div>'+actions(button(w.tool==='hammer'?'Repair':'Equip hammer first','fix',w.tool!=='hammer')))
+  }
+  const back=()=>button('Room','list')
+  function detail(title:string,body:string){
+    open(title)
+    content.innerHTML=body+actions(back())+'<p id="issue" role="status"></p>'
+    elAction('list',()=>browse())
+    modal.scrollTop=0
+  }
+  function fail(text:string){el('issue').textContent=text}
+  function surface(s:Surface){
+    const rank=condition(d,room,s)
+    detail(s.title,(s.shared?'<p>Shared with the cottage exterior</p>':'')+repairRow(rank,cost(s))+
+      (rank===3&&options(s).length?'<p>Choose finish</p>'+actions(...options(s).map(name=>button(name,'finish-'+name))):''))
+    elAction('fix',()=>{
+      if(!mend(d,room,s))return fail('More materials needed')
+      if(s.shared)w.home.layers[s.shared].state=d.parts[s.shared]!
+      commit();surface(s)
+    })
+    for(const name of options(s))elAction('finish-'+name,()=>{
+      if(finish(d,room,s,name)){commit();close();note(s.title+' · '+name)}
+    })
+  }
+  function clear(o:Litter){
+    const spec=waste[o.id],blocked=spec.tool&&w.tool!==spec.tool
+    detail(spec.name,'<p>Recover '+Object.entries(spec.loot).map(([k,n])=>n+' '+items[k as Id].name).join(', ')+'</p>'+
+      actions(button(blocked?'Equip '+items[spec.tool!].name:'Clear','clear',!!blocked)))
+    elAction('clear',()=>{
+      if(!clean(d,room,o))return fail('Make room in your pack')
+      commit();close();note('Cleared · '+spec.name)
+    })
+  }
+  function store(q:Piece,from=-1,split=false){
+    const slots=storage(d,q.uid)
+    const group=(start:number,list:typeof slots)=>'<div class="bins">'+list.map((s,i)=>
+      '<button class="slot" data-cell="'+(start+i)+'" aria-label="'+(s?items[s.id].name+' '+s.n:'Empty')+
+      '" aria-pressed="'+(start+i===from)+'">'+(s?ui.icon(s.id)+'<b>'+s.n+'</b>':'')+'</button>').join('')+'</div>'
+    detail(items[q.id].name,'<p>Storage · '+slots.filter(Boolean).length+' / '+slots.length+'</p>'+group(d.pack.length,slots)+
+      '<p>Pack · '+d.pack.filter(Boolean).length+' / '+d.pack.length+'</p>'+group(0,d.pack)+
+      '<p>Select a stack and a destination. Tools and furniture stay in your pack.</p>'+
+      actions(button(split?'Moving half':'Split half','half',from<0)))
+    content.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach(b=>b.onclick=()=>{
+      const to=Number(b.dataset.cell)
+      if(from===-1)return store(q,[...d.pack,...slots][to]?to:-1)
+      const ok=transfer(d,q.uid,from,to,split)
+      if(ok)commit()
+      store(q)
+      if(!ok&&from!==to)fail('Cannot transfer there')
+    })
+    elAction('half',()=>store(q,from,!split))
+  }
+  function craftMenu(){
+    const y=content.querySelector('.recipes')?modal.scrollTop:0
+    detail('Joiner’s bench','<div class="recipes">'+recipes.map(s=>button(ui.icon(s.output)+items[s.output].name+
+      ' × '+s.n+'<small>'+bill(s.cost)+'</small>',s.id)).join('')+'</div>')
+    modal.scrollTop=y
+    for(const s of recipes)elAction(s.id,()=>{
+      if(!craft(d,s.id)){
+        const b=content.querySelector('[data-room="'+s.id+'"]')!
+        b.querySelector('small')!.textContent='Check materials and pack space'
+        return
+      }
+      commit();craftMenu()
+      content.querySelector('[data-room="'+s.id+'"]')!.append(' ✓')
+    })
+  }
+  function stand(){a.pose='';dirty()}
+  function piece(q:Piece){
+    const spec=furniture[q.id],ready=q.rank===3
+    const nearby=gap(p,pixels(area(q)))<=reachInside
+    const utilities=[
+      spec.capacity?button('Storage','store'):'',
+      spec.light&&ready?button(q.on?'Extinguish':'Light','switch'):'',
+      (spec.seat||spec.rest)&&ready?button(spec.rest?'Rest & save':'Sit','sit'):'',
+      q.id==='workbench'&&ready?button('Craft','craft'):'',
+    ].join('')
+    detail(items[q.id].name,(utilities?(nearby?actions(utilities):'<p>Walk closer to use this furnishing.</p>'):'')+
+      repairRow(q.rank,price(q))+(q.id==='workbench'?'':actions(button('Move','move'),button('Pack','pack'))))
+    elAction('fix',()=>{
+      if(!restorePiece(d,q.uid))return fail('More materials needed')
+      commit();piece(getPiece(d,q.uid)!)
+    })
+    elAction('switch',()=>{d.inside.edits[q.uid]={...q,on:!q.on};commit();close()})
+    elAction('sit',()=>{a.pose=q.uid;commit();close()})
+    elAction('craft',craftMenu)
+    elAction('store',()=>store(q))
+    elAction('move',()=>begin(q.uid))
+    elAction('pack',()=>{
+      if(!packPiece(d,q.uid))return fail('Free a pack slot or remove decorations first')
+      commit();close();note('Packed · '+spec.name)
+    })
+  }
+  function browse(at?:Position){
+    if(pause())return
+    if(a.pose)return stand()
+    const plan=rooms[room],aim=at??p
+    const entries:{label:string,key:string,dist:number,run:()=>void}[]=[]
+    for(const q of a.list){
+      const dist=Math.min(gap(aim,offset(q,a.list)),gap(aim,pixels(area(q))))
+      entries.push({key:q.uid,label:ui.icon(q.id)+items[q.id].name,dist,run:()=>piece(q)})
+    }
+    for(const o of plan.debris)if(!d.inside.cleared.includes(keyOf(room,o)))
+      entries.push({key:'clear-'+o.key,label:'Clear · '+waste[o.id].name,dist:gap(aim,[o.x*32,o.y*32,32,32]),run:()=>clear(o)})
+    for(const s of plan.surfaces)entries.push({key:'surface-'+s.key,label:s.title+' · '+states[condition(d,room,s)],
+      dist:gap(aim,pixels(s.area)),run:()=>surface(s)})
+    entries.sort((a,b)=>a.dist-b.dist)
+    if(at&&entries[0]?.dist===0)return entries[0].run()
+    open(plan.title)
+    const nearby=entries.slice(0,4)
+    const remaining=entries.slice(4)
+    const group=(title:string,group:typeof entries)=>group.length?'<h3>'+title+'</h3><div class="houseList">'+
+      group.map(o=>button(o.label,o.key)).join('')+'</div>':''
+    content.innerHTML=group('Nearby',nearby)+group('Clear away',remaining.filter(o=>o.key.startsWith('clear-')))+
+      group('Structure & finishes',remaining.filter(o=>o.key.startsWith('surface-')))+
+      group('Furnishings',remaining.filter(o=>o.key.startsWith(room+'-')||o.key.startsWith('made-')))
+    modal.scrollTop=0
+    for(const e of entries)elAction(e.key,e.run)
+  }
+  function begin(uid:string){
+    const q=getPiece(d,uid)
+    if(!q||outside())return
+    close()
+    a.preview={...q,room,...q.room==='pack'?{x:Math.floor(p.x/32),y:Math.floor(p.y/32)}:{}}
+    root.classList.add('arrange')
+    bar.hidden=false
+    bar.innerHTML='<span></span>'+actions(...['←','↑','↓','→'].map((v,i)=>button(v,'n'+i)),
+      ...(furniture[q.id].frames.length?[button('Turn','turn')]:[]),button('Place','place'),button('Cancel','cancel'))
+    bar.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.onclick=()=>adjust(b.dataset.room!))
+    adjust('')
+  }
+  function end(){
+    delete a.preview;bar.hidden=true;root.classList.remove('arrange');input.reset();dirty()
+  }
+  function adjust(key:string){
+    const q=a.preview
+    if(!q)return
+    if(key==='cancel')return end()
+    if(key==='place'){
+      if(place(d,q,p)){end();commit();note('Placed · '+items[q.id].name)}
+      return
+    }
+    if(key==='turn')q.turn=1-q.turn
+    q.x=Math.max(0,Math.min(rooms[room].w-1,q.x+Number(key==='n3')-Number(key==='n0')))
+    q.y=Math.max(1,Math.min(rooms[room].h-1,q.y+Number(key==='n2')-Number(key==='n1')))
+    a.error=proposal(d,room,q,p)
+    bar.querySelector('span')!.textContent=a.error||items[q.id].name+' · '+(q.x+1)+', '+(q.y+1)
+    bar.querySelector<HTMLButtonElement>('[data-room="place"]')!.disabled=!!a.error
+    dirty()
+  }
+  function point(at:Position){
+    if(locking)return true
+    if(a.preview){a.preview.x=Math.floor(at.x/32);a.preview.y=Math.floor(at.y/32);adjust('');return true}
+    if(!outside()){
+      if(canExit()&&at.y>=rooms[room].h*32-12&&Math.abs(at.x-rooms[room].w*16)<32&&!a.pose)transition()
+      else browse(at)
+      return true
+    }
+    if(byWell()&&near(at,well)<43){transition();return true}
+    return false
+  }
+  door.onclick=transition;house.onclick=()=>browse()
+  window.addEventListener('keydown',e=>{
+    if(modal.open||!el('panel').hidden||e.metaKey||e.ctrlKey||e.altKey)return
+    if(a.preview){
+      const key=({ArrowLeft:'n0',ArrowUp:'n1',ArrowDown:'n2',ArrowRight:'n3',KeyR:'turn',Enter:'place',Escape:'cancel'} as Record<string,string>)[e.code]
+      if(key&&(key!=='turn'||a.preview.id==='chair'))adjust(key)
+    }else if(!locking){
+      if(!['KeyE','KeyR'].includes(e.code)||outside()&&(e.code==='KeyR'||!entrance(p)&&!byWell()))return
+      if(!e.repeat){
+        if(e.code==='KeyE'&&(outside()||canExit())&&!a.pose)transition()
+        else browse()
+      }
+    }
+    e.preventDefault();e.stopImmediatePropagation()
+  },{capture:true,signal})
+  return {update,point,begin,pause,a,stand,get space(){return space}}
+}

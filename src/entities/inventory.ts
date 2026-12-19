@@ -1,6 +1,6 @@
 import { bag,items,type Id,type Cost } from '../data/reclaim'
 
-export type Stack={id:Id,n:number}
+export type Stack={id:Id,n:number,uid?:string}
 export type Pack=(Stack|null)[]
 export const empty=():Pack=>Array(bag.slots).fill(null)
 export const count=(pack:Pack,id:Id)=>pack.reduce((sum,s)=>sum+(s?.id===id?s.n:0),0)
@@ -24,7 +24,7 @@ export function move(pack:Pack,from:number,to:number,half=false){
   if(b&&a.id!==b.id)return
   const n=Math.min(half?Math.ceil(a.n/2):a.n,items[a.id].limit-(b?.n??0))
   if(n>0){
-    pack[to]={id:a.id,n:(b?.n??0)+n}
+    pack[to]={...a,n:(b?.n??0)+n}
     pack[from]=a.n>n?{id:a.id,n:a.n-n}:null
   }
 }

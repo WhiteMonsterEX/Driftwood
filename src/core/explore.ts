@@ -1,3 +1,4 @@
+import { drawRoom } from '../rendering/room'
 import { journal,safePosition } from './progress'
 import { Work } from './work'
 import { mountWork } from '../ui/work'
@@ -19,8 +20,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const book=journal(world.seed,space.spawn())
   const p=player(book.data.position)
   const work=new Work(book.data,world,space,view.home,p)
-  Object.assign(p,safePosition(space,p))
-  p.depth=space.depth(p.x,p.y)
+
   const actor=traveler(p,scene.textures.get('traveler').getSourceImage() as HTMLImageElement)
   actor.gear={work,sheet:scene.textures.get('items').getSourceImage() as HTMLImageElement}
   let dirty=true,time=0,elapsed=0,opacity=book.data.grid/100,since=0
@@ -43,6 +43,11 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const input=controls(signal,n=>magnify(zoom+n))
   const ui=mountWork(work,book,canvas,scene.textures.get('yard').getSourceImage() as HTMLImageElement,
     input,signal,()=>{dirty=true},()=>zoom)
+  const home=ui.house
+  const joinery=scene.textures.get('joinery').getSourceImage() as HTMLImageElement
+  const active=()=>book.data.scene==='outside'?space:home.space
+  Object.assign(p,safePosition(active(),p))
+  p.depth=active().depth(p.x,p.y)
   window.addEventListener('pagehide',ui.save,options)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)ui.save()},options)
   const menu=document.getElementById('menu')!,panel=document.getElementById('panel')!
@@ -75,8 +80,8 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
         actor.look=look
         actor.images=[image]
       }
-      if(Number.isFinite(x)&&Number.isFinite(y)&&space.free(x,y)){
-        Object.assign(p,player({x,y}),{depth:space.depth(x,y)})
+      if(Number.isFinite(x)&&Number.isFinite(y)&&active().free(x,y)){
+        Object.assign(p,player({x,y}),{depth:active().depth(x,y)})
         view.reset()
       }
       dirty=true
@@ -90,9 +95,12 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     const start=performance.now()
     const moving=p.speed>0,previous=p.facing
     const command=input.read()
-    if(!panel.hidden||ui.modal.open)command.x=command.y=0
-    advance(p,command,delta,space)
-    if(work.tick(Math.min(100,delta)))dirty=true
+    const room=book.data.scene
+    canvas.dataset.room=room
+    if(!panel.hidden||ui.modal.open||home.pause())command.x=command.y=0
+    if((command.x||command.y)&&home.a.pose)home.stand()
+    advance(p,command,delta,active())
+    if(room==='outside'&&work.tick(Math.min(100,delta)))dirty=true
     ui.flush()
     since+=delta
     if(moving&&(!p.speed||since>3000)){ui.save();since=0}
@@ -111,7 +119,10 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     canvas.dataset.facing=p.facing
     canvas.dataset.frame=String(frame(p,actor.look))
     ui.update()
-    dirty=view.draw(world,ox,oy,zoom,opacity,p,delta,time,actor)
+    if(room!=='outside'){
+      drawRoom(view,canvas,joinery,book.data,room,home.a,actor,zoom,opacity)
+      dirty=false
+    }else dirty=view.draw(world,ox,oy,zoom,opacity,p,delta,time,actor)
     canvas.dataset.tickMs=(performance.now()-start).toFixed(2)
   }
 }

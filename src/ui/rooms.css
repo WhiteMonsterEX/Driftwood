@@ -1,0 +1,24 @@
+#shade{position:absolute;inset:0;pointer-events:none;z-index:5;background:#08090e;opacity:0;transition:opacity .15s}
+#shade.dark{opacity:1;pointer-events:auto}
+.houseList,.recipes,.bins{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.houseList button,.recipes button,.play .house button{
+  color:var(--paper);font:15px Georgia;min-height:42px;padding:6px;
+  border:1px solid #cfac765e;border-radius:8px;background:#2b473b;text-align:left
+}
+.houseList button:hover,.recipes button:hover,.play .house button:hover{border-color:#ebc689}
+.houseList i,.recipes i{margin-right:6px}
+.recipes small{display:block;margin-top:5px}
+.recipes small i{width:21px;height:21px}
+.play .house{flex-wrap:wrap;gap:5px}
+.play .house button{padding:6px 12px;text-transform:capitalize}
+.play .house button:disabled{opacity:.56}
+.bins{grid-template-columns:repeat(8,1fr);gap:3px}
+.bins .slot{width:100%;height:auto;aspect-ratio:1}
+#issue{color:#ffb192}
+#placing{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);padding:9px;
+ background:#132925f7;border:1px solid #c3a675;border-radius:12px;text-align:center;color:var(--gold);width:min(97vw,430px)}
+#placing .house{justify-content:center}
+#placing [data-room=place]:enabled{background:var(--gold);color:#172c27}
+.arrange :is(#menu,#context,#belt,#run,#stick){display:none!important}
+@media(max-width:420px){.play #placing button{padding:6px 8px}.houseList button,.recipes button{font-size:14px}}
+#content h3{font:17px Georgia;color:var(--gold);margin:12px 0 7px}

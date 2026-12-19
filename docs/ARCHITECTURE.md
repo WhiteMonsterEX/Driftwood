@@ -1,4 +1,4 @@
-# Architecture · v0.0.8
+# Architecture · v0.0.9
 
 ## Runtime
 
@@ -133,3 +133,28 @@ exclude their black margins. Cache boundary spans and shared posts
 separately on small canvases by example, material, gate and wear.
 Submit them to the same sorted queue as the plant sprites. This keeps
 paving and fence generation out of steady camera movement.
+
+## Settling In
+
+The play scene keeps one active logical space. src/core/explore.ts switches
+the traversal adapter and draw call together. drawRoom uses the existing
+Phaser surface and image. Indoors, the field stays in memory and the game
+skips outdoor harvesting, terrain, water and object rendering. The canvas
+is cleared near black before each cutaway pass. The shared abort signal
+controls keyboard, transition timer and resize lifetimes. Room activation
+never binds another movement loop.
+
+| Module | Role |
+| --- | --- |
+| data/interior.ts | Serializable plans, links, surfaces, furniture, crafting and light settings |
+| world/interior.ts | Trigger selection, surface support, feet bounds and tile connectivity |
+| core/house.ts | Layout edits, repair bills, crafting, transfers and validation |
+| core/progress.ts | Version migration, autosaves, conflict protection and recovery |
+| rendering/room.ts | Integer camera, floor variation, occlusion, rest poses and illumination |
+| ui/rooms.ts | Context actions, edit preview, touch controls and room transitions |
+
+Keep the same data contract for future Developer Studio controls. Elevation,
+footprint, seat offsets, anchors and orientation keys are separate. Add
+stable plan IDs and default entries before linking a future connection.
+Test graph connectivity and migration against existing saved layouts.
+See [plans, costs and save format](SETTLING_IN.md).

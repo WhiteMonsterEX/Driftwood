@@ -92,3 +92,13 @@ validate migrations before changing population order or versioned records.
   and reserve access independently of the roof. Reset temporary studies
   when comparing the canonical property. Preserve the owner's separate
   treatment of practical proficiency, mentorship and progression.
+
+## Interiors
+
+Preserve the approved v0.0.8 exterior and its stable save keys. Read
+docs/SETTLING_IN.md for the interior coordinate system and journal v2.
+Keep all eleven concept boards, their checksums and private archives out
+of Git and deploy artifacts. Only the independent production atlas ships.
+Validate both UI paths and reload a version one fixture when changing
+inventory or housing. Keep all supported arrangements connected to their
+doorway. A packed container retains its ID and contents.

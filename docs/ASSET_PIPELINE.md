@@ -229,3 +229,17 @@ Only original, self-contained public artwork belongs in assets/items.
 Keep the supplied reference pack and every crop, test strip and screenshot
 showing it outside the checkout. The coordinate notes stay private. An art
 change must preserve stable item IDs and pass both desktop and touch review.
+
+## Original interior atlas
+
+tools/rooms.py is the editable pixel source. It reads no external artwork.
+The reference archive and its digest file stay private. Use the pinned
+Pillow environment and run python tools/rooms.py validate to compare the
+committed atlas and TypeScript index with an in-memory render. Only use
+python tools/rooms.py build for a deliberate art change in a working
+branch. Review the diff before accepting any replacement. Both files live
+in assets/interior. joinery.ts maps each stable frame key to x, y, width,
+height. The runtime paints the registered rectangle at native size. UI
+icons clip that same artwork. Suffixes _0 through _2 represent wear, no
+suffix is restored, and _lit is a working light. chair1 is the reverse
+view. Validate missing frames with Vitest and alpha with the Python suite.

@@ -186,5 +186,5 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       if (opaque(o,o.key,p,pixels,atlas.width) || opaque(o,o.key+'_crown',p,pixels,atlas.width)) return o
     }
   }
-  return {draw,layers,home:yard.home,hit,redraw:terrain.redraw,reset:()=>fading.clear()}
+  return {surface,image,draw,layers,home:yard.home,hit,redraw:terrain.redraw,reset:()=>fading.clear()}
 }

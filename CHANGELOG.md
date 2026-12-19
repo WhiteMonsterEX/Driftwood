@@ -1,5 +1,14 @@
 # Change log
 
+## v0.0.9 · Settling In · 2026-12-19
+
+- Added the cottage and workshop cutaways with independent repairs, linked
+  porch components, cleaning, eight finishes and localized lights.
+- Added furniture, portable containers, workbench recipes, seating,
+  rest and well access. Preserved the existing field and controls.
+- Migrated version one walks to the version two local journal with
+  stable piece IDs, placement checks and previous-save recovery.
+
 ## v0.0.8 · Reclaiming Home · 2026-12-19
 
 - Added four abandoned tools, five resources, an eight-slot hotbar and a

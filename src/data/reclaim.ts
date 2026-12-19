@@ -1,18 +1,24 @@
+import { furniture,type Furnishing } from './interior'
 import type { Part } from '../world/homestead'
 import type { Facing } from './player'
 
 export const bag={slots:24,bar:8,stack:99}
 export const tools=['axe','pick','sickle','hammer'] as const
 export type Tool=typeof tools[number]
-export type Material='wood'|'stone'|'fiber'|'salvage'|'glass'
-export type Id=Tool|Material
+export type Material='wood'|'stone'|'fiber'|'salvage'|'glass'|'lumber'
+export type Id=Tool|Material|Furnishing
 export type Cost=Partial<Record<Material,number>>
 export const isTool=(id?:Id):id is Tool=>tools.some(k=>k===id)
 function entry(name:string,description:string,index:number,action=''){
   return {name,description,category:action?'tool':'resource',limit:action?1:bag.stack,
     icon:index,pickup:index,equipped:action?index:null,action}
 }
+const furnishingItems=Object.fromEntries(Object.entries(furniture).map(([key,s])=>
+  [key,{...entry(s.name,'Place indoors · '+s.layer+' · '+s.w+' × '+s.h,0),category:'furniture',limit:1}]
+)) as Record<Furnishing,ReturnType<typeof entry>>
 export const items={
+  ...furnishingItems,
+  lumber:entry('Dressed lumber','Planed stock for the joiner’s bench.',0),
   axe:entry('Worn axe','Fell trees and split deadwood or stumps.',0,'Chop'),
   pick:entry('Pickaxe','Crack loose inland rocks for stone.',1,'Break'),
   sickle:entry('Sickle','Cut weeds, brush and climbing vines.',2,'Cut'),

@@ -161,3 +161,19 @@ placement. Use a 24 × 40 cell and a (12,39) foot pivot for the temporary
 public traveler. Compare against the gate, well, stairs and door in motion.
 Keep the same pivot at all four zooms. The faint grid remains intentional
 in inspection. Gameplay starts with the grid off. See [the format](FIRST_STEPS.md).
+
+## Interior cutaways
+
+Reference plans 01 and 02 govern perspective. Read later boards for motifs
+and craft. Use 32 px square floors, rear wall bands 64 px high, low side
+edges and a south cutaway opening against #08090e. Compose rooms at native
+resolution. Favor upper-left rim highlights on jointed timber, brass pins,
+muted reds and sea greens in cushions and rugs, warm plaster and restrained
+stone joints. Use shadows below occupied surfaces, window shafts and small
+warm pools on separate passes. Keep every light within the building.
+Deterioration has its own silhouette and value changes. Keep dust, vines
+and removable clutter separate from damage. Preserve alpha on cuts and
+cracks even when their dimensions equal a floor tile. Match condition
+variants at one anchor. Use a dedicated drawn direction for each rotation.
+Inspect each plate, then both restored and abandoned rooms at 1× through
+4× and check active sitting and rest positions behind tabletop objects.
