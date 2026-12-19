@@ -1,4 +1,7 @@
 import Phaser from 'phaser'
+import yard from '../../assets/cottage/yard.png'
+import { integrate, snap, visit, checkSite } from '../world/homestead'
+import { mountProperty } from '../ui/property'
 import earth from '../../assets/approved/earth_ground_v003.png'
 import details from '../../assets/approved/earth_details_v003.png'
 import shore from '../../assets/coast/shore.png'
@@ -27,6 +30,7 @@ export class GrassPreview extends Phaser.Scene {
   private refresh?: (delta: number) => void
   preload() {
     this.load.imageLoadType = 'HTMLImageElement'
+    this.load.image('yard',yard)
     this.load.image('shore',shore)
     this.load.image('sediment',sediment)
     this.load.image('earth', earth)
@@ -38,7 +42,7 @@ export class GrassPreview extends Phaser.Scene {
   update(_time: number, delta: number) { this.refresh?.(delta) }
 
   create() {
-    if (!['shore','sediment','earth','details','woodland',...BASES,...PLANTS].every(key=>this.textures.exists(key))) {
+    if (!['yard','shore','sediment','earth','details','woodland',...BASES,...PLANTS].every(key=>this.textures.exists(key))) {
       document.querySelector('#status')!.textContent='Missing woodland assets'
       return
     }
@@ -48,7 +52,7 @@ export class GrassPreview extends Phaser.Scene {
     const canvas=this.game.canvas
     const field=expandedField()
     const view=createView(this,field)
-    let world=populate(42,field)
+    let world=integrate(populate(42,field),field)
     let marker: Position|null=null
     let testing=false
     let dirty=true
@@ -66,7 +70,11 @@ export class GrassPreview extends Phaser.Scene {
           dirty=true
         }
       }
-      if (dirty) dirty=view.draw(world,ox,oy,zoom,opacity,marker,delta,time)
+      if (dirty){
+        const grid=view.home.plan?Math.max(opacity,.23):opacity
+        canvas.dataset.grid=String(Math.round(grid*100))
+        dirty=view.draw(world,ox,oy,zoom,grid,marker,delta,time)
+      }
     }
     const sync=()=>{
       ui.sync(zoom,view.layers.plants,undo.length)
@@ -102,7 +110,8 @@ export class GrassPreview extends Phaser.Scene {
       layers:view.layers,invalidate,jump:move,
       seed:n=>{
         while (undo.length) undo.pop()!()
-        world=populate(n,field)
+        world=integrate(populate(n,field),field)
+        resetStudy()
         view.reset()
         record()
         sync()
@@ -110,6 +119,9 @@ export class GrassPreview extends Phaser.Scene {
       },
       marker:on=>{testing=on;marker=null;invalidate()},
     },controller.signal)
+
+    const goHome=()=>move(visit.x,visit.y)
+    const resetStudy=mountProperty(view.home,goHome,invalidate,controller.signal)
 
     function edit(selected: Item) {
       const original=selected.key
@@ -141,6 +153,12 @@ export class GrassPreview extends Phaser.Scene {
           view.redraw(tx,ty)
           undo.push(()=>{field.paint(tx,ty,patch.values);view.redraw(tx,ty)})
           sync()
+          return
+        }
+        if(view.home.plan){
+          view.home.ghost=snap(p)
+          guide.note(checkSite(view.home.ghost,world.items)+' · '+tx+', '+ty)
+          invalidate()
           return
         }
         if(view.layers.probe && p.x>=WIDTH){
@@ -176,7 +194,15 @@ export class GrassPreview extends Phaser.Scene {
     }
     this.scale.on('resize',resize)
     this.events.once('shutdown',()=>{controller.abort();this.scale.off('resize',resize)})
-    if(new URLSearchParams(location.search).has('coast'))move(161*32,61*32)
+    const params=new URLSearchParams(location.search)
+    if(params.has('home')){
+      if(camera.width<670)zoom=1
+      goHome()
+      if(params.has('study')){
+        document.getElementById('open-guide')!.click()
+        document.getElementById('home-lab')!.click()
+      }
+    }else if(params.has('coast'))move(161*32,61*32)
     else center()
     record()
     sync()

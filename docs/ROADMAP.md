@@ -26,7 +26,14 @@ The owner also approved the v0.0.4.1 shadow and transparency refinements.
 ## v0.0.5 · Tides & Shorelines
 
 Review the [eastern extension](reviews/v0.0.5/) in motion and paused.
-Coastal artwork awaits owner approval. Stop here until new direction.
+The owner approved the coast and woodland.
+
+## v0.0.6 · The Forgotten Cottage
+
+Review [the three illustrative configurations](reviews/v0.0.6/).
+A modular exterior, site plan and abandoned beds are implemented.
+Interiors, practical work, mentorship and restoration are design notes only.
+Wait for owner review before further development.
 
 ## Longer direction
 

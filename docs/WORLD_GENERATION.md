@@ -1,4 +1,15 @@
-# World generation · Tides & Shorelines
+# World generation · The Forgotten Cottage
+
+Run the approved coastal population first. The [property](HOMESTEAD.md)
+then suppresses objects anchored on occupied ground or the short spur to
+the main road. IDs stay stable. A separate stream using seed + 889 adds
+trees and understory at the margin. The local illustration uses seed + 331.
+No inland material samples or offshore placements change. Seed 42 keeps
+10,824 source records, hides 41 and adds 110 fringe records, including
+eight trees. This yields 10,934 indexed records, 10,893 active before
+layer switches. Fixed architecture and yard drawings are counted separately.
+
+## Tides & Shorelines
 
 The full field is 200 × 80 tiles or 6,400 × 2,560 native pixels. Use
 WORLD_WIDTH from coast.ts for the camera. WIDTH in habitat.ts still

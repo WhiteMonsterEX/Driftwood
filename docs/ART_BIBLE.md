@@ -130,3 +130,14 @@ marsh water and a blue-green drop-off. Preserve native pixel edges at
 plants and rocks off repeating terrain. Maintain fan palms, broad low
 wind-shaped oaks and the same root shadows and coordinated fade inland
 and on the coast. See [coastal review](reviews/v0.0.5/).
+
+## The Forgotten Cottage · v0.0.6
+
+The owner approved the coast. Sheet 01 of the private cottage pack governs
+identity. Keep the cream coastal frame, mossy shingle breaks, sagging
+gallery, recessed door, sage shutters, raised brick and offset chimney.
+Use the same elevated orthogonal projection as the trees. A 224 × 192
+canvas accommodates the gallery and small gable wing while keeping the door
+near a character's height. Register every variant to (112,184) before
+cropping. Keep wear and climbing vegetation independent. Prefer legible
+breaks over fine surface noise. Compare [the in-world examples](reviews/v0.0.6/).

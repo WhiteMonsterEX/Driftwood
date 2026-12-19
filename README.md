@@ -9,12 +9,25 @@ to a small town along a worn path.
 [Open the woodland](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.5 · Tides & Shorelines
+## v0.0.6 · The Forgotten Cottage
+
+[Visit the cottage](https://whitemonsterex.github.io/Driftwood/?home) ·
+[Open the cottage lab](https://whitemonsterex.github.io/Driftwood/?home&study) ·
+[Compare screenshots and timings](docs/reviews/v0.0.6/)
+
+The forgotten homestead sits in the sheltered meadow off the main path.
+Choose **Field guide → Cottage lab**. Switch examples, isolate a part,
+try a different finish or choose **Inspect site plan**. Close the panel
+to see the result. Tap the ground in the plan to test a footprint.
+Use **Reset to discovery** to clear the study. These are temporary
+previews. The [design guide](docs/HOMESTEAD.md) records future intentions.
+The coast is approved. The rendered property awaits visual review.
+
+### Tides & Shorelines
 
 [Start at the tidal pools](https://whitemonsterex.github.io/Driftwood/?coast)
 or [compare captures and timings](docs/reviews/v0.0.5/). The 200 × 80 study
-retains the original 120 × 80 inland field. The v0.0.4.1 woodland is
-approved. All coastal derivatives await owner review.
+retains the original 120 × 80 inland field. The owner has approved the inland and coastal environments.
 
 Choose **Field guide → Visit** to jump between the maritime woods, dunes,
 open beach, marsh, pools, bar, seagrass, deep shelf and rocky cove.

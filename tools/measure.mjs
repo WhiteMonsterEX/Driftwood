@@ -6,13 +6,13 @@ for(const phone of [false,true]){
  p.on('pageerror',e=>console.log(e))
  const t=Date.now()
  await p.goto('http://127.0.0.1:4180/Driftwood/')
- await p.waitForSelector('body[data-scene=grass] canvas',{timeout:9000})
+ await p.waitForSelector('body[data-scene=grass] canvas',{timeout:20000})
  const c=p.locator('canvas')
  const ready=Date.now()-t
  await p.waitForTimeout(220)
  const initial=await c.getAttribute('data-draw-ms')
  await p.click('[data-zoom="1"]')
- for (const plot of ['1','10','11','15']){
+ for (const plot of ['1','17','10','11','15']){
  await p.click('#open-guide'); await p.selectOption('#plot',plot)
  await p.waitForTimeout(350)
  const jump=await c.getAttribute('data-move-ms')

@@ -14,3 +14,4 @@
   .lab button { font-size: 13px; padding: 6px 9px }
   .lab .legend { padding: 0 12px 8px }
 }
+.lab .legend a { color:#fcecca; margin-left:12px }

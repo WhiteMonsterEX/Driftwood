@@ -1,3 +1,4 @@
+import { property } from './homestead'
 import type { Environment } from './environment'
 import { shadowPass } from './shadows'
 import type Phaser from 'phaser'
@@ -29,6 +30,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   sheets.drawImage(sources.get('woodland')!,0,0)
   sheets.drawImage(shore,0,SHORE_Y)
   const pixels=readPixels(atlas)
+  const yard=property(scene.textures.get('yard').getSourceImage() as HTMLImageElement,atlas)
   const shadows=shadowPass(atlas)
   const branches=branchPass(atlas,pixels)
   const layers={...defaults}
@@ -69,6 +71,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       for(const o of visible)if(o.coastal==='bed' || (o.cover??0)>0)sprite(o,o.key)
     })
     canvas.dataset.water=String(water)
+    const through=yard.draw(ctx,v,world,layers)
     if (opacity) grid(ctx,v,opacity)
     for (const id of fading.keys())
       if (!enabled(world.items[id]!) || !inside(world.items[id]!,v)) fading.delete(id)
@@ -98,6 +101,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     const blocked:number[]=[]
     for (const o of visible) {
       if (o.layer==='detail'||o.coastal==='bed'||o.cover===1) continue
+      through?.(o.y)
       if(o.coastal==='rock' && o.cover){
         const f=frames[o.key]!,r=Math.floor(f[2]!*.45)
         const line=o.y-Math.round(f[3]!*o.cover)
@@ -134,7 +138,9 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       sprite(o,o.key+'_crown')
       ctx.globalAlpha=1
     }
+    through?.(Infinity)
     if (!painted) pin()
+    yard.overlay(ctx,world)
     if (environment?.atmosphere) {
       ctx.save()
       environment.atmosphere(ctx,v,world,environment.wind)
@@ -167,5 +173,5 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       if (opaque(o,o.key,p,pixels,atlas.width) || opaque(o,o.key+'_crown',p,pixels,atlas.width)) return o
     }
   }
-  return {draw,layers,hit,redraw:terrain.redraw,reset:()=>fading.clear()}
+  return {draw,layers,home:yard.home,hit,redraw:terrain.redraw,reset:()=>fading.clear()}
 }

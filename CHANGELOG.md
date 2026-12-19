@@ -1,5 +1,14 @@
 # Change log
 
+## v0.0.6 · The Forgotten Cottage · 2026-12-19
+
+- Placed a modular, overgrown cottage, shed, well, paths and abandoned
+  garden in the reserved meadow. Preserved the approved world beyond it.
+- Added a development study for 21 parts, repair and finish combinations,
+  planting overlays, access, gates, boundaries, soil and property samples.
+- Published [comparisons and measured costs](docs/reviews/v0.0.6/).
+  These examples confer no playable upgrades or unlocks.
+
 ## v0.0.5 · Tides & Shorelines · 2026-12-18
 
 - Retained the approved inland study and added 80 columns of coastal

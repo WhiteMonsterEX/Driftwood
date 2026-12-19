@@ -1,4 +1,4 @@
-# Architecture · v0.0.5
+# Architecture · v0.0.6
 
 ## Runtime
 
@@ -87,3 +87,16 @@ TypeScript checks all application, test and config TypeScript in strict mode.
 Third-party declaration internals are skipped. Playwright exercises both the
 development server and the built preview under the same repository base path.
 The release workflow checks the committed static output byte for byte.
+
+## Homestead
+
+Use src/world/homestead.ts for the plan, the session-only model and
+local additions after population. src/data/property.ts catalogs possible
+facilities. src/rendering/grounds.ts caches native-size paths and plot
+materials by condition and seed. src/rendering/homestead.ts composites
+registered cropped parts into one 224 × 192 canvas when they change.
+Reuse the small surface and cull outside the yard. Draw contact and
+projected shade at the foundation, then merge a local queue with the
+existing sorted woodland by ground y. Paint the optional plan last.
+No new animation tick or permanent full-map canvas. Roof and vegetation
+can be hidden independently. See [property design](HOMESTEAD.md).

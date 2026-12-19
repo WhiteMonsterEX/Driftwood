@@ -53,3 +53,11 @@ The turtle grass analogue requires clarity above 0.72, depth above 0.64
 and exposure below 0.54. Hard wet ground favors low algae instead. Wrack
 collects along a noisy high-water contour. Brighter bleached wood appears
 above it. These rules depict a single coastal snapshot.
+
+## Abandoned meadow
+
+See [evidence and site studies](HOMESTEAD.md) for succession, shade and
+moisture. The local fringe reuses live oaks, magnolias, loblollies and
+existing understory. Moisture and overhead shade bias vegetation near
+the clearing. Climbing vines and foundation clusters follow authored
+contact points. Discovery is a fixed illustration of neglect.

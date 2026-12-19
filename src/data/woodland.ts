@@ -38,4 +38,5 @@ export const PLOTS = [
   ['Maritime woodland',131,37],['Coastal dunes',154,45],['Open beach',162,47],
   ['Salt marsh',148,14],['Tidal pools',158,60],['Sandbar',171,16],
   ['Seagrass beds',166,39],['Deep shelf',184,48],['Rocky cove',164,64],
+  ['Forgotten cottage',58.5,59.28],
 ] as const

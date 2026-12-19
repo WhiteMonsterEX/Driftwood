@@ -17,7 +17,7 @@ export function mountLab() {
   document.querySelector('footer')!.remove()
   app.insertAdjacentHTML('afterbegin', `
     <header><strong>Driftwood <i>/</i> Asset lab</strong><output id="fps"></output></header>
-    <div class="legend">Temporary fixtures · 32 × 32</div>`)
+    <div class="legend">Temporary fixtures · 32 × 32 <a href="?home&amp;study">Cottage lab</a></div>`)
   app.insertAdjacentHTML('beforeend', `
     <nav aria-label="Inspection tools">
       <div id="tools"></div>

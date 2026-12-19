@@ -156,3 +156,9 @@
 #options summary { cursor:pointer; padding:10px 0; color:var(--gold) }
 #options details button { font-size:12px; padding:5px }
 #options select { min-width:0; max-width:78% }
+
+#study { border-top:1px solid var(--rule); padding-top:8px; margin-top:6px }
+#study button { width:100%; margin:3px 0 }
+#study label { margin:7px 0; font-size:13px }
+#study select { width:65% }
+#home-lab,#home-view { color:var(--ink); background:var(--gold) }

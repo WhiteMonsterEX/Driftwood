@@ -1,5 +1,28 @@
 # Driftwood development state
 
+## v0.0.6 · The Forgotten Cottage · 2026-12-19
+
+The owner approved Tides & Shorelines. Its tag, main, develop and the
+served entry point matched 999dc13 before work began. Preserve this
+checkpoint and the original environmental art. The architectural
+references are approved, the rendered homestead awaits review.
+
+- Verified recovery, the 10 conceptual sheets and the existing clearing in the browser. Recorded site selection and sources in docs/HOMESTEAD.md.
+
+- Built and reviewed native part proofs, cleaned label spill and aligned the chimney. Verified 182 part variants, 90 props and 12 surface samples in 277 unique atlas rectangles.
+
+- Integrated the site and inspection controls. Across seeds 42, 17 and 91 the clearing adds 110, 102 and 96 fringe objects. Recropped workstations, refined roof grain, glass, shadows and well after two browser passes. The owner confirmed the reference pack must stay private. Only checksums and derived game assets may be published.
+
+- Final browser review across seeds 17, 42 and 91 and all zooms on desktop and emulated touch. Measured the site and original plots. Clean install, types, lint, 30 unit, 20 Python and 19 browser tests, validators and production build passed.
+
+The release branch is a single source snapshot based directly on 999dc13.
+The [workflow](https://github.com/WhiteMonsterEX/Driftwood/actions) stages
+the site and checks the live bytes before [publishing the tag](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.6).
+Verify both heads and the tag match the staging commit. Check ?home on
+desktop and touch. See [visual review and limitations](docs/reviews/v0.0.6/)
+and [architecture notes](docs/HOMESTEAD.md). The earlier coastal first-visit
+hitch remains. Stop for owner review. No further milestone authorized.
+
 ## v0.0.5 · Tides & Shorelines · 2026-12-18
 
 Owner approved the woodland rendering corrections at v0.0.4.1 (a75651c).

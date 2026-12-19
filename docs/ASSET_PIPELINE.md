@@ -178,3 +178,28 @@ Vary small patches in world space. Shading derives wetness, dune relief
 and water depth. The illustrated six frames guide a continuous wash.
 A repeated sequence would make adjacent waves advance in lockstep.
 Use the [review captures](reviews/v0.0.5/) before promoting any candidate.
+
+## Private cottage references
+
+The owner retains the original ten PNGs and README in the supplied ZIP.
+Keep them outside public history. For an authorized local rebuild only,
+unpack into the ignored assets/references/cottage/ directory. The digest
+list in assets/references/cottage.sha256 verifies every original. Never
+publish the pack, even in an intermediate commit.
+
+Run `python tools/homestead.py validate` on a normal checkout. It rebuilds
+the native structural components in memory, verifies registered rectangles
+and checks the production sheet digest. Python tests additionally verify
+source digests when the private pack is present. Rebuilding the derived
+atlas with `python tools/homestead.py build` requires the originals and
+replaces the current candidate. Preserve approved files before any future
+revision. The compiled atlas is sufficient for the game and CI.
+
+Sheet 01 guides authored geometry in tools/cottage.py. Sheets 02 and 03
+guide damage and palettes. Sheet 05 informs runtime edge geometry.
+Sheet 10 guides composition. Half-scale selection coordinates for 04 and
+06–09 identify full-resolution cutouts. Key dark paper, fill unwanted
+pinholes in buildings, trim, reduce by area, restrain saturation and
+sharpen edges. The old well retains a damaged roof section. Use ground
+pivots for props and the shared architectural pivot for cropped parts.
+Deduplicate identical pixels across registered variants.

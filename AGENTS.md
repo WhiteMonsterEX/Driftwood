@@ -74,3 +74,10 @@
   world-space chunk joins, relative depth and habitat across seeds.
   Record new-view latency separately from pan timings. Keep the water
   clock shared and avoid updates on invisible tiles.
+- Preserve the approved v0.0.5 coast. For the meadow, read docs/HOMESTEAD.md.
+  Honor the owner's private reference-pack decision. Never publish the ten
+  originals, their archive or a branch containing them in history. Keep
+  derivatives, metadata and checksums separate. Use the registered pivot
+  and reserve access independently of the roof. Reset temporary studies
+  when comparing the canonical property. Preserve the owner's separate
+  treatment of practical proficiency, mentorship and progression.
