@@ -1,3 +1,5 @@
+import { gardenHand,stampFarm } from './farm'
+import { cropItem } from '../data/agriculture'
 import { items,grip,swing,balance,toolPivot,type Id } from '../data/reclaim'
 import type { Work } from '../core/work'
 import type { Item } from '../world/woodland'
@@ -7,8 +9,10 @@ import { near } from '../world/harvest'
 
 
 type Ctx=CanvasRenderingContext2D
-export type Gear={work:Work,sheet:HTMLImageElement}
-export function hand(ctx:Ctx,{work,sheet}:Gear,behind:boolean){
+export type Gear={work:Work,farm:HTMLImageElement,sheet:HTMLImageElement}
+export function hand(ctx:Ctx,gear:Gear,behind:boolean){
+  const {work,sheet}=gear
+  if(work.garden.motion)return gardenHand(ctx,gear,behind)
   const s=work.strike
   if(!s)return
   const p=work.p,g=grip[p.facing],spec=swing[s.tool]
@@ -49,7 +53,7 @@ export function timber(ctx:Ctx,o:Item,w:Work,paint:()=>void){
   }
   return false
 }
-export function fieldwork(ctx:Ctx,{work:w,sheet}:Gear,v:View){
+export function fieldwork(ctx:Ctx,{work:w,sheet,farm}:Gear,v:View){
   function loot(p:Position,id:Id,found=false){
     if(p.x<v.x-20||p.x>v.x+v.w+20||p.y<v.y-10||p.y>v.y+v.h+25)return
     const u=found?0:Math.max(0,1-w.delay/300)
@@ -59,10 +63,20 @@ export function fieldwork(ctx:Ctx,{work:w,sheet}:Gear,v:View){
     if(found){
       ctx.fillStyle='#fff4bf';ctx.fillRect(x+7,y-22,1,5);ctx.fillRect(x+5,y-20,5,1)
     }
+    if(cropItem(id))return stampFarm(ctx,farm,id,x-14,y-26,28)
     ctx.drawImage(sheet,items[id].pickup*20,0,20,20,x-10,y-18,20,20)
   }
   for(const t of w.yard)if(t.find)loot(t,t.find,true)
   for(const drop of w.data.drops)loot(drop,drop.id)
+  const cursor=w.garden.target
+  if(cursor&&!w.busy){
+    const x=cursor.x*32,y=cursor.y*32
+    ctx.fillStyle=cursor.reason?'#f08b70bc':'#ffe999e0'
+    for(const i of [0,1])for(const j of [0,1]){
+      ctx.fillRect(x+2+21*i,y+2+27*j,7,1)
+      ctx.fillRect(x+2+27*i,y+2+21*j,1,7)
+    }
+  }
   const hint=w.hint
   if(hint&&!w.busy){
     ctx.save()

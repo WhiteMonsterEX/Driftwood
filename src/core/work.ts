@@ -1,3 +1,5 @@
+import { touchesSupport,key } from '../world/farm'
+import { Garden } from './garden'
 import { bag,balance,items,reach,swing,isTool,type Tool,type Cost,type Id } from '../data/reclaim'
 import { give,count } from '../entities/inventory'
 import type { Player } from '../entities/player'
@@ -13,6 +15,7 @@ type Strike={target:Target,tool:Tool,age:number,landed:boolean,part?:Part,rank?:
 type Fall={target:Target,age:number,side:number}
 type Burst=Position & {age:number,color:string}
 export class Work{
+  garden=new Garden(this)
   strike:Strike|undefined
   falling:Fall|undefined
   burst:Burst|undefined
@@ -27,11 +30,16 @@ export class Work{
   constructor(public data:Progress,public world:Woodland,public space:ReturnType<typeof traversal>,
     public home:Home,public p:Player){
     this.yard=yardTargets(data)
+    for(const k of ['trellis','stakes','bed','trench'])space.dismantled.add(k)
+    space.farm.blocks=(x,y)=>{
+      const col=Math.floor(x/32),row=Math.floor(y/32)
+      return !!data.farm.tiles[key(col,row)]?.support&&touchesSupport({x,y},col,row)
+    }
     for(const [id,state] of Object.entries(data.changes))change(world,space,id,state)
     for(const id of Object.keys(data.parts) as Part[])home.layers[id].state=data.parts[id]!
   }
   get tool(){const id=selected(this.data);return isTool(id)?id:undefined}
-  get busy(){return !!(this.strike||this.falling)}
+  get busy(){return !!(this.strike||this.falling||this.garden.motion)}
   target(at?:Position){
     return aim(this.world,this.space,this.p,near(this.p,anchor)<550?[...this.yard,...this.growth]:[],this.tool,at)
   }
@@ -114,7 +122,7 @@ export class Work{
     this.changed=true
   }
   tick(dt:number){
-    const redraw=!!(this.busy||this.burst||this.delay)
+    const redraw=this.garden.tick(dt)||!!(this.busy||this.burst||this.delay)
     if(this.burst&&(this.burst.age+=dt)>270)this.burst=undefined
     if(this.falling&&(this.falling.age+=dt)>=balance.fall){
       this.finish(this.falling.target,true);this.falling=undefined

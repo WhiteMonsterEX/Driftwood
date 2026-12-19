@@ -1,3 +1,5 @@
+import { advanceFarm } from '../world/farm'
+import { rules } from '../data/agriculture'
 import { drawRoom } from '../rendering/room'
 import { journal,safePosition } from './progress'
 import { Work } from './work'
@@ -17,12 +19,14 @@ import { cameraAxis } from '../world/meadow'
 export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof createView>,signal:AbortSignal){
   const canvas=scene.game.canvas
   const space=traversal(world,view.home)
-  const book=journal(world.seed,space.spawn())
+  const lab=import.meta.env.DEV&&new URLSearchParams(location.search).has('farmtest')
+  const book=journal(world.seed,space.spawn(),lab?()=>sessionStorage:undefined)
   const p=player(book.data.position)
   const work=new Work(book.data,world,space,view.home,p)
 
+  work.garden.field=view.field
   const actor=traveler(p,scene.textures.get('traveler').getSourceImage() as HTMLImageElement)
-  actor.gear={work,sheet:scene.textures.get('items').getSourceImage() as HTMLImageElement}
+  actor.gear={work,farm:scene.textures.get('harvest').getSourceImage() as HTMLImageElement,sheet:scene.textures.get('items').getSourceImage() as HTMLImageElement}
   let dirty=true,time=0,elapsed=0,opacity=book.data.grid/100,since=0
   const {initial,min,max,key}=movement.zoom
   let zoom=initial
@@ -87,6 +91,10 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
       dirty=true
     },options)
   }
+  let pending=0,checkpoint=0
+  if(import.meta.env.DEV&&lab){
+    void import('../ui/farmLab').then(m=>m.farmLab(work,ui,signal,()=>{dirty=true}))
+  }
   canvas.dataset.seed=String(world.seed)
   canvas.dataset.total=String(world.items.length)
   document.getElementById('status')!.hidden=true
@@ -100,6 +108,17 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     if(!panel.hidden||ui.modal.open||home.pause())command.x=command.y=0
     if((command.x||command.y)&&home.a.pose)home.stand()
     advance(p,command,delta,active())
+    const f=book.data.farm
+    if(!lab&&!document.hidden&&!ui.modal.open&&panel.hidden&&!home.pause()&&delta<=rules.maxDelta&&
+      (f.found||f.next>1||work.tool==='hoe'||Object.keys(f.tiles).length)){
+      pending+=delta/1000
+      if(pending>=rules.step){
+        const changed=advanceFarm(f,pending)
+        if(changed&&room==='outside')dirty=true
+        checkpoint+=pending;pending=0
+        if(checkpoint>=5||changed){ui.save();checkpoint=0}
+      }
+    }
     if(room==='outside'&&work.tick(Math.min(100,delta)))dirty=true
     ui.flush()
     since+=delta

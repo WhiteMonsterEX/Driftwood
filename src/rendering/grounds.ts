@@ -95,7 +95,7 @@ function stones(image:ImageData,atlas:HTMLImageElement,home:Home,seed:number){
 }
 
 // Build only after a surface or condition change. Coordinates cross cell boundaries.
-export function ground(atlas:HTMLImageElement,home:Home,seed:number){
+export function ground(atlas:HTMLImageElement,home:Home,seed:number,legacy=true){
   const base=document.createElement('canvas')
   base.width=22*32
   base.height=14*32
@@ -144,7 +144,7 @@ export function ground(atlas:HTMLImageElement,home:Home,seed:number){
     }
   }
   if(!stone)for(const p of walk)tile(p.x,p.y,false)
-  for(let y=63;y<66;y++)for(let x=61;x<66;x++)tile(x,y,true)
+  if(legacy)for(let y=63;y<66;y++)for(let x=61;x<66;x++)tile(x,y,true)
   // Soil exposed by traffic and runoff. Feather before layering loose stones.
   for(const [cx,cy,rx,ry] of [[398,183,127,39],[222,201,54,53],[594,108,76,45],
     [558,301,88,56],[220,302,239,20],[396,230,20,52]] as const){

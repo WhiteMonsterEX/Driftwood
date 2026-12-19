@@ -1,5 +1,15 @@
 # Driftwood development state
 
+## v0.0.10 · Seeds of Tomorrow · 2026-12-19
+
+- Release checkpoint · clean npm install, strict typing, lint, 65 unit, 26 Python and 32 Chromium cases passed. All asset checks and production build passed. Compared 90 distinct private files against the staged tree and build. No match. See [gallery and measurements](docs/reviews/v0.0.10/). Runner results track staging and deployment in [Actions](https://github.com/WhiteMonsterEX/Driftwood/actions). Verify the [published release](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.10) before resuming. Stop for owner review. Timings and reserve rotation are provisional, mobile coverage is emulated.
+
+- Journal v3, tilling, shed and well, 17 crop records, workbench fittings, rendering and isolated preview implemented. Twelve farm unit cases passed. Two new Python cases pass after correcting the alpha expectation for solid edging. Desktop, touch, indoor clock and climbing/vine browser cases passed. Tested at four zooms. Reworked pod outlines and connected the reaching sleeve to the tool.
+
+- Original crop, support, soil and tool source in tools/farm.py. Inspected the plate and refined pod contrast, leaf heights, ears and mature silhouettes. 320 native frames validated. No previous art regenerated.
+
+- Verified v0.0.9 at f0e4509 on both branches and tag. Captured the old plot and a real v2 save. Inspected the farm references privately, verified ten archive hashes and recorded the separate vine sheet digest. The attached v0.0.9 archive contains interiors and remains unused. See docs/AGRICULTURE.md for crop research. Private reference checks complete.
+
 ## v0.0.9 · Settling In · 2026-12-19
 
 - Owner approved Reclaiming Home. Verified main, develop and v0.0.8 at b8e566a. Preserve that recovery tag. Verified all eleven concept sheets privately. No reference inputs to the sprite pipeline.

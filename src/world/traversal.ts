@@ -34,8 +34,9 @@ export function traversal(world:Woodland,home=preview()){
   const {x:fx,y:fy}=rules.feet
   const depth=(x:number,y:number)=>depthAt(x,y,world.seed)
   const dismantled=new Set<string>()
+  const farm:{blocks:(x:number,y:number)=>boolean}={blocks:()=>false}
   function free(x:number,y:number,except?:number|string){
-    if(x<fx||y<fy||x>WORLD_WIDTH-fx||y>HEIGHT-fy)return false
+    if(farm.blocks(x,y)||x<fx||y<fy||x>WORLD_WIDTH-fx||y>HEIGHT-fy)return false
     for(const o of fixed.near(x,y,128))
       if(!(o.key&&(o.key===except||dismantled.has(o.key)))&&Math.abs(o.x-x)<o.rx+fx&&Math.abs(o.y-y)<o.ry+fy)return false
     for(const o of world.index.near(x,y,rules.searchRadius)){
@@ -63,6 +64,6 @@ export function traversal(world:Woodland,home=preview()){
     }
     throw new Error('No open beach on this seed')
   }
-  return {free,depth,spawn,dismantled}
+  return {free,depth,spawn,dismantled,farm}
 }
 export type Traversal=Pick<ReturnType<typeof traversal>,'free'|'depth'|'spawn'>

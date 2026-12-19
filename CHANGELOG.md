@@ -1,5 +1,14 @@
 # Change log
 
+## v0.0.10 · Seeds of Tomorrow · 2026-12-19
+
+- Reworked the playable abandoned garden into two reclaimable beds with
+  an open aisle. Added expandable soil, a hoe and a refillable can.
+- Added 17 crop types, six repeat harvests, starter stock and rotating
+  reserves. Added compost, cedar edges, stakes and trellises to the bench.
+- Added active growth, drying, wilting, recovery and death. Journal v3
+  carries earlier walks forward. Added an isolated development garden.
+
 ## v0.0.9 · Settling In · 2026-12-19
 
 - Added the cottage and workshop cutaways with independent repairs, linked

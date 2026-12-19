@@ -243,3 +243,20 @@ height. The runtime paints the registered rectangle at native size. UI
 icons clip that same artwork. Suffixes _0 through _2 represent wear, no
 suffix is restored, and _lit is a working light. chair1 is the reverse
 view. Validate missing frames with Vitest and alpha with the Python suite.
+
+## Farming
+
+Keep all eleven source references, archives and their checksums private.
+The original pixel drawing source in tools/farm.py requires no reference
+files at build time. Run python tools/farm.py validate to reproduce the
+atlas and index in memory and compare the pixels and coordinates. Use
+python tools/farm.py build on a working branch only for deliberate edits.
+Inspect the new atlas and game before replacing any approved crop art.
+
+assets/farm/harvest.ts locates rectangles in harvest.png. Each species
+has frames 0–5 (establishment through maturity), 6 (alternate maturity)
+and 7 (dead). Suffix _w marks stressed versions of 1–6. Item IDs index
+the matching icons. The atlas also contains 30 soil samples, support
+and edging pieces, debris, tools and directional grips. The game shares
+these pixels across the pack, workbench and ground drops. Test alpha,
+frame bounds, coverage and the journal when adding a new crop.

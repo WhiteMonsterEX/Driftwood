@@ -1,3 +1,5 @@
+import { crops } from '../data/agriculture'
+import { choices,supplies } from '../world/farm'
 import './rooms.css'
 import { roomsAtlas as frames,atlasSize } from '../../assets/interior/joinery'
 import atlas from '../../assets/interior/joinery.png?no-inline'
@@ -65,7 +67,12 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     if(byWell()){
       open('Stone well')
       content.innerHTML='<p>The water is clear and cool. The bucket draws from a steady spring.</p>'+actions(button('Draw water','draw'))
-      elAction('draw',()=>{close();note('You draw a bucket and lower it back.')})
+      if(count(d.pack,'can'))content.innerHTML=actions(button('Refill watering can','draw'))
+      elAction('draw',()=>{
+        if(count(d.pack,'can')){
+          d.farm.water=d.farm.capacity;commit();close();note('Full · '+d.farm.water+' uses')
+        }else{close();note('You draw a bucket and lower it back.')}
+      })
       return
     }
     const enter=outside()?entrance(p):undefined
@@ -187,6 +194,18 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       commit();close();note('Packed · '+spec.name)
     })
   }
+  function seedBox(){
+    const f=d.farm,stock=choices(f),wait=Math.max(0,Math.ceil(f.refill-f.time))
+    detail('Shed seed box',!f.found?'<p>Radish, lettuce, carrot and seed potatoes. Allow four pack slots.</p>'+
+      actions(button('Collect starter supplies','starter')):'<p>'+(wait?'Next packet in '+wait+' active seconds':'Choose a reserve packet')+'</p>'+
+      actions(...stock.map(id=>button(ui.icon(crops[id].seed)+crops[id].name,id,!!wait))))
+    for(const id of stock)elAction(id,()=>collect(id))
+    elAction('starter',()=>collect())
+    function collect(id?:typeof stock[number]){
+      if(!supplies(d,id))return fail('Free space in your pack')
+      commit();close();note('Planting stock collected')
+    }
+  }
   function browse(at?:Position){
     if(pause())return
     if(a.pose)return stand()
@@ -207,10 +226,11 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     const remaining=entries.slice(4)
     const group=(title:string,group:typeof entries)=>group.length?'<h3>'+title+'</h3><div class="houseList">'+
       group.map(o=>button(o.label,o.key)).join('')+'</div>':''
-    content.innerHTML=group('Nearby',nearby)+group('Clear away',remaining.filter(o=>o.key.startsWith('clear-')))+
+    content.innerHTML=(room==='shed'?actions(button('Seed box','supply')):'')+group('Nearby',nearby)+group('Clear away',remaining.filter(o=>o.key.startsWith('clear-')))+
       group('Structure & finishes',remaining.filter(o=>o.key.startsWith('surface-')))+
       group('Furnishings',remaining.filter(o=>o.key.startsWith(room+'-')||o.key.startsWith('made-')))
     modal.scrollTop=0
+    elAction('supply',seedBox)
     for(const e of entries)elAction(e.key,e.run)
   }
   function begin(uid:string){

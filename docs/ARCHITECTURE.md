@@ -1,4 +1,4 @@
-# Architecture · v0.0.9
+# Architecture · v0.0.10
 
 ## Runtime
 
@@ -158,3 +158,21 @@ footprint, seat offsets, anchors and orientation keys are separate. Add
 stable plan IDs and default entries before linking a future connection.
 Test graph connectivity and migration against existing saved layouts.
 See [plans, costs and save format](SETTLING_IN.md).
+
+## Seeds of Tomorrow
+
+Read the [agricultural model and journal v3](AGRICULTURE.md). The active
+walk owns one farm. Work delegates soil actions to Garden. Direct taps
+and facing actions share the same plan and commit path. The existing
+pack, shed recipes, well action, house storage and journal carry farm
+items. A seed stock discovery and successful reserve claims use the
+same pack capacity rules. Storage keeps tools on the player.
+
+The farm advances independently of rendering. The exterior scans only
+visible tile coordinates with overhang margins. A bounded cache of 384
+native patches uses eight neighbours to join soil edges. The renderer
+queues plant and support layers at the base, separates feet collision
+from visual overhang and attenuates nearby foreground crops. A tile
+may hold a frame, support and plant together. A narrow collision check
+reads the local support through traversal. The editable guide uses the
+older preview props and has no access to a walk's farm.

@@ -177,3 +177,23 @@ cracks even when their dimensions equal a floor tile. Match condition
 variants at one anchor. Use a dedicated drawn direction for each rotation.
 Inspect each plate, then both restored and abandoned rooms at 1× through
 4× and check active sitting and rest positions behind tabletop objects.
+
+## Agricultural art · Seeds of Tomorrow
+
+Use the private concept boards to study form, lighting and habitat.
+Draw original pixels at game scale. Preserve the existing fences, gate,
+sight lines and approach. Two broken beds flank a clear aisle. Plants,
+loose stones and failed lattice interrupt a few cells. Each improvement
+must read on its own. Keep soil subtly furrowed, with irregular grass
+edges, dark damp earth, sparse warm highlights, dry ochres and a small
+compost accent. Timber joins outline the perimeter of connected edging.
+
+Use a 32 px grid with a root reference of (16,26). Short growth uses
+32 × 38 frames, tall growth 32 × 72 and runners 64 × 38. Reserve space
+above the same foot point through every stage. Leave roots partially
+buried. Use plant habit, flower colour, immature fruit and ripening to
+distinguish stages. Vary mature plants deterministically. Keep wilted
+foliage ochre and spent plants visibly skeletal. Use 32 × 32 icons with
+legible silhouettes. Keep restrained highlights above and to the left.
+Inspect wet and dry neighbours, tall foreground rows, hotbar and pack
+at 1× through 4×. See the [in-game review](reviews/v0.0.10/).

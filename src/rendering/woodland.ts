@@ -1,3 +1,4 @@
+import { gardens } from './farm'
 import { fieldwork,timber } from './work'
 import { paintPlayer, type Actor } from './traveler'
 import { property } from './homestead'
@@ -73,7 +74,9 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       for(const o of visible)if(o.coastal==='bed' || (o.cover??0)>0)sprite(o,o.key)
     })
     canvas.dataset.water=String(water)
-    const through=yard.draw(ctx,v,world,layers,actor)
+    const buildings=yard.draw(ctx,v,world,layers,actor)
+    const plants=actor?.gear&&gardens(ctx,actor.gear,v)
+    const through=(y:number)=>{buildings?.(y);plants?.(y)}
     if (opacity) grid(ctx,v,opacity)
     for (const id of fading.keys())
       if (!enabled(world.items[id]!) || !inside(world.items[id]!,v)) fading.delete(id)
@@ -108,6 +111,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     }
     const blocked:number[]=[]
     for (const o of visible) {
+      if(actor?.gear?.work.data.farm.tiles[Math.floor(o.x/32)+','+Math.floor(o.y/32)]&&o.layer==='floor')continue
       if (o.layer==='detail'||o.coastal==='bed'||o.cover===1) continue
       if(actor&&marker&&!painted&&o.y>marker.y)pin()
       through?.(o.y)
@@ -186,5 +190,5 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       if (opaque(o,o.key,p,pixels,atlas.width) || opaque(o,o.key+'_crown',p,pixels,atlas.width)) return o
     }
   }
-  return {surface,image,draw,layers,home:yard.home,hit,redraw:terrain.redraw,reset:()=>fading.clear()}
+  return {field,surface,image,draw,layers,home:yard.home,hit,redraw:terrain.redraw,reset:()=>fading.clear()}
 }

@@ -1,3 +1,8 @@
+import { farmFrames,farmSize } from '../../assets/farm/harvest'
+import harvest from '../../assets/farm/harvest.png?no-inline'
+import { cropItem } from '../data/agriculture'
+import { key,root } from '../world/farm'
+import { inspect as inspectPlot,suggest } from '../core/garden'
 import { mountRooms,token } from './rooms'
 import './work.css'
 import icons from '../../assets/items/field.svg?no-inline'
@@ -13,7 +18,13 @@ import type { controls } from '../input/player'
 import { near,reachable } from '../world/harvest'
 
 const el=(id:string)=>document.getElementById(id)!
-const icon=(id:Id)=>items[id].category==='furniture'||id==='lumber'?token(id):'<i style="background-image:url('+icons+');background-position:'+items[id].icon*12.5+'% center"></i>'
+function farmIcon(id:string){
+  const [x,y,w,h]=farmFrames[id]!,size=Math.max(w,h),[a,b]=farmSize
+  const crop='inset('+(size-h)*50/size+'% '+(size-w)*50/size+'%)'
+  return '<i style="clip-path:'+crop+';background-image:url('+harvest+');background-size:'+a*100/size+'% '+b*100/size+'%;background-position:'+
+    (x-(size-w)/2)*100/(a-size)+'% '+(y-(size-h)/2)*100/(b-size)+'%;background-repeat:no-repeat"></i>'
+}
+const icon=(id:Id)=>cropItem(id)?farmIcon(id):items[id].category==='furniture'||id==='lumber'?token(id):'<i style="background-image:url('+icons+');background-position:'+items[id].icon*12.5+'% center"></i>'
 const packArt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V3h6v2M4 11q0-6 6-6h4q6 0 6 6v9H4zM4 11h16M8 20v-5h8v5M9 10v3m6-3v3"/></svg>'
 export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanvasElement,atlas:HTMLImageElement,
   input:ReturnType<typeof controls>,signal:AbortSignal,dirty:()=>void,zoom:()=>number){
@@ -21,9 +32,9 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   el('app').insertAdjacentHTML('beforeend',`
     <div id="belt"><div id="hotbar"></div><button id="bag" title="Pack (I)" aria-label="Open pack">${packArt}</button></div>
     <div id="context"><button hidden id="inspect">Cottage</button><button hidden id="use"></button></div>
-    <div id="notice" role="status" hidden></div><div id="warning" hidden></div>
+    <div id="soilHint" hidden></div><div id="notice" role="status" hidden></div><div id="warning" hidden></div>
     <dialog id="sheet"><div id="head"><h2></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>`)
-  el('panel').insertAdjacentHTML('beforeend',`<p>1–8 select · I pack · E use · R inspect. Tap an object. Hold E or the action button to keep swinging.</p>
+  el('panel').insertAdjacentHTML('beforeend',`<p>1–8 select · I pack · E use · R inspect. Tap an object. Hold E or the action button to keep swinging. Find seeds in the shed menu. Tap a tile or face it and press E. Harvest by hand. Refill at the well.</p>
     <button id="restore">Recover previous save</button><button id="reset">Reset walk</button>`)
   const modal=el('sheet') as HTMLDialogElement,content=el('content')
   let cursor=-1,half=false,timeout=0,pressed=false
@@ -45,7 +56,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     return d.pack.slice(0,n).map((s,i)=>{
       const title=s?items[s.id].name+' · '+items[s.id].description:'Empty'
       return `<button class="slot" data-slot="${i}" aria-pressed="${(pack?cursor:d.slot)===i}" title="${title}" aria-label="${i+1} ${title}">
-        ${i<bag.bar?'<small>'+(i+1)+'</small>':''}${s?icon(s.id)+(isTool(s.id)?'':'<b>'+s.n+'</b>'):''}</button>`
+        ${i<bag.bar?'<small>'+(i+1)+'</small>':''}${s?icon(s.id)+(s.id==='can'?'<b>'+d.farm.water+'</b>':isTool(s.id)?'':'<b>'+s.n+'</b>'):''}</button>`
     }).join('')
   }
   function belt(){el('hotbar').innerHTML=slots(bag.bar)}
@@ -54,7 +65,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     w.held=false
     d.slot=i;belt();save();dirty()
     const s=d.pack[i]
-    if(s)note(items[s.id].name)
+    if(s)note(items[s.id].name+(s.id==='can'?' · '+d.farm.water+'/'+d.farm.capacity:''))
   }
   function close(){modal.close();input.reset();dirty()}
   function open(title:string){
@@ -144,7 +155,9 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   function use(){
     const drop=groundStack()
     if(drop){delete drop.manual;w.changed=true;dirty();return}
+    const garden=w.garden.plan()
     const target=w.target()
+    if(garden&&!target?.find){w.garden.start(garden);dirty();return}
     if(target)w.use(target,true)
     else if(atHouse(w.p))inspect()
     else note('Face a nearby object or tap it')
@@ -171,7 +184,11 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     const pos={x:(e.offsetX-ox)/zoom(),y:(e.offsetY-oy)/zoom()}
     if(house.point(pos))return
     const id=section(pos),t=w.target(pos)
-    if(id&&(!t||pos.y<anchor.y-6||t.tool&&t.tool!==w.tool))inspect(id)
+    const task=w.garden.plan(pos)
+    const {x,y}=suggest(w,pos),tile=d.farm.tiles[key(root(d.farm,x,y),y)]
+    if(task&&!t?.find&&!id&&!(t&&!t.tool&&task.reason))w.garden.start(task)
+    else if(tile&&!t)note(inspectPlot(tile))
+    else if(id&&(!t||pos.y<anchor.y-6||t.tool&&t.tool!==w.tool))inspect(id)
     else if(t)w.use(t,true)
     else if(id)inspect(id)
     else note('No usable object here')
@@ -180,14 +197,24 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   belt()
   function update(){
     house.update()
+    const info=el('soilHint')
+    info.hidden=true
     if(d.scene!=='outside'){
       el('inspect').hidden=el('use').hidden=true
       return
     }
     const t=w.target()
-    w.hint=t
+    const a=w.garden.plan()
+    w.garden.target=a&&!t?.find?a:undefined
+    w.hint=w.garden.target?undefined:t
+    const {x,y}=suggest(w)
+    const soil=d.farm.tiles[key(root(d.farm,x,y),y)]
+    const water=w.tool==='can'?d.farm.water+'/'+d.farm.capacity+' water':''
+    const message=[water,soil?inspectPlot(soil):''].filter(Boolean).join(' · ')
+    info.hidden=!message
+    if(info.textContent!==message)info.textContent=message
     const button=el('use')
-    const label=groundStack()?'Pick up':
+    const label=groundStack()?'Pick up':w.garden.target?w.garden.target.kind:
       t?t.tool?items[t.tool].action+' · '+t.name:'Take · '+t.name:''
     if(button.textContent!==label)button.textContent=label
     button.hidden=!label;el('inspect').hidden=!atHouse(w.p)

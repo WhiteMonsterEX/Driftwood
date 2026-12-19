@@ -52,7 +52,7 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     const green=home.plants&&layers.plants
     const cache=[world.seed,home.age,home.surface,home.soil,green].join()
     if(signature!==cache){
-      paving=ground(atlas,{...home,plants:green},world.seed)
+      paving=ground(atlas,{...home,plants:green},world.seed,!work)
       signature=cache
     }
     if(layers.terrain)ctx.drawImage(paving!,origin.x,origin.y)
@@ -128,7 +128,7 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       if(!green)return
       if(work){
         const key='g'+growthId++
-        if(work.data.changes[key])return
+        if(work.data.changes[key]||work.data.farm.tiles[Math.floor(a/32)+','+Math.floor(b/32)])return
         work.growth.push({x:a,y:b,key,tool:'sickle',hits:k==='bush'?2:1,name:k==='vine'?'Vine':'Weeds',yield:{fiber:1}})
       }
       const f=frames[k]!
@@ -164,7 +164,10 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
         prop('flowers',101,9)
       }
     }
-    if(home.soil===0){
+    if(work){
+      prop('dead',165,105)
+      prop('barrow',52,157)
+    }else if(home.soil===0){
       prop('trellis',111,88)
       prop('stakes',206,86)
       prop('border',120,137)

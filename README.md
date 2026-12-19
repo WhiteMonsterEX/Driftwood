@@ -9,6 +9,17 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
+## v0.0.10 · Seeds of Tomorrow
+
+Find the **Seed box** in the shed menu. Pick up the hoe and watering
+can just inside the north garden fence. Refill at the stone well west
+of the cottage. Cut weeds, till a patch and plant a packet. Face the
+ground and press **E**, or tap the tile. The can waters one tile at a
+time. Switch away from it to harvest. The clock pauses when you leave.
+
+[Growing guide, crop timings and recipes](docs/AGRICULTURE.md) ·
+[Garden comparisons and gameplay evidence](docs/reviews/v0.0.10/)
+
 ## v0.0.9 · Settling In
 
 Stand on the cottage porch or at the shed door. Press **E** or tap **Enter**.

@@ -102,3 +102,14 @@ of Git and deploy artifacts. Only the independent production atlas ships.
 Validate both UI paths and reload a version one fixture when changing
 inventory or housing. Keep all supported arrangements connected to their
 doorway. A packed container retains its ID and contents.
+
+## Agriculture
+
+Read docs/AGRICULTURE.md before changing growth, placement or the v3
+journal. Preserve the v0.0.9 structures, harvested IDs, furniture and
+container contents. Keep original farming references and checksums
+private. Change the original production master only for requested art
+changes. Avoid offline growth and use the same action validation on
+desktop and touch. Keep development stock and controlled time out of
+the public build. Challenge transactions, overhang and reload behavior
+in actual gameplay. The owner makes final art and balance decisions.

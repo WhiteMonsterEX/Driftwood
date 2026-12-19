@@ -1,3 +1,4 @@
+import { supplies } from './agriculture'
 import type { Cost,Tool } from './reclaim'
 import type { Part,Rect } from '../world/homestead'
 import type { Position } from '../world/spatial'
@@ -108,6 +109,7 @@ function recipe(id:Furnishing|'lumber',cost:Cost,n=1){
   return {id:'joinery-'+id,station:'workbench',output:id,n,cost,requires:[],duration:0}
 }
 export const recipes=[
+  ...supplies,
   recipe('lumber',{wood:3},2),recipe('chest',{lumber:3}),recipe('shelf',{lumber:2}),
   recipe('table',{lumber:3}),recipe('chair',{lumber:1}),recipe('stool',{wood:2}),
   recipe('crate',{wood:4}),recipe('lamp',{wood:2,stone:2}),recipe('jug',{stone:3}),

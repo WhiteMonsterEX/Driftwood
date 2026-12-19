@@ -35,7 +35,7 @@ async function walk(p:Page,mobile:boolean){
   await c.waitFor()
   await expect(p.locator('#door')).toHaveText('Enter Cottage')
   await door('cottage')
-  expect(await save()).toMatchObject({version:2,changes:{w67:'gone'},parts:{steps:2},position:rooms.cottage.arrival})
+  expect(await save()).toMatchObject({version:3,changes:{w67:'gone'},parts:{steps:2},position:rooms.cottage.arrival})
   await menu('clear-dust');await action('clear')
   await menu('surface-entry')
   for(let i=0;i<3;i++)await action('fix')

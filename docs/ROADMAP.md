@@ -48,7 +48,13 @@ Reclaiming Home is owner approved.
 ## v0.0.9 · Settling In
 
 Restore and furnish the cottage and shed. See the [household guide and consolidated backlog](SETTLING_IN.md).
-Pause for owner review. No new milestone is authorized.
+Settling In is owner approved.
+
+## v0.0.10 · Seeds of Tomorrow
+
+Reclaim, plant, tend and harvest in the existing countryside. See the
+[growing guide and consolidated polish backlog](AGRICULTURE.md).
+Pause for owner review. Future milestones need separate authorization.
 
 ## Longer direction
 
