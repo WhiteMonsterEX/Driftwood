@@ -1,3 +1,4 @@
+import { paintPlayer, type Actor } from './traveler'
 import { property } from './homestead'
 import type { Environment } from './environment'
 import { shadowPass } from './shadows'
@@ -50,7 +51,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   }
 
   function draw(world: Woodland,ox: number,oy: number,z: number,opacity: number,
-                marker: Position|null,delta: number,time:number) {
+                marker: Position|null,delta: number,time:number,actor?:Actor) {
     const begin=performance.now()
     const canvas=scene.game.canvas
     const v: View={x:Math.floor(-ox/z),y:Math.floor(-oy/z),
@@ -71,7 +72,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       for(const o of visible)if(o.coastal==='bed' || (o.cover??0)>0)sprite(o,o.key)
     })
     canvas.dataset.water=String(water)
-    const through=yard.draw(ctx,v,world,layers)
+    const through=yard.draw(ctx,v,world,layers,actor)
     if (opacity) grid(ctx,v,opacity)
     for (const id of fading.keys())
       if (!enabled(world.items[id]!) || !inside(world.items[id]!,v)) fading.delete(id)
@@ -90,17 +91,23 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     let painted=false,changing=false
     function pin() {
       if (!marker) return
+      painted=true
+      if(actor){
+        through?.(marker.y)
+        paintPlayer(ctx,actor,time)
+        return
+      }
       ctx.fillStyle='#11262b'
       ctx.fillRect(marker.x-5,marker.y-19,11,19)
       ctx.fillStyle='#fff2c2'
       ctx.fillRect(marker.x-3,marker.y-17,7,16)
       ctx.fillStyle='#e58246'
       ctx.fillRect(marker.x-2,marker.y-16,5,5)
-      painted=true
     }
     const blocked:number[]=[]
     for (const o of visible) {
       if (o.layer==='detail'||o.coastal==='bed'||o.cover===1) continue
+      if(actor&&marker&&!painted&&o.y>marker.y)pin()
       through?.(o.y)
       if(o.coastal==='rock' && o.cover){
         const f=frames[o.key]!,r=Math.floor(f[2]!*.45)
@@ -121,12 +128,12 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
         }
         continue
       }
-      if (marker && !painted && o.y>=marker.y) pin()
+      if (!actor && marker && !painted && o.y>=marker.y) pin()
       if (!o.species || o.stage<2) {
         sprite(o,o.key)
         continue
       }
-      const hit=!!marker && obstructs(o,marker,pixels,atlas.width)
+      const hit=!!marker && obstructs(o,marker,pixels,atlas.width,actor?.look.anchor.y)
       const a=fade(fading.get(o.id)??1,hit,delta)
       if (hit) blocked.push(o.id)
       if (a!==1) fading.set(o.id,a)
@@ -138,8 +145,8 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       sprite(o,o.key+'_crown')
       ctx.globalAlpha=1
     }
-    through?.(Infinity)
     if (!painted) pin()
+    through?.(Infinity)
     yard.overlay(ctx,world)
     if (environment?.atmosphere) {
       ctx.save()

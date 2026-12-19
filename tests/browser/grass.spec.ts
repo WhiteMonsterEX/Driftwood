@@ -4,7 +4,7 @@ import { generate, worldField } from '../../src/world/woodland'
 const production = 'http://127.0.0.1:4173/Driftwood/'
 
 async function openField(page: Page) {
-  await page.goto(production)
+  await page.goto(production+'?guide')
   await expect(page.locator('body')).toHaveAttribute('data-scene', 'grass')
   await expect(page.locator('canvas')).toHaveCSS('image-rendering', 'pixelated')
   await expect(page.locator('#opacity')).toHaveValue('7')

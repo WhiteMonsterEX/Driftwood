@@ -1,3 +1,6 @@
+import { explore } from '../core/explore'
+import { inspection, seed } from '../core/mode'
+import { publicSheet } from '../rendering/traveler'
 import Phaser from 'phaser'
 import yard from '../../assets/cottage/yard.png'
 import { integrate, snap, visit, checkSite } from '../world/homestead'
@@ -30,6 +33,7 @@ export class GrassPreview extends Phaser.Scene {
   private refresh?: (delta: number) => void
   preload() {
     this.load.imageLoadType = 'HTMLImageElement'
+    if(!inspection)this.load.image('traveler',publicSheet)
     this.load.image('yard',yard)
     this.load.image('shore',shore)
     this.load.image('sediment',sediment)
@@ -52,7 +56,12 @@ export class GrassPreview extends Phaser.Scene {
     const canvas=this.game.canvas
     const field=expandedField()
     const view=createView(this,field)
-    let world=integrate(populate(42,field),field)
+    let world=integrate(populate(seed,field),field)
+    if(!inspection){
+      this.refresh=explore(this,world,view,controller.signal)
+      this.events.once('shutdown',()=>controller.abort())
+      return
+    }
     let marker: Position|null=null
     let testing=false
     let dirty=true

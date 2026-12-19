@@ -1,5 +1,13 @@
 # Driftwood development state
 
+## v0.0.7 · First Steps · 2026-12-19
+
+- Owner approved Homestead Refinement. Verified de5400f at v0.0.6.1, main and develop. Preserve this tag. Verified the owner pack privately and tested one 16 × 32 layered composite outside the repository. Only the independent public token belongs in Git.
+- Integrated walking, running, controls, the foot collision pass, actor sorting, shallow traversal and the follow camera. First in-game review at all zooms found a route through a tidal pool and full occlusion behind buildings. The second review confirmed a dry six-tile approach and selective occlusion relief. Checked all zoom levels, doorway scale, stairs, well, gates, beds, woodland, marsh and sandbar. No environment changes.
+- Clean npm ci and npm run check passed locally. Strict TypeScript, lint, 37 unit, 22 Python and 24 browser checks, asset validators and production build passed. The initial wall test assumed subpixel precision beyond the one-pixel step. It now checks clearance and the blocked next step. Desktop and touch emulation only. Existing environment PNGs match the previous release. The public traveler matches the independent source and the test event is absent from dist.
+- [Review and timing](docs/reviews/v0.0.7/) · [Story, controls and replacement](docs/FIRST_STEPS.md). First views may hitch. Tested five seeds. Physical phones and all possible layouts remain unverified.
+- Release gate for [v0.0.7](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.7) follows docs/DEVELOPMENT_WORKFLOW.md. Verify the staged bytes, sync main and develop, then confirm Pages and release publication. Resume from the last verified remote ref and matching Actions run. Stop for owner review. No saves or interaction systems.
+
 ## v0.0.6.1 · Homestead Refinement · 2026-12-19
 
 - Verified v0.0.6 (7e92d5e) against main, develop and the live entry point. Matched all private checksums. Captured baseline views with seed 42.

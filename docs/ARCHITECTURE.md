@@ -1,9 +1,16 @@
-# Architecture · v0.0.6
+# Architecture · v0.0.7
 
 ## Runtime
 
 Vite serves web/ at /Driftwood/. Its entry imports src/main.ts. GrassPreview
-is the public candidate review scene. Development-only query parameters
+owns one environment shared between play and inspection. core/mode.ts
+selects full-screen play by default. The Field guide and existing location
+links open the free camera. Only play preloads the traveler. core/explore.ts
+binds input, advances entities/player.ts against world/traversal.ts and
+passes the same feet to the camera, depth pass and canopy test. The static
+property index shares world/boundary.ts with the renderer. Existing natural
+obstacles use the world's index. See [First Steps](FIRST_STEPS.md) for
+configuration, artwork and the private testing boundary. Development-only query parameters
 ?lab and ?foundation load the synthetic marker lab and original horizon.
 Dynamic imports exclude both fixtures from the Pages build in dist/.
 
@@ -17,7 +24,8 @@ Dynamic imports exclude both fixtures from the Pages build in dist/.
 | src/input | Pointer gestures, keyboard shortcuts and lab actions |
 | src/ui | DOM layout, styles, inspection controls and FPS output |
 | src/data | Tile size and supported lab magnifications |
-| src/entities, src/audio | Reserved directories, no systems running |
+| src/entities | Player movement, facing and distance-based animation |
+| src/audio | Reserved |
 | assets, tools | Asset catalog, originals, review stages and Pillow utilities |
 | tests | Vitest unit tests, Python pipeline tests and Playwright browser tests |
 

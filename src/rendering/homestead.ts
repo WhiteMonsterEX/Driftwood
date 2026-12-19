@@ -3,6 +3,8 @@ import { anchor, component, cottage, occupied, openings, limits, checkSite, orde
 import { frames } from '../data/woodland'
 import type { Woodland } from '../world/woodland'
 import { randomStream } from '../world/meadow'
+import type { Actor } from './traveler'
+import { frame } from '../entities/player'
 import type { View } from './meadow'
 import { stamp, fencePlan, fencePosts, fenceSprite, ground, origin } from './grounds'
 
@@ -16,7 +18,33 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
   house.height=192
   let last='',boundary=''
   let spans:{x:number,y:number,depth:number,image:HTMLCanvasElement,gate:boolean,post:boolean}[]=[]
-  function draw(ctx:Ctx,v:View,world:Woodland,layers:Layers){
+  const cutout=document.createElement('canvas')
+  cutout.width=house.width
+  cutout.height=house.height
+  function draw(ctx:Ctx,v:View,world:Woodland,layers:Layers,actor?:Actor){
+    const feet=actor?.point
+    // The roof remains in the foreground. Reveal only the silhouette
+    // underneath it on a reusable surface, keeping the cached house intact.
+    function building(a:number,b:number,w:number,h:number,paint:(c:Ctx)=>void){
+      if(!actor||!feet||feet.y>=b||feet.y<b-h||Math.abs(feet.x-a)>w/2+12){
+        paint(ctx)
+        return
+      }
+      const c=cutout.getContext('2d')!
+      c.clearRect(0,0,cutout.width,cutout.height)
+      c.save()
+      c.translate(112-a,184-b)
+      paint(c)
+      c.globalCompositeOperation='destination-out'
+      c.globalAlpha=.62
+      const {look,images}=actor
+      for(const [i,layer] of look.layers.entries())
+        c.drawImage(images[i]!,frame(feet,look)*look.width,look.rows[feet.facing]*look.height,
+          look.width,look.height,Math.round(feet.x)-look.anchor.x+layer.x,
+          Math.round(feet.y)-look.anchor.y+layer.y,look.width,look.height)
+      c.restore()
+      ctx.drawImage(cutout,a-112,b-184)
+    }
     if(v.x>69*32||v.y>70*32||v.x+v.w<45*32||v.y+v.h<52*32)return
     const green=home.plants&&layers.plants
     const cache=[world.seed,home.age,home.surface,home.soil,green].join()
@@ -65,7 +93,19 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       shadow(x+135,y-14,74,72)
       queue(x+132,y-12,55,92,()=>stamp(ctx,atlas,'wing',x+132,y-12))
     }
-    queue(x,y,118,192,()=>ctx.drawImage(house,x-112,y-184))
+    // Keep the registered floor and steps beneath feet on the porch.
+    // Posts and handrails still stand between the gallery and the viewer.
+    const onPorch=feet&&Math.abs(feet.x-x)<100&&feet.y>=y-38
+    queue(x,onPorch?y-38:y,118,192,()=>{
+      if(onPorch)ctx.drawImage(house,x-112,y-184)
+      else building(x,y,224,184,c=>c.drawImage(house,x-112,y-184))
+    })
+    if(onPorch&&feet.y<y-20)queue(x,y-20,118,92,()=>{
+      for(const part of ['posts','rail'] as const){
+        const key=component(part,home)
+        if(key)stamp(ctx,atlas,key,x,y)
+      }
+    })
     function prop(k:string,dx:number,dy:number,solid=false){
       const a=x+dx,b=y+dy,f=yardFrames[k]!
       if(solid)shadow(a,b,f[2]!-6,f[3]!)
@@ -75,7 +115,10 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
         ctx.fillStyle='#26190f36'
         ctx.fillRect(a-Math.floor(f[2]!*.29),b+2,Math.floor(f[2]!*.83),3)
       }
-      if(layers.details||solid)queue(a,b,f[2]!,f[3]!,()=>stamp(ctx,atlas,k,a,b))
+      if(layers.details||solid)queue(a,b,f[2]!,f[3]!,()=>{
+        if(solid&&f[3]!>40)building(a,b,f[2]!,f[3]!,c=>stamp(c,atlas,k,a,b))
+        else stamp(ctx,atlas,k,a,b)
+      })
     }
     function growth(k:string,a:number,b:number){
       if(!green)return

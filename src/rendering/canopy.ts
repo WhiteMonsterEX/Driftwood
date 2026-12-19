@@ -16,9 +16,11 @@ export function opaque(o: Item,key: string,point: Position,alpha: Uint8ClampedAr
   return alpha[4*((v+f[1]!)*width+u+f[0]!)+3]!==0
 }
 
-export function obstructs(o: Item,p: Position,alpha: Uint8ClampedArray,width: number) {
+export function obstructs(o: Item,p: Position,alpha: Uint8ClampedArray,width: number,height=18) {
   if (o.y<p.y || o.stage<2 || !o.species) return false
-  for (let y=2;y<18;y++) for (let x=-3;x<=3;x++)
+  const f=frames[o.key+'_crown']
+  if(!f||p.x+3<o.x-f[4]!||p.x-3>=o.x-f[4]!+f[2]!||p.y<o.y-f[5]!)return false
+  for (let y=2;y<height;y++) for (let x=-3;x<=3;x++)
     if (opaque(o,o.key+'_crown',{x:p.x+x,y:p.y-y},alpha,width)) return true
   return false
 }

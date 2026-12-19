@@ -213,3 +213,11 @@ All 284 IDs survive. The 141 changed frames include 127 architectural
 variants, eight farm remnants and six other props. Unchanged frames moved
 within the sheet. No source originals are needed to validate the atlas,
 registered architecture or the eight rebuilt field props in CI.
+
+## Player sheet
+
+Follow [the replacement guide](FIRST_STEPS.md). The current public traveler
+is an original placeholder. Keep private sheets and all derivatives outside
+this tree. The Python test checks RGBA dimensions, transparency and the
+foot baseline. The renderer checks enabled layer grids on load. Verify
+public media and the production build separately before a release.

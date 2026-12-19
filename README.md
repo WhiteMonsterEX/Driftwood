@@ -6,10 +6,24 @@ Driftwood is an original browser RPG about reclaiming an overgrown coastal
 homestead. The long-term setting connects woodland, wild meadows and shoreline
 to a small town along a worn path.
 
-[Open the woodland](https://whitemonsterex.github.io/Driftwood/) ·
+[Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.6.1 · Homestead Refinement
+## v0.0.7 · First Steps
+
+You wash ashore near a quiet tidal pool. Head west across the dunes or
+follow the surf. Walk with WASD or the arrow keys and hold Shift to run.
+On touch screens use the left stick and hold Run. Use + or − or tap 1×–4×.
+Only zoom persists. The Driftwood menu holds the optional grid and the
+[Field guide](https://whitemonsterex.github.io/Driftwood/?guide).
+
+[Controls, story and sprite replacement](docs/FIRST_STEPS.md) ·
+[Gameplay images, recording and performance](docs/reviews/v0.0.7/)
+
+The traveler is a temporary original placeholder. Exploration is available
+across the existing world. The controls below apply to development previews.
+
+### Homestead Refinement
 
 [Visit the cottage](https://whitemonsterex.github.io/Driftwood/?home) ·
 [Open the cottage lab](https://whitemonsterex.github.io/Driftwood/?home&study) ·
@@ -22,7 +36,7 @@ to see the result. Tap the ground in the plan to test a footprint.
 Use **Reset to discovery** to clear the study. These are temporary
 previews. The [design guide](docs/HOMESTEAD.md) records future intentions.
 The cottage identity and materials are approved. The refined porch,
-climbers, paving, farm remnants and boundaries await owner review.
+climbers, paving, farm remnants and boundaries are approved.
 
 ### Tides & Shorelines
 
@@ -73,7 +87,7 @@ npx playwright install chromium --only-shell
 npm run dev
 ```
 
-Open [the preview](http://localhost:5173/Driftwood/) or
+Open [the game](http://localhost:5173/Driftwood/), [the preview](http://localhost:5173/Driftwood/?guide) or
 [the asset lab](http://localhost:5173/Driftwood/?lab). Use the port printed by
 Vite if different. The lab exists only in development. It compares frames of
 one synthetic marker with a third overlapping copy for depth inspection.

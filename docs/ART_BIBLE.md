@@ -153,3 +153,11 @@ the openings or disguising a break in the frame. A missing fence span
 should read differently from a rail that failed at one end. Preserve
 open ground between recognizable remnants. Allow individual stones to
 cross tile boundaries. The [comparisons](reviews/v0.0.6.1/) await review.
+
+## First Steps
+
+The v0.0.6.1 environment is approved. Keep all of its native pixels and
+placement. Use a 24 × 40 cell and a (12,39) foot pivot for the temporary
+public traveler. Compare against the gate, well, stairs and door in motion.
+Keep the same pivot at all four zooms. The faint grid remains intentional
+in inspection. Gameplay starts with the grid off. See [the format](FIRST_STEPS.md).

@@ -1,3 +1,4 @@
+import { inspection } from './core/mode'
 import './ui/base.css'
 import { start } from './core/start'
 
@@ -11,8 +12,13 @@ async function boot() {
     document.querySelector<HTMLElement>("footer")!.hidden = false
     start(Foundation)
   } else {
-    const { prepareMeadow } = await import('./ui/meadow')
-    prepareMeadow()
+    if(inspection){
+      const { prepareMeadow } = await import('./ui/meadow')
+      prepareMeadow()
+    }else{
+      const { preparePlay } = await import('./ui/play')
+      preparePlay()
+    }
     const { GrassPreview } = await import('./scenes/GrassPreview')
     start(GrassPreview)
   }

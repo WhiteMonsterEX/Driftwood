@@ -5,7 +5,7 @@ for(const phone of [false,true]){
  const p=await b.newPage({isMobile:phone,hasTouch:phone,viewport:phone?{width:390,height:844}:{width:1200,height:810}})
  p.on('pageerror',e=>console.log(e))
  const t=Date.now()
- await p.goto('http://127.0.0.1:4180/Driftwood/')
+ await p.goto('http://127.0.0.1:4180/Driftwood/?guide')
  await p.waitForSelector('body[data-scene=grass] canvas',{timeout:20000})
  const c=p.locator('canvas')
  const ready=Date.now()-t

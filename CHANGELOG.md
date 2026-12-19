@@ -1,5 +1,14 @@
 # Change log
 
+## v0.0.7 · First Steps · 2026-12-19
+
+- Begin on the coast. Walk or run with keyboard or touch, follow at
+  1×–4× and keep the last zoom. The optional gameplay grid starts hidden.
+- Added a temporary original traveler, distance-based animation, foot
+  collision, shared fence geometry, crown fading, porch depth and wading.
+- Preserved the approved world. Moved free inspection to ?guide and kept
+  the Cottage Lab and coastal links. Added a replacement guide and tests.
+
 ## v0.0.6.1 · Homestead Refinement · 2026-12-19
 
 - Connected fence runs and gate hinges, separated broken spans from partial failures.
