@@ -4,7 +4,7 @@ function e(){let e=document.querySelector(`#app`);e.className=`play`,e.querySele
       Driftwood <span>⌄</span>
     </button>
     <div id="panel" hidden>
-      <strong>Settling In</strong>
+      <strong>Seeds of Tomorrow</strong>
       <p>Walk with WASD or the arrow keys. Hold Shift to run. On touch, steer with the stick and hold Run.</p>
       <label>Grid <input type="range" id="opacity" min="0" max="40" value="0"><output>0%</output></label>
       <a href="?guide">Field guide &amp; development preview ↗</a>
@@ -14,4 +14,4 @@ function e(){let e=document.querySelector(`#app`);e.className=`play`,e.querySele
     </div>
     <div id="stick" aria-label="Movement joystick"><span></span></div>
     <button id="run" aria-pressed="false">Run</button>
-    <div id="status" role="status">Settling In · v0.0.9</div>`)}export{e as preparePlay};
+    <div id="status" role="status">Seeds of Tomorrow · v0.0.10</div>`)}export{e as preparePlay};
