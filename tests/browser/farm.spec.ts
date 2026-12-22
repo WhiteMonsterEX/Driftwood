@@ -163,14 +163,20 @@ test('craft, improve the soil and plant supported beans beside a reserved vine',
   await jump(2032,2064)
   const save=():Promise<Progress>=>p.evaluate(k=>JSON.parse(localStorage[k]),db)
   for(const id of ['compost','trellis','sow_bean','sow_pumpkin']){
-    const slot=(await save()).pack.findIndex(s=>s?.id===id)
+    const pack=(await save()).pack
+    const slot=pack.findIndex(s=>s?.id===id)
+    expect(slot,id).toBeGreaterThanOrEqual(0)
     await p.keyboard.press(String(slot+1))
     if(id==='sow_pumpkin')await jump(2000,2064)
     const pos=await canvas.evaluate((c,x)=>{
       const [a=0,b=0]=c.dataset.origin!.split(',').map(Number)
       return [a+2*x,b+2*2064] as const
     },id==='sow_pumpkin'?1968:2064)
-    await p.mouse.click(pos[0],pos[1]);await p.waitForTimeout(500)
+    await p.mouse.click(pos[0],pos[1])
+    // Impact consumes the item before the action finishes. A slow frame
+    // can leave the actor busy after a fixed wall-clock delay.
+    await expect.poll(async()=>(await save()).pack[slot]?.n??0).toBe(pack[slot]!.n-1)
+    await expect(canvas).toHaveAttribute('data-working','false')
   }
   const {tiles}=(await save()).farm
   expect(tiles['64,64']).toMatchObject({support:'trellis',fertility:'fertilized',plant:{id:'bean'}})

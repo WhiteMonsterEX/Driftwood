@@ -9,6 +9,12 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
+## v0.0.11.2 · Canopy Refinement
+
+Watch the edges of a live oak at 2×, then walk behind it. Sprays of
+leaves move independently while the lower trunk holds its position.
+[Compare the previous trees, new motion and surf](docs/reviews/v0.0.11.2/).
+
 ## v0.0.11.1 · Living World Refinement
 
 Walk through the meadow just west of the cottage to see grass part around

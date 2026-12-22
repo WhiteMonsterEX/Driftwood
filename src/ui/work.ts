@@ -164,6 +164,9 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     dirty()
   }
   el('use').onpointerdown=e=>{e.preventDefault();use()}
+  // Pickup can hide this button before release. Suppress the synthetic
+  // touch click that would land on the newly exposed inspect button.
+  el('use').addEventListener('touchstart',e=>e.preventDefault(),{passive:false,signal})
   el('use').onclick=e=>{if(!e.detail)use()}
   const house=mountRooms(w,{open,close,note,save,belt,dirty,icon,modal},input,signal)
   window.addEventListener('keydown',e=>{

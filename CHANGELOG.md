@@ -1,5 +1,16 @@
 # Change log
 
+## v0.0.11.2 · Canopy Refinement · 2026-12-22
+
+- Replaced horizontal tree bands with local coverage changes on branch
+  edges, leaf clusters and palm fans. Shared wind, reduced motion and
+  the existing wood fade remain active through the transition.
+- Reused the approved artwork, world, harvesting, shadow projection and
+  save format. No change to grass or water. Added five motion tests and
+  [comparative gameplay clips](docs/reviews/v0.0.11.2/).
+- Fixed a validation blocker on touch. Releasing a pickup after its
+  button disappears no longer taps the Cottage button underneath.
+
 ## v0.0.11.1 · Living World Refinement · 2026-12-22
 
 - Smoothed crown and foliage motion, fish turns and tail movement.

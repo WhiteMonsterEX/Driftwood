@@ -1,4 +1,3 @@
-import { bendSprite } from '../effects/grass'
 import { frames } from '../data/woodland'
 import type { Item } from '../world/woodland'
 import type { Position } from '../world/spatial'
@@ -52,7 +51,7 @@ export function branchPass(atlas: HTMLImageElement | HTMLCanvasElement,pixels: U
   const lines=new Map<string,number>()
   const buffer=document.createElement('canvas')
   const wood=buffer.getContext('2d')!
-  return (ctx: CanvasRenderingContext2D,o: Item,a: number,lean=0)=>{
+  return (ctx: CanvasRenderingContext2D,o: Item,a: number)=>{
     const f=frames[o.key]!
     const w=f[2]!,h=f[3]!
     if (buffer.width<w) buffer.width=w
@@ -67,6 +66,6 @@ export function branchPass(atlas: HTMLImageElement | HTMLCanvasElement,pixels: U
     wood.fillStyle=ramp
     wood.fillRect(0,0,w,h)
     wood.globalCompositeOperation='source-over'
-    bendSprite(ctx,buffer,0,0,w,h,o.x-f[4]!,o.y-f[5]!,lean)
+    ctx.drawImage(buffer,0,0,w,h,o.x-f[4]!,o.y-f[5]!,w,h)
   }
 }

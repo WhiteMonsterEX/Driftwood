@@ -83,8 +83,15 @@ test('touch collection, stack management, canceled reset and a fresh start',asyn
   await place(p,1757,2001)
   await p.tap('#use')
   await expect(p.locator('#hotbar i')).toHaveCount(1)
-  await p.tap('#use')
+  // Release after the last pickup has moved Inspect underneath the finger.
+  const touch=await p.context().newCDPSession(p)
+  const box=(await p.locator('#use').boundingBox())!
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2,id:1}]})
+  await expect(p.locator('#use')).toBeHidden()
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   await expect.poll(async()=>(await progress(p)).pack[1]?.n).toBe(6)
+  await expect(p.locator('#sheet')).toBeHidden()
   await p.tap('#bag')
   const slot=(i:number)=>p.tap('#inventory [data-slot="'+i+'"]')
   await slot(1);await p.tap('#split');await slot(10)

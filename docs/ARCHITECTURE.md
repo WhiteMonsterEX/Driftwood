@@ -1,4 +1,4 @@
-# Architecture · v0.0.11.1
+# Architecture · v0.0.11.2
 
 ## Runtime
 
@@ -206,7 +206,38 @@ count changes. Gusts, local foot contact, cleared cells and plots bypass
 the sheet. The clock drives height without adding records to saves or
 changing the object index. The original cuttable plants remain separate.
 
-The same integer row offsets move upper branches and foliage. The house
-and shed fully hide a traveler behind them. Tall utilities retain their
+The house and shed fully hide a traveler behind them. Tall utilities retain their
 small reveal. Fish follow the tangent of their existing swim corridor.
 The player waterline uses a shallow arc above the existing depth mask.
+
+## Tree animation · v0.0.11.2
+
+The grass wind switch and weather clock still control both kinds of
+vegetation. Only trees use rendering/boughs.ts. Each view prepares a
+bounded set of plans keyed by the finite artwork manifest. Each design
+owns a padded RGBA canvas, rest image, fade mask and sparse lists of
+responsive points. Each point records its native location and the two
+possible neighbouring colour or silhouette samples. The current atlases
+have binary alpha and disjoint wood and foliage. Packed channel operations
+assume little-endian RGBA ImageData. Retest these assumptions if the atlas
+pipeline or target platform changes.
+
+At preparation time the plan groups points by offset branch tiers, spreading
+limbs or angular fans. Position and distance from the stem estimate attachment
+and exposure. At draw time the clock, tree ID, location, wind vector, species
+flexibility, coastal multiplier and motion preferences set the response.
+Sprays share a slower parent motion. Distal points respond later and
+receive extra flutter. Each point shifts coverage by less than a native
+pixel. The rest of the source stays untouched. Render the complete pose
+before applying the branchLine opacity ramp. The same draw works inside
+the existing hit and falling transforms.
+
+Only the local spatial query feeds the renderer. Animated trees have an
+extra tight visibility check after the falling transform. When the draw
+is under 9 ms the renderer prepares up to one additional design in the
+nearby buffer. A direct jump can still pay preparation costs on first use.
+No per-tree phase history, full-world update, revised geometry or save
+migration is needed. The hit mask and compressed daylight cast keep the
+rest silhouette and ground pivot. They omit the subpixel tip differences.
+Inspection uses the original still images when the weather layer is off.
+See the [motion study](reviews/v0.0.11.2/) for the prototypes and limits.

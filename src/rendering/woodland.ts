@@ -3,14 +3,15 @@ import { Shoals,spray } from '../effects/water'
 import { openings,visitors } from '../effects/life'
 import { ambient,exterior } from '../effects/light'
 import { nature } from '../data/living'
-import { region,pulse,motion } from '../effects/weather'
-import { bendSprite,herb,poses } from '../effects/grass'
+import { region } from '../effects/weather'
+import { herb,poses } from '../effects/grass'
 import type { Gear } from './work'
 import { gardens } from './farm'
 import { fieldwork,timber } from './work'
 import { paintPlayer, type Actor } from './traveler'
 import { property } from './homestead'
 import type { Environment } from './environment'
+import { boughPass } from './boughs'
 import { shadowPass } from './shadows'
 import type Phaser from 'phaser'
 import { frames, SHORE_Y } from '../data/woodland'
@@ -56,17 +57,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
 
   const grass=meadowGrass(field)
   const foliage=poses()
-  const whole=new Map<string,HTMLCanvasElement>()
-  function sway(o:Item){
-    const sky=gear?.sky
-    if(!sky?.layer.grass||!o.species)return 0
-    const palm=o.species==='sabal'
-    const flex=nature.flex[o.species]*(o.stage<2?.64:1)*(o.coastal?nature.wind.coast:1)
-    const phase=sky.t*(palm?2.32:1.65)+o.id
-    const breeze=sky.wind.x*pulse(sky,o.x,o.y)
-    const push=flex*motion(sky)*(breeze+sky.wind.x*.69*Math.sin(phase))
-    return push*(1+Math.sin(sky.t*(palm?3.7:5.4)+o.id)*(palm?.28:.18))
-  }
+  const {animate,warm}=boughPass(pixels,atlas.width)
   let gear:Gear|undefined
   function sprite(o: Item,key: string) {
     if(gear?.sky.layer.grass&&o.layer==='plant'){
@@ -79,10 +70,6 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     const sky=gear?.sky
     if(f&&sky?.layer.grass&&gear){
       const [u=0,j=0,w=0,h=0,ax=0,ay=0]=f
-      if(o.species&&(key.endsWith('_crown')||o.stage<2)){
-        bendSprite(ctx,atlas,u,j,w,h,o.x-ax,o.y-ay,sway(o))
-        return
-      }
       if(o.layer==='floor'&&!/^(caps|shelf|fungi|gold$)/.test(key)){
         const stiff=/^(saw|shrub|bush|thicket|elder|vine|berry)/.test(key)
         const flex=(stiff?.31:1)*(o.coastal?nature.wind.coast:nature.wind.forest)
@@ -204,11 +191,20 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       }
       if (!actor && marker && !painted && o.y>=marker.y) pin()
       if(actor?.gear&&actor.gear.work.busy&&timber(ctx,o,actor.gear.work,()=>{
+        if(o.species&&sky?.layer.grass)return animate(ctx,o,sky,1)
         sprite(o,o.key)
         if(o.species&&o.stage>=2)sprite(o,o.key+'_crown')
       }))continue
-      if (!o.species || o.stage<2) {
+      if (!o.species) {
         sprite(o,o.key)
+        continue
+      }
+      // Offscreen casters remain in the shadow pass. A falling tree can
+      // rotate into view, so handle that transform before this tighter cull.
+      if(!inside(o,margin))continue
+      if(o.stage<2){
+        if(sky?.layer.grass)animate(ctx,o,sky,1)
+        else sprite(o,o.key)
         continue
       }
       const hit=!!marker && obstructs(o,marker,pixels,atlas.width,actor?.look.anchor.y)
@@ -217,24 +213,12 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       if (a!==1) fading.set(o.id,a)
       else fading.delete(o.id)
       if (a!==(hit ? MIN_OPACITY : 1)) changing=true
-      // Wood and foliage partition the original image. Apply the very same
-      // row offsets to both, including during player occlusion.
-      if (a===1&&sky){
-        const [u=0,j=0,w=0,h=0,ax=0,ay=0]=frames[o.key]!
-        let frame=whole.get(o.key)
-        if(!frame){
-          frame=document.createElement('canvas')
-          frame.width=w;frame.height=h
-          const brush=frame.getContext('2d')!,c=frames[o.key+'_crown']!
-          brush.drawImage(atlas,u,j,w,h,0,0,w,h)
-          brush.drawImage(atlas,c[0]!,c[1]!,w,h,0,0,w,h)
-          whole.set(o.key,frame)
-        }
-        bendSprite(ctx,frame,0,0,w,h,o.x-ax,o.y-ay,sway(o))
+      if(sky?.layer.grass){
+        animate(ctx,o,sky,a)
         continue
       }
       if(a===1)sprite(o,o.key)
-      else branches(ctx,o,a,sway(o))
+      else branches(ctx,o,a)
       ctx.globalAlpha=a
       sprite(o,o.key+'_crown')
       ctx.globalAlpha=1
@@ -266,6 +250,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     canvas.dataset.chunks=String(terrain.count())
     canvas.dataset.blocked=blocked.join(',')
     canvas.dataset.fading=String(fading.size)
+    if(sky?.layer.grass&&performance.now()-begin<9)warm(nearby)
     canvas.dataset.drawMs=(performance.now()-begin).toFixed(2)
     const origin=ox+','+oy+','+z
     if(canvas.dataset.rendered!==origin)canvas.dataset.moveMs=canvas.dataset.drawMs

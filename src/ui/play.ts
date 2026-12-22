@@ -20,5 +20,5 @@ export function preparePlay(){
     </div>
     <div id="stick" aria-label="Movement joystick"><span></span></div>
     <button id="run" aria-pressed="false">Run</button>
-    <div id="status" role="status">Living World · v0.0.11.1</div>`)
+    <div id="status" role="status">Canopy Refinement · v0.0.11.2</div>`)
 }
