@@ -14,4 +14,4 @@ function e(){let e=document.querySelector(`#app`);e.className=`play`,e.querySele
     </div>
     <div id="stick" aria-label="Movement joystick"><span></span></div>
     <button id="run" aria-pressed="false">Run</button>
-    <div id="status" role="status">Living World · v0.0.11.1</div>`)}export{e as preparePlay};
+    <div id="status" role="status">Canopy Refinement · v0.0.11.2</div>`)}export{e as preparePlay};
