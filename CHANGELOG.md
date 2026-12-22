@@ -1,5 +1,14 @@
 # Change log
 
+## v0.0.11.1 · Living World Refinement · 2026-12-22
+
+- Smoothed crown and foliage motion, fish turns and tail movement.
+- Added low meadow blades, occasional taller patches and gradual visual
+  growth over 180 in-game days. Existing cuttable clumps keep their IDs.
+- Kept cottage and shed roofs opaque and softened the wading line and shadow.
+- Made evening fireflies easier to see, including at 2×. Preserved the night
+  palette, clock, agricultural pace and v4 save format.
+
 ## v0.0.11 · Living World · 2026-12-22
 
 - Added a persistent clock, eight-hour bed rest, continuous daylight,

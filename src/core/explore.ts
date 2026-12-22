@@ -130,7 +130,8 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     if(activeTime){
       sky.t+=delta/1000
       refresh+=delta
-      if(refresh>=nature.buffer.refresh){dirty=true;refresh%=nature.buffer.refresh}
+      const interval=room!=='outside'||sky.settings.reduce?65:nature.buffer.refresh
+      if(refresh>=interval){dirty=true;refresh%=interval}
       if(!lab){
         pending+=speed*delta/1000
         if(pending>=cfg.step){

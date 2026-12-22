@@ -23,9 +23,15 @@ export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number
     ctx.fillRect(-5,-23,11,24);ctx.fillRect(-6,-34,13,12)
     ctx.restore()
   }
-  ctx.fillStyle=submerged?'#143d4338':'#1e191749'
-  ctx.fillRect(x-8,y-2,16,4)
-  ctx.fillRect(x-5,y-1,11,3)
+  if(submerged){
+    ctx.fillStyle='#143d431a'
+    ctx.fillRect(x-6,y-2,12,3)
+    ctx.fillRect(x-4,y-3,8,5)
+  }else{
+    ctx.fillStyle='#1e191749'
+    ctx.fillRect(x-8,y-2,16,4)
+    ctx.fillRect(x-5,y-1,11,3)
+  }
   if(actor.gear)hand(ctx,actor.gear,true)
   // Attenuate the strip below the moving waterline.
   const split=look.anchor.y-submerged
@@ -42,11 +48,17 @@ export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number
   ctx.globalAlpha=1
   if(actor.gear)hand(ctx,actor.gear,false)
   if(submerged){
-    ctx.fillStyle='#e8ffef9c'
-    ctx.fillRect(x-9,y-submerged+1,6,1)
-    ctx.fillRect(x+2,y-submerged,6+Math.round(wave*2),1)
-    ctx.fillStyle='#aadecd9c'
-    ctx.fillRect(x-4,y-submerged+3,7,1)
+    // A broken meniscus follows the near half of the immersed legs.
+    // The existing wave height controls the line and footfalls own the rings.
+    const phase=time*2.1+x*.023+y*.032
+    ctx.fillStyle='#c2ede2'
+    for(let i=-8;i<=8;i++){
+      const ripple=Math.sin(phase+i*.57)
+      ctx.globalAlpha=(.23+.17*ripple)*(.6+.4*Math.abs(i)/8)
+      const near=Math.round(1.7*(1-i*i/64)+ripple*.55)
+      ctx.fillRect(x+i,y-submerged+near,1,1)
+    }
+    ctx.globalAlpha=1
   }
 }
 export function traveler(point:Player,image:HTMLImageElement):Actor {

@@ -102,7 +102,7 @@ export class Shoals{
         const cover=beds.some(q=>Math.abs(q.x-o.x)<35&&Math.abs(q.y-o.y)<29)
         if(o.id>life.fishChance*(cover?1.45:1)*s.settings.density)continue
         const t=s.t*motion(s),phase=t*(.37+.33*o.id)+o.id*87
-        const x=o.x+round(23*sin(phase)),y=o.y+round(7*cos(phase*1.43))
+        const x=o.x+23*sin(phase),y=o.y+7*cos(phase*1.43)
         const f=(t+o.id*719)%(27+o.id*29),jump=(t+o.id*1317)%(156+o.id*148)
         if(f<3||jump<3){
           const age=Math.min(f,jump),start=phase-age*(.37+.33*o.id)
@@ -113,10 +113,18 @@ export class Shoals{
         if(strength<.07)continue
         ctx.globalAlpha=.76*strength
         ctx.fillStyle='#102e32'
-        const side=cos(phase)>0?1:-1
-        ctx.fillRect(x-5,y-1,10,3);ctx.fillRect(x-3,y-2,6,5)
-        ctx.fillRect(x-side*5,y-1,-side*3,2)
-        ctx.fillRect(x-side*8,y-2+round(sin(t*9)),side*-2,4)
+        // Turn with the tangent of the swim path, including the tail.
+        const angle=Math.atan2(-10*sin(phase*1.43),23*cos(phase))
+        const dx=cos(angle),dy=sin(angle)
+        ctx.beginPath()
+        for(let k=-8;k<=5;k++){
+          const flick=k<0?k*k*.035*sin(t*6.4+o.id*83+k*.34):0
+          const w=k< -6?3:k< -4?2:k< -2?3:k<3?4:3
+          const a=round(x+dx*k-dy*flick),b=round(y+dy*k+dx*flick)
+          const width=2+round((w-2)*Math.abs(dy)),height=2+round((w-2)*Math.abs(dx))
+          ctx.rect(a-(width>>1),b-(height>>1),width,height)
+        }
+        ctx.fill()
         ctx.globalAlpha=1;s.stats.fish++
       }
     }

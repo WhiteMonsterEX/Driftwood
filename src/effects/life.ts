@@ -16,6 +16,14 @@ export function firefly(t:number,id:number,seed:number){
   const u=(local%period-.8*jitter)/(cfg.pulse*(.78+.4*hash(id,cycle)))
   return jitter<.18||u<0||u>1?0:sin(u*Math.PI)**1.35
 }
+export function signalSite(x:number,y:number,seed:number){
+  if(x>=3840){
+    const c=coast(x/32,y/32,seed)
+    return c.depth===0&&c.distance< -10&&c.moisture>.28&&c.sand<.6
+  }
+  const h=habitat(x,y,seed)
+  return !h.reserve&&h.moisture>.25&&h.sand<.66
+}
 export function dampEdge(x:number,y:number,seed:number){
   if(x>=3840)return false
   const site=habitat(x,y,seed)
@@ -54,18 +62,21 @@ export function visitors(ctx:Ctx,s:Climate,items:Item[],v:View){
     const reed=/^(cord|rush|glass)/.test(key)
     const tree=o.species&&o.stage>=2
     if(layer.wildlife&&stats.insects<cap.insects){
-      if(night&&(tree||key.startsWith('fern'))&&r<cfg.flashChance*density&&dampEdge(x,y,seed)){
+      if(night&&(tree||flower||key.startsWith('fern'))&&x>=v.x-8&&x<v.x+v.w+8&&y>=v.y&&y<v.y+v.h+20
+        &&r<cfg.flashChance*density&&signalSite(x,y,seed)
+        &&(!tree||r<.17*density||dampEdge(x,y,seed))){
         const cluster=hash(x>>8,(y>>8)+seed)
-        const show=night*smooth(-.94,-.26,sin(t*.057+cluster*14))*(1-.48*wind.speed)
+        const show=night*(.44+.56*smooth(-.94,-.26,sin(t*.057+cluster*14)))*(1-.36*wind.speed)
         if(show>.025){
-          stats.insects++
+          // Dormant beetles must not use the draw budget ahead of visible flashes.
           const power=firefly(t,id,seed)*show
           if(power>.01){
+            stats.insects++
             const phase=t*drift*(.52+.31*rank)+id
             const a=x+round(15*cos(phase)+sin(phase*2.2)*7+wind.x*6)
             const b=y-15+round(7*sin(phase*1.5)+wind.y*6-power*6)
-            halo(ctx,a,b,6,'215,244,72',power*.55)
-            ctx.globalAlpha=power;ctx.fillStyle='#f1ff7c';ctx.fillRect(a,b,2,2);ctx.globalAlpha=1
+            halo(ctx,a,b,9,'215,244,72',power*.66)
+            ctx.globalAlpha=Math.sqrt(power);ctx.fillStyle='#f6ff96';ctx.fillRect(a,b,2,2);ctx.globalAlpha=1
             stats.flashes++
           }
         }

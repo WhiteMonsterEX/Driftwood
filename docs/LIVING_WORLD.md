@@ -95,19 +95,30 @@ for owner review. See [crop table](AGRICULTURE.md).
   occlusion polygons across light pools. No new room geometry is needed.
 - Five species use different crown travel with stronger coastal exposure.
   Wood and leaves share discrete horizontal row offsets. Ground pivots
-  stay fixed. The meadow uses only existing independently cuttable
-  clumps. Visible source rows bend near recent foot positions with a
+  stay fixed. Wind changes the row where each one-pixel offset begins.
+  The meadow combines the independently cuttable clumps with seeded
+  cosmetic blades. Visible rows bend near recent foot positions with a
   19-pixel reach and quadratic recovery over 1.05 seconds. Running has
   greater impulse. Crops use lighter pressure on supported and short
   plants. Collision, depth keys and harvest targets are unchanged.
 - Region queries add 125 pixels to either side, 115 above, 198 below
   and 0.35 seconds of speed. Only the tighter visible set and potential
   casts enter the sorted pass. Fixed IDs and phases resume across camera
-  movement. Common wind poses are bounded at 224 small frames. Whole
-  tree composites are reused per atlas design. Idle updates target 65 ms
-  for living details and 50 ms for waves. Movement uses the live frame.
+  movement. Common wind poses are bounded at 384 small frames. Whole
+  tree composites are reused per atlas design. Outdoor idle updates target
+  25 ms, indoor and reduced motion 65 ms. Waves retain the 50 ms step.
+  Movement uses the live frame.
+- Meadow fans span 5–20 native pixels. Growth uses the walk's stored world
+  hours, including sleep. The patch noise and elapsed fraction of 180 days
+  determine height. A new walk has mostly ankle grass. Low areas stay short,
+  while taller stands fill in gradually. This measures world age across
+  each save. There is no per-tile mowing timer or real-time catch-up.
+  Exclude bare earth, paths, homestead access, tilled cells and cells
+  cleared of existing clumps. Blades grant no resources or collision.
 - Wildlife and weather are visual samples, with no persistent individuals.
-  Moist edges support scattered flashes, flower sites support daytime
+  Moist edges, ferns and sheltered flowers support scattered fireflies
+  from 6:42 pm through dusk, strongest from 7:30 to 10:36 pm and fading
+  by midnight. Only active flashes spend the insect budget. Flowers host daytime
   visitors and wet rushes support dragonflies. The model uses local phases,
   skipped flashes and quiet intervals. The budget limits simultaneous
   samples. Leaf, needle, dust, moth, pollen, glint, splash and fish marks

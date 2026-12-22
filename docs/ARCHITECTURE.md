@@ -1,4 +1,4 @@
-# Architecture · v0.0.11
+# Architecture · v0.0.11.1
 
 ## Runtime
 
@@ -195,3 +195,18 @@ The Field Guide and old labs still render independently.
 
 See [Living World](LIVING_WORLD.md) for data ownership, bounds, controls,
 research and limitations. Keep diagnostic controls behind Vite's DEV gate.
+
+### Refinement pass
+
+The play renderer calls effects/meadow.ts before homestead depth sorting.
+It defers foreground clumps near the feet until the traveler draws. A
+bounded cache holds up to 300 seeded 128-pixel patches. A resting sheet
+groups five-pixel tufts in calm conditions and refreshes when the short
+count changes. Gusts, local foot contact, cleared cells and plots bypass
+the sheet. The clock drives height without adding records to saves or
+changing the object index. The original cuttable plants remain separate.
+
+The same integer row offsets move upper branches and foliage. The house
+and shed fully hide a traveler behind them. Tall utilities retain their
+small reveal. Fish follow the tangent of their existing swim corridor.
+The player waterline uses a shallow arc above the existing depth mask.

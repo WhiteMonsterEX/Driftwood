@@ -27,9 +27,8 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     const work=actor?.gear?.work
     let growthId=0
     if(work)work.growth=[]
-    // The roof remains in the foreground. Reveal only the silhouette
-    // underneath it on a reusable surface, keeping the cached house intact.
-    function building(a:number,b:number,w:number,h:number,paint:(c:Ctx)=>void){
+    // Only tall utility props reveal a player. Buildings stay opaque.
+    function utility(a:number,b:number,w:number,h:number,paint:(c:Ctx)=>void){
       if(!actor||!feet||feet.y>=b||feet.y<b-h||Math.abs(feet.x-a)>w/2+12){
         paint(ctx)
         return
@@ -107,10 +106,7 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     // Keep the registered floor and steps beneath feet on the porch.
     // Posts and handrails still stand between the gallery and the viewer.
     const onPorch=feet&&Math.abs(feet.x-x)<100&&feet.y>=y-38
-    queue(x,onPorch?y-38:y,118,192,()=>{
-      if(onPorch)ctx.drawImage(house,x-112,y-184)
-      else building(x,y,224,184,c=>c.drawImage(house,x-112,y-184))
-    })
+    queue(x,onPorch?y-38:y,118,192,()=>ctx.drawImage(house,x-112,y-184))
     if(onPorch&&feet.y<y-20)queue(x,y-20,118,92,()=>{
       for(const part of ['posts','rail'] as const){
         const key=component(part,home)
@@ -128,7 +124,7 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
         ctx.fillRect(a-Math.floor(f[2]!*.29),b+2,Math.floor(f[2]!*.83),3)
       }
       if(layers.details||solid)queue(a,b,f[2]!,f[3]!,()=>{
-        if(solid&&f[3]!>40)building(a,b,f[2]!,f[3]!,c=>stamp(c,atlas,k,a,b))
+        if(solid&&f[3]!>40&&!k.endsWith('shed'))utility(a,b,f[2]!,f[3]!,c=>stamp(c,atlas,k,a,b))
         else stamp(ctx,atlas,k,a,b)
       })
     }

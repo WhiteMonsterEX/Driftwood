@@ -197,3 +197,16 @@ foliage ochre and spent plants visibly skeletal. Use 32 × 32 icons with
 legible silhouettes. Keep restrained highlights above and to the left.
 Inspect wet and dry neighbours, tall foreground rows, hotbar and pack
 at 1× through 4×. See the [in-game review](reviews/v0.0.10/).
+
+## Living World refinement
+
+Keep the approved darkness and hour transitions. Give fireflies short
+warm yellow-green pulses with gaps between them. Preserve quiet shorelines.
+Trees keep a fixed foot and sharp pixel edges as moving bands progress
+through the crown. Keep occupied roofs solid. A wading traveler needs only
+a soft, uneven surface highlight and the existing foot ripples.
+
+Place fine grass in mixed inland stands with most tips around ankle height.
+Knee-high patches and rare waist-high centers should interrupt open ground
+without hiding the routes or swallowing crops. Allow gradual height change
+over months of world time. Preserve open spaces and the original clumps.

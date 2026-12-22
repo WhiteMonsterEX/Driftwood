@@ -1,3 +1,4 @@
+import { meadowGrass } from '../effects/meadow'
 import { Shoals,spray } from '../effects/water'
 import { openings,visitors } from '../effects/life'
 import { ambient,exterior } from '../effects/light'
@@ -53,6 +54,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     o.layer==='tree'?layers.trees && (!o.coastal||layers.coastal):
     o.layer==='plant'||o.layer==='floor'?layers.plants:layers.details)
 
+  const grass=meadowGrass(field)
   const foliage=poses()
   const whole=new Map<string,HTMLCanvasElement>()
   function sway(o:Item){
@@ -60,7 +62,9 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     if(!sky?.layer.grass||!o.species)return 0
     const palm=o.species==='sabal'
     const flex=nature.flex[o.species]*(o.stage<2?.64:1)*(o.coastal?nature.wind.coast:1)
-    const push=flex*motion(sky)*sky.wind.x*pulse(sky,o.x,o.y)
+    const phase=sky.t*(palm?2.32:1.65)+o.id
+    const breeze=sky.wind.x*pulse(sky,o.x,o.y)
+    const push=flex*motion(sky)*(breeze+sky.wind.x*.69*Math.sin(phase))
     return push*(1+Math.sin(sky.t*(palm?3.7:5.4)+o.id)*(palm?.28:.18))
   }
   let gear:Gear|undefined
@@ -125,6 +129,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       ctx.fillStyle='rgba(14,29,64,'+(.94-sky.light.day)*.15+')'
       ctx.fillRect(v.x,v.y,v.w,v.h)
     }
+    const foreground=gear&&layers.plants?grass(ctx,v,gear):undefined
     const buildings=yard.draw(ctx,v,world,layers,actor)
     const plants=actor?.gear&&gardens(ctx,actor.gear,v)
     const through=(y:number)=>{buildings?.(y);plants?.(y)}
@@ -161,6 +166,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
         through?.(marker.y)
         if(actor.gear)fieldwork(ctx,actor.gear,v)
         paintPlayer(ctx,actor,time)
+        foreground?.()
         return
       }
       ctx.fillStyle='#11262b'

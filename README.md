@@ -9,6 +9,13 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
+## v0.0.11.1 · Living World Refinement
+
+Walk through the meadow just west of the cottage to see grass part around
+your boots. Look for fireflies near woodland edges after dusk. The new
+grass slowly changes height over the first 180 in-game days. It leaves
+plots and paths clear. [See the motion review](docs/reviews/v0.0.11.1/).
+
 ## v0.0.11 · Living World
 
 Check the time beneath **Driftwood**. A day takes 20 active minutes.

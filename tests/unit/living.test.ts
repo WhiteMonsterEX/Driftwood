@@ -5,11 +5,13 @@ import { originals } from '../../src/data/interior'
 import { label,sleep,tickWorld } from '../../src/world/clock'
 import { plot } from '../../src/world/farm'
 import { expandedField } from '../../src/world/coast'
+import { Terrain } from '../../src/world/terrain'
 import { depthAt } from '../../src/world/traversal'
 import { player } from '../../src/entities/player'
 import { climate,lightAt,windAt,region,activity } from '../../src/effects/weather'
-import { Wake } from '../../src/effects/grass'
-import { dampEdge,firefly } from '../../src/effects/life'
+import { Wake,bendSprite } from '../../src/effects/grass'
+import { bladeHeight,grassSite } from '../../src/effects/meadow'
+import { dampEdge,firefly,signalSite } from '../../src/effects/life'
 import { sources } from '../../src/effects/light'
 import { hotspot,Prints } from '../../src/effects/water'
 
@@ -102,4 +104,45 @@ it('bounds and retires the foot trail',()=>{
   expect(track.marks.length).toBe(nature.steps.limit)
   s.t=11;track.draw({} as CanvasRenderingContext2D,s,11)
   expect(track.marks).toHaveLength(0)
+})
+it('moves the wind boundary between adjacent poses without moving the root or scaling rows',()=>{
+  function draw(lean:number){
+    const offsets:number[]=[]
+    const ctx={drawImage(...args:number[]){
+      const [,u,v,w,h,x,y,dw,dh]=args as [number,number,number,number,number,number,number,number,number]
+      expect([u,v,w,h]).toEqual([0,y,dw,dh])
+      offsets.push(...Array(h).fill(x))
+    }} as unknown as CanvasRenderingContext2D
+    bendSprite(ctx,{} as CanvasImageSource,0,0,32,96,0,0,lean)
+    expect(offsets).toHaveLength(96)
+    expect(offsets[95]).toBe(0)
+    return offsets
+  }
+  expect(draw(.8)).not.toEqual(draw(1.2))
+  expect(draw(-2.2)[0]).toBe(-2)
+  expect(draw(0).every(x=>x===0)).toBe(true)
+})
+it('keeps the shortest grass low and slowly matures untouched patches over 180 days',()=>{
+  const h=(patch:number,d:number)=>bladeHeight(patch,8+d*24)
+  expect(h(.4,180)).toBe(5)
+  expect(h(.73,1)).toBe(h(.73,0))
+  expect(h(.73,90)).toBeGreaterThan(h(.73,1))
+  expect(h(.73,180)).toBeGreaterThan(h(.73,90))
+  expect(h(.73,180)).toBe(h(.73,300))
+  expect(h(1,300)).toBe(20)
+})
+it('keeps blades off homestead access, bare soil and coastal terrain',()=>{
+  const f=expandedField()
+  expect(grassSite(1446,1902,f)).toBe(true)
+  expect(grassSite(1872,1990,f)).toBe(false)
+  expect(grassSite(5170,1840,f)).toBe(false)
+  expect(grassSite(2032,2064,f)).toBe(false)
+  for(const kind of [1,2,3] as const)expect(grassSite(45,45,new Terrain(3,()=>kind))).toBe(false)
+})
+it('allows evening signals under cover and leaves the shore and midnight quiet',()=>{
+  expect(signalSite(618,1338,42)).toBe(true)
+  expect(signalSite(1872,1990,42)).toBe(false)
+  expect(signalSite(5298,1848,42)).toBe(false)
+  expect(activity(23,nature.life.flash)).toBeGreaterThan(0)
+  expect(activity(0,nature.life.flash)).toBe(0)
 })

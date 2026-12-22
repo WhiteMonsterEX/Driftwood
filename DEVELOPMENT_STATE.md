@@ -1,5 +1,11 @@
 # Driftwood development state
 
+## v0.0.11.1 · Living World Refinement · 2026-12-22
+
+- Release checkpoint · clean install, TypeScript, lint, 79 unit, 26 Python and 35 browser tests, six asset validators and production build passed. The initial new soil test looked for a soil patch on a row without any. Replaced that fixture with all three explicit non-grass materials. Local browser checks used external Chromium. No physical device coverage. No changes under assets/. Use the v0.0.11.1 tag, Pages verification and matching branch heads to confirm publication. Stop for owner motion review.
+- [Visual evidence](docs/reviews/v0.0.11.1/) · checked 1–4×, day 181 on touch emulation, a run through the grass, the opaque roof, firefly coverage and the softened wading shadow. Short resting grass now draws in groups. Growth is cosmetic and bounded at 180 world days. No change to existing harvesting or saves.
+- Implementation checkpoint · v0.0.11 at 4fc6a2d remains the recovery point. Preserved the clock, darkness, ocean, trails, existing artwork and v4 format. Added growing meadow blades and finer wind poses, an opaque roof, a softer waterline, turning fish and more visible dusk signals. First 2× inspection found no fireflies at the homestead fringe. Extended eligible cover to inland flowering plants and counted active flashes against the budget.
+
 ## v0.0.11 · Living World · 2026-12-22
 
 - Local release gate passed. Clean install, strict typing, lint, 75 unit, 26 Python and 35 browser checks, all asset validators and the production build passed. Unchanged assets directory. No private originals, reference hashes or climate controls in the bundle. v0.0.10 remains the recovery tag. Use the staged release workflow and verify the live bytes before calling this deployed. Confirm publication via the v0.0.11 tag and Pages run. Stop for owner review of nights, grass, wildlife and agricultural pace before any further milestone.
