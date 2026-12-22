@@ -1,5 +1,9 @@
 # Change log
 
+## v0.0.11.3 · Wind Tuning · 2026-12-22
+
+Tree branch movement +30%, foliage sway +50%, flutter +25% and peak gust response +70%. Timing, branch delay and shared wind are unchanged.
+
 ## v0.0.11.2 · Canopy Refinement · 2026-12-22
 
 - Replaced horizontal tree bands with local coverage changes on branch

@@ -8,6 +8,7 @@ export const nature={
     [18.7,.56,1,-1,1.5,.18],[19.45,.26,.34,-.53,1.14,.12],[20.4,.035,0,.5,.86,.1],
     [22,0,0,.31,.73,.12],[24,0,0,-.2,.76,.12]] as const,
   wind:{direction:.23,base:.24,strength:.73,duration:6,period:19,turbulence:.18,forest:.46,coast:1.18},
+  canopy:{branch:1.30,foliage:1.50,flutter:1.25,gustBoost:.70},
   flex:{oak:1.6,magnolia:2.1,loblolly:2.7,longleaf:3.2,sabal:4.3},
   grass:{radius:19,recovery:1.05,walk:4,run:7,maxTracks:30,growthDays:180,patchLimit:300},
   buffer:{side:125,above:115,below:198,lead:.35,refresh:25},

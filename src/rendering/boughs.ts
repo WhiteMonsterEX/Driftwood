@@ -105,7 +105,8 @@ export function crownPlan(tree:Item,pixels:Uint8ClampedArray,stride:number){
     const t=s.t,wind=s.wind,phase=o.id*.73
     const turn=t*2.07-o.x*.031-o.y*.013
     const gain=motion(s)*strength*(o.coastal?nature.wind.coast:1)
-    const pressure=gain*Math.sqrt(wind.speed)
+    const tuning=nature.canopy
+    const pressure=gain*Math.sqrt(wind.speed)*(1+tuning.gustBoost*wind.gust)
     const main=t*(pine?1.62:1.31)+phase+.53*sin(turn)
     const stem=.24*cos(main)+.32*wind.x+.13*sin(turn)
     out.set(art)
@@ -113,14 +114,15 @@ export function crownPlan(tree:Item,pixels:Uint8ClampedArray,stride:number){
     for(const g of clusters){
       const surge=sin(turn-g.x*.052-g.y*.022)
       const bend=sin(main+g.fork*.63+.73*surge-g.lag)
-      const flick=sin(t*(4.3+g.phase*.45)+phase+g.phase+surge)
+      const flick=tuning.flutter*sin(t*(4.3+g.phase*.45)+phase+g.phase+surge)
       const arc=stem+.15*wind.y*g.vertical+.41*bend+.18*surge+
         (palm?.47:.25)*sin(carrier+g.fork-g.lag*1.6)
       const weight=pressure*g.flex
       for(let tier=0;tier<3;tier++){
         const start=g.starts[tier]!,end=g.starts[tier+1]!
         if(start===end)continue
-        const d=weight*(tier===0?.37*arc:tier===1?.81*(arc+.22*flick):1.52*(arc+.37*flick))
+        const sway=arc*(tier===0?tuning.branch:tuning.foliage)
+        const d=weight*(tier===0?.37*sway:tier===1?.81*(sway+.22*flick):1.52*(sway+.37*flick))
         // Soft travel limit of one native texel. Vary coverage on the
         // selected points only. All zoom levels use the same pose.
         const frac=round(242*abs(d)/Math.sqrt(1+d*d))

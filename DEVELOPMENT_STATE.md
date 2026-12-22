@@ -1,5 +1,9 @@
 # Driftwood development state
 
+## v0.0.11.3 · Wind Tuning · 2026-12-22
+
+Tree-only tuning for owner playtesting. Recovery tag v0.0.11.2 at a28806d. Standard release workflow checks only. Await owner feedback.
+
 ## v0.0.11.2 · Canopy Refinement · 2026-12-22
 
 - Release candidate · clean installation, strict types, lint, 84 unit and 26 Python tests, six asset validators and a production build passed. All 35 browser scenarios passed across the initial run and targeted corrections. Rechecked types, lint, build, planting, felling and pickups after the fixes. [Motion review](docs/reviews/v0.0.11.2/) includes the comparison, limitations and measured cost of 1×. The 2× motion gate passed local review. Verified touch movement, cancel, canopy fade and all four zooms on the local production build. External Chromium and mobile emulation only. No private artwork or new dependencies. Confirm publication through the release job, tag, matching branches and live build. Stop for owner approval.
