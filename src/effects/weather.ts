@@ -26,7 +26,7 @@ export function windAt(t:number,seed:number){
   return {x:Math.cos(angle)*speed,y:Math.sin(angle)*speed,speed,gust}
 }
 export function climate(seed:number){
-  return {seed,t:0,light:lightAt(8),wind:windAt(0,seed),settings:{...preferences},
+  return {seed,t:0,light:lightAt(8),wind:windAt(0,seed),settings:{...preferences},canopy:{...nature.canopy},
     layer:{grass:true,wildlife:true,air:true,water:true,lighting:true,shadows:true},
     stats:{insects:0,leaves:0,fish:0,motes:0,mist:0,shafts:0,spray:0,bends:0,tracks:0,buffer:0,flashes:0,jumps:0}}
 }

@@ -1,5 +1,9 @@
 # Driftwood development state
 
+## v0.0.11.5 · Wind Tuning · 2026-12-22
+
+Recovery tag v0.0.11.4 at 1583951. Added a two-pixel sampling range and live tree controls. Updated the anchor test to derive the wider buffer margin. Await owner playtest.
+
 ## v0.0.11.4 · Wind Tuning · 2026-12-22
 
 Branch strength 1.82 and foliage strength 2.25. Recovery tag v0.0.11.3 at f3249b6. Mandatory workflow checks only. Await owner playtest.

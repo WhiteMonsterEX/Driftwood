@@ -216,7 +216,7 @@ The grass wind switch and weather clock still control both kinds of
 vegetation. Only trees use rendering/boughs.ts. Each view prepares a
 bounded set of plans keyed by the finite artwork manifest. Each design
 owns a padded RGBA canvas, rest image, fade mask and sparse lists of
-responsive points. Each point records its native location and the two
+responsive points. Each point records its native location and the four
 possible neighbouring colour or silhouette samples. The current atlases
 have binary alpha and disjoint wood and foliage. Packed channel operations
 assume little-endian RGBA ImageData. Retest these assumptions if the atlas
@@ -227,8 +227,8 @@ limbs or angular fans. Position and distance from the stem estimate attachment
 and exposure. At draw time the clock, tree ID, location, wind vector, species
 flexibility, coastal multiplier and motion preferences set the response.
 Sprays share a slower parent motion. Distal points respond later and
-receive extra flutter. Each point shifts coverage by less than a native
-pixel. The rest of the source stays untouched. Render the complete pose
+receive extra flutter. Each point shifts coverage by up to two native
+pixels. The rest of the source stays untouched. Render the complete pose
 before applying the branchLine opacity ramp. The same draw works inside
 the existing hit and falling transforms.
 
@@ -238,6 +238,8 @@ is under 9 ms the renderer prepares up to one additional design in the
 nearby buffer. A direct jump can still pay preparation costs on first use.
 No per-tree phase history, full-world update, revised geometry or save
 migration is needed. The hit mask and compressed daylight cast keep the
-rest silhouette and ground pivot. They omit the subpixel tip differences.
+rest silhouette and ground pivot. They omit individual tip movements.
 Inspection uses the original still images when the weather layer is off.
 See the [motion study](reviews/v0.0.11.2/) for the prototypes and limits.
+
+In v0.0.11.5 the live tree panel closes the pause menu and adjusts only the current climate’s canopy settings. The browser stores them in driftwood.canopy independently of progress.

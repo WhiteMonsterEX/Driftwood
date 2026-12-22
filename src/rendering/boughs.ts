@@ -6,7 +6,7 @@ import { branchLine } from './canopy'
 
 const {sin,cos,floor,round,abs,max,min,hypot}=Math
 const bound=(v:number)=>max(0,min(1,v))
-const pad=2
+const pad=4
 
 // Interpolate two channel pairs at once. The input is straight RGBA.
 // A transparent endpoint inherits the visible endpoint's colour below.
@@ -19,7 +19,7 @@ function mix(a:number,b:number,t:number){
 }
 
 // One compact plan per design. Each point stores its output index and
-// three source samples (rest and two opposing poses). No pose atlas or
+// five source samples (rest and two steps each way). No pose atlas or
 // per-instance frame history. Canvas ImageData uses RGBA byte order.
 export function crownPlan(tree:Item,pixels:Uint8ClampedArray,stride:number){
   const key=tree.key,f=frames[key]!,c=frames[key+'_crown']
@@ -44,14 +44,15 @@ export function crownPlan(tree:Item,pixels:Uint8ClampedArray,stride:number){
     vertical:number,lag:number,points:number[][],starts:number[]
   }>()
 
-  for(let y=-1;y<=height;y++)for(let x=-1;x<=width;x++){
+  for(let y=-2;y<=height+1;y++)for(let x=-2;x<=width+1;x++){
     const i=(y+pad)*w+x+pad
     const u=(x-ax)/(width*.5),v=y/height
     if(v>.85)continue
     const leaf=leaves[i],wood=art[i]&&!leaf
     const dx=x-ax
     const near=leaves[i+1]!+leaves[i-1]!+leaves[i+w]!+leaves[i-w]!
-    if(!leaf&&!near&&!wood)continue
+    if(!leaf&&!near&&!wood&&!leaves[i-2]&&!leaves[i+2]&&!leaves[i-2*w]&&!leaves[i+2*w]
+      &&!leaves[i-2*w-2]&&!leaves[i-2*w+2]&&!leaves[i+2*w-2]&&!leaves[i+2*w+2])continue
 
     if(wood&&(abs(dx)<width*.09||v>.62))continue
     const noise=hash(x,y)
@@ -75,14 +76,13 @@ export function crownPlan(tree:Item,pixels:Uint8ClampedArray,stride:number){
     }
     const direction=(palm&&g.vertical?0:1)+g.vertical*w
     const base=art[i]!
-    // A tip can occupy its immediate neighbour but cannot pull a hole
-    // through a woody support or send bark into open sky.
-    const l=i-direction,r=i+direction
-    const left=!base&&!leaves[l]?0:art[l]||(wood?base:0)
-    const right=!base&&!leaves[r]?0:art[r]||(wood?base:0)
-    if(left===base&&right===base)continue
+    // Keep woody supports solid and never carry bark into open sky.
+    const sample=(j:number)=>!base&&!leaves[j]?0:art[j]||(wood?base:0)
+    const left=sample(i-direction),right=sample(i+direction)
+    const farLeft=sample(i-2*direction),farRight=sample(i+2*direction)
+    if(left===base&&right===base&&farLeft===base&&farRight===base)continue
     if(!base)fade[i]=255
-    g.points[tip]!.push(i,base,left||(base&0xffffff),right||(base&0xffffff))
+    g.points[tip]!.push(i,base,left,right,farLeft,farRight)
   }
   // Share wind calculations across bark, interior leaves and exposed tips.
   // Pack the sparse samples once. The per-frame loop allocates no buffers.
@@ -105,7 +105,7 @@ export function crownPlan(tree:Item,pixels:Uint8ClampedArray,stride:number){
     const t=s.t,wind=s.wind,phase=o.id*.73
     const turn=t*2.07-o.x*.031-o.y*.013
     const gain=motion(s)*strength*(o.coastal?nature.wind.coast:1)
-    const tuning=nature.canopy
+    const tuning=s.canopy
     const pressure=gain*Math.sqrt(wind.speed)*(1+tuning.gustBoost*wind.gust)
     const main=t*(pine?1.62:1.31)+phase+.53*sin(turn)
     const stem=.24*cos(main)+.32*wind.x+.13*sin(turn)
@@ -123,12 +123,18 @@ export function crownPlan(tree:Item,pixels:Uint8ClampedArray,stride:number){
         if(start===end)continue
         const sway=arc*(tier===0?tuning.branch:tuning.foliage)
         const d=weight*(tier===0?.37*sway:tier===1?.81*(sway+.22*flick):1.52*(sway+.37*flick))
-        // Soft travel limit of one native texel. Vary coverage on the
-        // selected points only. All zoom levels use the same pose.
-        const frac=round(242*abs(d)/Math.sqrt(1+d*d))
-        if(!frac)continue
-        const side=d<0?3:2
-        for(let j=start;j<end;j+=4)out[data[j]!]=mix(data[j+1]!,data[j+side]!,frac)
+        // Approach two native pixels smoothly. Both segments share
+        // the same middle sample, including where a tip crosses clear air.
+        const distance=round(512*abs(d)/Math.sqrt(4+d*d))
+        if(!distance)continue
+        const side=d<0?2:1
+        const second=distance>256
+        const from=second?side:0,to=second?side+2:side
+        const frac=second?distance-256:distance
+        for(let j=start;j<end;j+=6){
+          const a=data[j+1+from]!,b=data[j+1+to]!
+          out[data[j]!]=frac===256?b:mix(a,b||(a&0xffffff),frac)
+        }
       }
     }
     // Fade the completed pose once. Two independently composited layers

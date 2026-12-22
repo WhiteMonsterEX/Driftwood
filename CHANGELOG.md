@@ -1,5 +1,9 @@
 # Change log
 
+## v0.0.11.5 · Wind Tuning · 2026-12-22
+
+Open Driftwood → Environment → Tune tree wind. Adjust branches, foliage, flutter and gust boost while playing. Changes persist in this browser. Reset restores the v0.0.11.4 strengths. The movement limit is now two native pixels.
+
 ## v0.0.11.4 · Wind Tuning · 2026-12-22
 
 Increased tree branch strength by 40% and foliage strength by 50% from v0.0.11.3. All other wind parameters remain unchanged.

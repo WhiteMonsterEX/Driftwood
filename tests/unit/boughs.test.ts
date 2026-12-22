@@ -27,16 +27,16 @@ function fixture(species:Species='oak',variant=7){
     plan.draw(out,o,sky,opacity)
     return out
   }
-  return {pose,sky,tree,w:plan.w,root:(plan.ay-1)*plan.w+plan.ax}
+  return {pose,sky,tree,w:plan.w,pad:plan.ax-ax,root:(plan.ay-1)*plan.w+plan.ax}
 }
 
 it('anchors all species from seedling to old growth and restores exact still colours',()=>{
   for(const name of [...SPECIES,'sabal'] as const)for(const stage of [0,7]){
-    const {pose,root,sky,w}=fixture(name,stage)
+    const {pose,root,sky,w,pad}=fixture(name,stage)
     const wind=pose(1)
     sky.settings.strength=0
     const rest=pose(2)
-    expect(rest[2*w+2]).toBe(0xff79c084)
+    expect(rest[pad*w+pad]).toBe(0xff79c084)
     expect(wind[root]).toBe(0xff294053)
     expect(wind.some((p,i)=>rest[i]!==p)).toBe(true)
     expect(pose(7).every((p,i)=>rest[i]===p)).toBe(true)

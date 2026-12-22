@@ -58,3 +58,26 @@ test('public build excludes overrides and remembers reduced motion and brightnes
   await expect(p.locator('#nature-brightness')).toHaveValue('81')
   await p.close()
 })
+
+test('live tree tuning persists independently and resets',async({page:p})=>{
+  await p.goto('http://127.0.0.1:5173/Driftwood/')
+  const open=async()=>{
+    await p.locator("canvas[data-player]").waitFor()
+    await p.click('#menu')
+    await p.click('#panel summary')
+    await p.getByText('Tune tree wind').click()
+    await expect(p.locator('#panel')).toBeHidden()
+  }
+  await open()
+  await p.locator('#tree-foliage').fill('4.5')
+  await p.locator('#tree-branch').fill('3.64')
+  await p.reload()
+  await open()
+  await expect(p.locator('#tree-foliage')).toHaveValue('4.5')
+  await expect(p.locator('#tree-branch')).toHaveValue('3.64')
+  await p.getByText('Reset tree wind').click()
+  await expect(p.locator('#tree-foliage')).toHaveValue('2.25')
+  await expect(p.locator('#tree-branch')).toHaveValue('1.82')
+  await p.click('#tree-wind button:first-of-type')
+  await expect(p.locator('#tree-wind')).toBeHidden()
+})

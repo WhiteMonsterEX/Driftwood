@@ -12,7 +12,7 @@
   color:var(--paper);
 }
 .play #viewport { z-index:0 }
-.play :is(#menu,#panel,#magnify,#status,#run,#stick) {
+.play :is(#menu,#panel,#tree-wind,#magnify,#status,#run,#stick) {
   position:absolute;
   background:#132925eb;
   border:1px solid #efe1ab70;
@@ -52,3 +52,10 @@
 .play #panel details input{width:46%;margin:0}
 .play #panel details input[type=checkbox]{width:20px;height:20px}
 @media(max-width:355px){.play #menu svg{display:none}.play #menu{font-size:16px;min-width:122px}}
+.play #tree-wind{left:var(--left);top:calc(var(--top) + 60px);z-index:3;width:min(315px,88vw);padding:12px;max-height:62dvh;overflow:auto;touch-action:pan-y;font:14px system-ui}
+#tree-wind strong{font:19px Georgia,serif}
+#tree-wind button{border:1px solid #edc07e87;border-radius:7px;padding:6px 10px;color:var(--paper);background:#233e34}
+#tree-wind button:first-of-type{float:right}
+#tree-wind label{clear:both;display:grid;grid-template-columns:78px 1fr 50px;align-items:center;gap:6px;height:36px}
+#tree-wind input{width:100%;min-width:0;accent-color:var(--gold);touch-action:none}
+#tree-wind span{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
