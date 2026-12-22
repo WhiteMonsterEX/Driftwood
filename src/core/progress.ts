@@ -1,3 +1,4 @@
+import { clock,validClock,type Clock } from '../world/clock'
 import { farm,validFarm,type Farm } from '../world/farm'
 import { homeState,validHouse,type Interior } from './house'
 import { isFurniture,type Room } from '../data/interior'
@@ -9,12 +10,12 @@ import type { Traversal } from '../world/traversal'
 
 export type Drop=Stack & Position & {manual?:boolean}
 export type Progress={
-  version:3,farm:Farm,scene:Room|'outside',inside:Interior,seed:number,position:Position,pack:Pack,slot:number,grid:number,
+  version:4,clock:Clock,farm:Farm,scene:Room|'outside',inside:Interior,seed:number,position:Position,pack:Pack,slot:number,grid:number,
   changes:Record<string,'gone'|'stump'>,hits:Record<string,number>,
   parts:Partial<Record<Part,number>>,drops:Drop[]
 }
 export const fresh=(seed:number,position:Position):Progress=>({
-  version:3,farm:farm(),scene:'outside',inside:homeState(),seed,position,pack:empty(),slot:0,grid:0,changes:{},hits:{},parts:{},drops:[],
+  version:4,clock:clock(),farm:farm(),scene:'outside',inside:homeState(),seed,position,pack:empty(),slot:0,grid:0,changes:{},hits:{},parts:{},drops:[],
 })
 const integer=(n:number,max:number)=>Number.isInteger(n)&&n>=0&&n<=max
 const point=(p:Position)=>Number.isFinite(p.x)&&Number.isFinite(p.y)
@@ -26,8 +27,9 @@ export function read(raw:string,seed:number):Progress|null{
   try{
     const parsed=JSON.parse(raw)
     const previous=parsed.version===1?{...parsed,version:2,scene:'outside',inside:homeState()}:parsed
-    const v:Progress=previous.version===2?{...previous,version:3,farm:farm()}:previous
-    if(v.version!==3||!validFarm(v.farm)||v.seed!==seed||!point(v.position)||!integer(v.slot,bag.bar-1)||!integer(v.grid,40)
+    const third=previous.version===2?{...previous,version:3,farm:farm()}:previous
+    const v:Progress=third.version===3?{...third,version:4,clock:clock()}:third
+    if(v.version!==4||!validClock(v.clock)||!validFarm(v.farm)||v.seed!==seed||!point(v.position)||!integer(v.slot,bag.bar-1)||!integer(v.grid,40)
       ||!Array.isArray(v.pack)||v.pack.length!==bag.slots||!v.pack.every(s=>s===null||stack(s))
       ||tools.some(k=>count(v.pack,k)>1)||!Array.isArray(v.drops)
       ||!v.drops.every(s=>stack(s)&&point(s)&&!isTool(s.id)&&!isFurniture(s.id)&&s.id!=='lumber'&&s.uid===undefined&&(s.manual===undefined||typeof s.manual==='boolean'))
@@ -47,12 +49,13 @@ export function safePosition(space:Traversal,p:Position){
 export function journal(seed:number,start:Position,storage:()=>Storage=()=>localStorage){
   const key='driftwood.walk.'+seed,previous=key+'.previous'
   let last:string|null=null,warning='',locked=false
+  let legacy=false
   let data=fresh(seed,start)
   try{
     last=storage().getItem(key)
     if(last!==null){
       const result=read(last,seed)
-      if(result)data=result
+      if(result){data=result;legacy=JSON.parse(last).version<4}
       else{
         locked=true
         const backup=read(storage().getItem(previous)??'',seed)
@@ -71,8 +74,10 @@ export function journal(seed:number,start:Position,storage:()=>Storage=()=>local
         locked=true;warning='Another tab changed this save. Reload before continuing.'
         return warning
       }
+      if(legacy&&last&&!db.getItem(key+'.pre-clock'))db.setItem(key+'.pre-clock',last)
       if(last)db.setItem(previous,last)
       db.setItem(key,raw)
+      legacy=false
       last=raw
       return ''
     }catch{return 'Could not save. Check browser storage.'}

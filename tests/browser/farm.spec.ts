@@ -58,7 +58,7 @@ async function exercise(p:Page,mobile:boolean){
   await p.goto(url+'&farmtest')
   await c.waitFor()
   await click('#door');await expect(c).toHaveAttribute('data-room','shed');await wait()
-  expect(await save()).toMatchObject({inside:d.inside,parts:d.parts,version:3})
+  expect(await save()).toMatchObject({inside:d.inside,parts:d.parts,version:4})
   await click('#house');await room('supply');await room('starter')
   expect((await save()).farm.found).toBe(true)
   await click('#door');await expect(c).toHaveAttribute('data-room','outside');await wait()

@@ -1,3 +1,5 @@
+import { ambient,halo,flicker,occlude } from '../effects/light'
+import { motion } from '../effects/weather'
 import { roomsAtlas as atlas } from '../../assets/interior/joinery'
 import { furniture,rooms,lighting,type Piece,type Room } from '../data/interior'
 import { condition,keyOf } from '../core/house'
@@ -44,14 +46,9 @@ export function drawRoom(view:ReturnType<typeof createView>,canvas:HTMLCanvasEle
     const [u,v,b,c]=atlas[key]!
     ctx.drawImage(sheet,u,v,b,c,x,y,b,c)
   }
-  function glow(x:number,y:number,size:number,alpha:number,warm=false){
-    ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
-    const g=ctx.createRadialGradient(x,y,2,x,y,size)
-    const c=warm?'255,173,58':'255,241,174'
-    g.addColorStop(0,'rgba('+c+','+alpha+')')
-    g.addColorStop(1,'rgba('+c+',0)')
-    ctx.fillStyle=g;ctx.fillRect(x-size,y-size,2*size,2*size);ctx.restore()
-  }
+  const sky=actor.gear!.sky
+  const day=sky.layer.lighting?sky.light.day:1
+  const blockers=plan.walls.map(pixels)
   const level=(key:string)=>condition(d,r,plan.surfaces.find(s=>s.key===key)!)
   fill(0,0,width,height,'#08090e')
   ctx.save();ctx.translate(-left,-top)
@@ -96,7 +93,8 @@ export function drawRoom(view:ReturnType<typeof createView>,canvas:HTMLCanvasEle
       fill(x+2,y+c-6,b,8,'#170f1a4a');fill(x+4,y+c-4,b-7,5,'#1c0e1e65')
     }
     stamp(sprite(o),x,y)
-    if(o.on)lights.push([x+b/2|0,y+c-13,spec.light])
+    if(o.on&&o.rank===3&&spec.light)lights.push([x+b/2|0,y+c-13,spec.light,o.id==='hearth'?1:0])
+    if(c>41&&!spec.light&&spec.layer==='solid')blockers.push([x,y+c-20,b,20])
   }
   for(const o of list)if(furniture[o.id].layer==='floor')drawPiece(o)
   const cuts:{y:number,draw:()=>void}[]=[]
@@ -123,10 +121,23 @@ export function drawRoom(view:ReturnType<typeof createView>,canvas:HTMLCanvasEle
       for(let i=0;i<4;i++)fill(x+6+i*13,h-3,11,7,i<3-rank?'#53443c':'#a6ccba')
     }else{
       stamp('pane'+(rank===3?'':'_'+rank),x+12,10)
+      ctx.save()
+      ctx.globalAlpha=day*(.22+rank*.26)
       ctx.fillStyle='#ffe9a820'
-      ctx.beginPath();ctx.moveTo(x+16,65);ctx.lineTo(x+47,65);ctx.lineTo(x+87,139);ctx.lineTo(x+46,139);ctx.fill()
+      const dir=sky.light.east*47
+      ctx.beginPath();ctx.moveTo(x+16,65);ctx.lineTo(x+47,65);ctx.lineTo(x+59+dir,139);ctx.lineTo(x+18+dir,139);ctx.fill()
+      if(sky.layer.air&&day>.48&&rank>0){
+        for(let i=0;i<4*sky.settings.density;i++){
+          const t=sky.t*motion(sky)+i*18+x,f=(t*.04)%1
+          ctx.globalAlpha=day*.6*Math.sin(f*Math.PI)**2*Math.max(0,Math.sin(t*.27))
+          fill(Math.round(x+33+dir*f+12*Math.sin(t*.51)),Math.round(68+65*f),1,1,'#ffedbc')
+        }
+      }
+      ctx.restore()
     }
-    glow(x+32,front?h:58,lighting.window,lighting.day+rank*.03)
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
+    halo(ctx,x+32,front?h:58,lighting.window,'255,241,174',day*(lighting.day+rank*.03))
+    ctx.restore()
   }
   if(r==='cottage')stamp('sprig',195,9)
   for(const o of plan.debris)if(!d.inside.cleared.includes(keyOf(r,o)))
@@ -169,8 +180,15 @@ export function drawRoom(view:ReturnType<typeof createView>,canvas:HTMLCanvasEle
     stamp(level('posts')===2?'patch':'crack',x-8,16)
   }
   fill(0,0,w,h,'#22152a19')
-  for(const [x=0,y=0,size=0] of lights)glow(x,y,size,lighting.warmth,true)
-  for(let i=0;i<lighting.dust;i++)fill(13+i*71%(w-26),30+i*47%(h-60),1,1,'#ffeab87d')
+  ambient(ctx,{x:0,y:0,w,h},sky)
+  for(const [x=0,y=0,size=0,heat=0] of lights){
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
+    occlude(ctx,x,y,size,blockers)
+    const strength=heat?flicker(sky):1
+    halo(ctx,x,y,size,'255,162,51',(lighting.warmth+.11-.25*day)*strength)
+    halo(ctx,x,y,14,'255,226,119',.48*strength)
+    ctx.restore()
+  }
   if(grid||a.preview){
     ctx.globalAlpha=a.preview?.15:grid
     for(let i=0;i<w;i+=32)fill(i,0,1,h,'#fff3dc')

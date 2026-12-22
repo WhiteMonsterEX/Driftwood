@@ -1,3 +1,6 @@
+import type { Prints } from '../effects/water'
+import type { Climate } from '../effects/weather'
+import type { Wake } from '../effects/grass'
 import { gardenHand,stampFarm } from './farm'
 import { cropItem } from '../data/agriculture'
 import { items,grip,swing,balance,toolPivot,type Id } from '../data/reclaim'
@@ -9,7 +12,7 @@ import { near } from '../world/harvest'
 
 
 type Ctx=CanvasRenderingContext2D
-export type Gear={work:Work,farm:HTMLImageElement,sheet:HTMLImageElement}
+export type Gear={prints:Prints,sky:Climate,wake:Wake,work:Work,farm:HTMLImageElement,sheet:HTMLImageElement}
 export function hand(ctx:Ctx,gear:Gear,behind:boolean){
   const {work,sheet}=gear
   if(work.garden.motion)return gardenHand(ctx,gear,behind)

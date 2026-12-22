@@ -22,6 +22,7 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
   cutout.width=house.width
   cutout.height=house.height
   function draw(ctx:Ctx,v:View,world:Woodland,layers:Layers,actor?:Actor){
+    const sky=actor?.gear?.sky,light=sky?.layer.shadows?sky.light:undefined
     const feet=actor?.point
     const work=actor?.gear?.work
     let growthId=0
@@ -72,14 +73,21 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       if(!layers.shadows)return
       ctx.save()
       ctx.translate(x,y)
-      ctx.fillStyle='#151e184d'
+      if(light){
+        ctx.scale(light.east<0?-1:1,light.length)
+        ctx.globalAlpha=light.shadow
+      }
+      ctx.fillStyle=light?'#151e18':'#151e184d'
       ctx.beginPath()
       ctx.moveTo(-w/2,0)
       ctx.lineTo(w/2,-h*.42)
-      ctx.lineTo(w/2+h*.22,h*.04)
-      ctx.lineTo(w/2+h*.11,h*.17)
+      ctx.lineTo(w/2+h*.22*Math.abs(light?.east??1),h*.04)
+      ctx.lineTo(w/2+h*.11*Math.abs(light?.east??1),h*.17)
       ctx.lineTo(-w/2+9,h*.06)
       ctx.fill()
+      ctx.restore()
+      ctx.save()
+      ctx.translate(x,y)
       ctx.fillStyle='#171d1566'
       ctx.fillRect(-Math.floor(w/2),-3,w,6)
       ctx.restore()
@@ -232,14 +240,15 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     }
     for(const {x:a,y:b,depth,image,gate,post} of spans){
       if(layers.shadows&&!post){
-        ctx.fillStyle='#251b123d'
+        ctx.globalAlpha=light?light.shadow*3:1;ctx.fillStyle='#251b123d'
         const vertical=depth>b
-        if(!gate)ctx.fillRect(a+4,b+2,vertical?5:32,vertical?32:4)
+        if(!gate)ctx.fillRect(a+Math.round(4*(light?.east??1)),b+2,vertical?5:32,vertical?32:Math.round(4*(light?.length??1)))
+        ctx.globalAlpha=1
       }
       if(layers.shadows&&post){
         ctx.fillStyle='#231f165c'
         ctx.fillRect(a-3,b-1,11,5)
-        ctx.fillRect(a+3,b+2,9,3)
+        ctx.fillRect(a,b+2,Math.round(10*(light?.east??1)),Math.round(3*(light?.length??1)))
       }
       queue(a,depth,44,60,()=>ctx.drawImage(image,a-6,b-26))
       if(!post&&!gate&&(home.age===3||rich)&&rng()<.68)

@@ -1,3 +1,4 @@
+import type { Climate } from '../effects/weather'
 import type Phaser from 'phaser'
 import { readPixels, shade } from './earth'
 import type { Terrain } from '../world/terrain'
@@ -64,7 +65,7 @@ export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
 
   return {
     draw(ctx: CanvasRenderingContext2D,v: View,seed:number,flags:WaterLayers,time:number,
-         submerged:()=>void) {
+         submerged:()=>void,light?:Climate['light']) {
       if(currentSeed!==seed){cache.clear();currentSeed=seed}
       const water=[]
       for (let y=Math.max(0,Math.floor(v.y/SIZE));y*SIZE<Math.min(HEIGHT,v.y+v.h);y++)
@@ -77,7 +78,7 @@ export function paintTerrain(scene: Phaser.Scene,field: Terrain) {
           }
       submerged()
       if(flags.tint)for(const w of water)if(w.shore.tint)ctx.drawImage(w.shore.tint,w.x,w.y)
-      for(const w of water)w.shore.animate(ctx,time,flags)
+      for(const w of water)w.shore.animate(ctx,time,flags,light)
       return water.length>0
     },
     redraw(tx: number,ty: number) {

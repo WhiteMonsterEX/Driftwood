@@ -36,7 +36,7 @@ before repairs. There is no saltwater refill.
    of a pair of free, tilled tiles. Tap either half to tend the root.
 4. Water until the earth darkens. Each use costs one of twelve charges.
    The hotbar shows the remaining count. Refreshing moisture replaces
-   its timer. The first two seconds reject accidental repeats. The well
+   its timer. The first two farm units (40 active seconds) reject accidental repeats. The well
    fills to capacity. Switching tools, leaving or reloading retains it.
 5. Face a crop for its stage and condition. Select something other than the
    can and use **Harvest** or tap a ripe plant. If produce will not fit,
@@ -46,8 +46,7 @@ before repairs. There is no saltwater refill.
 
 ### Access during testing
 
-Returning to the seed box never resets the discovery. Every 120 active
-seconds after a successful collection, take two of one starter type or
+Returning to the seed box never resets the discovery. Every 48 world hours (120 farm units) after a successful collection, take two of one starter type or
 the displayed reserve variety. That extra option starts with bean, pumpkin
 and strawberry, then visits the other non-starters in registry order.
 It advances only on collection, even if the starter option was chosen.
@@ -68,7 +67,9 @@ edge is walkable. The narrow support base blocks feet, foliage does not.
 
 ## Accelerated testing values
 
-Times in seconds assume watered, normal soil. Only a dash means a single
+Values below are farm units on watered, normal soil. In normal gameplay
+divide by 60 for world days or multiply by 20 for active real seconds.
+The development farm panel advances one unit per test second. Only a dash means a single
 harvest. The two rightward vines occupy two tiles each. Other plants use
 one cell. Durations and yields are provisional.
 
@@ -98,12 +99,12 @@ Picking does not reset moisture or neglect. Compost changes duration
 immediately and retains progress. Poor, normal, rich and fertilized
 ground use 120%, 100%, 85% and 75% of the configured duration respectively.
 
-One test day is 60 active seconds. Water lasts one day and gives full
-speed. The first dry day runs at 67%. From 60 dry seconds the leaves
-wilt and growth runs at 33%. A drink before 180 dry seconds clears stress
+One world day is 60 farm units (20 active minutes). Water lasts one day and gives full
+speed. The first dry day runs at 67%. From 60 dry units the leaves
+wilt and growth runs at 33%. A drink before 180 dry units clears stress
 without discarding progress. Three full consecutive dry days kill the
 plant, even when ripe or regrowing. Growth integrates time separately on
-either side of each boundary and divides the resulting effective seconds
+either side of each boundary and divides the resulting effective units
 by the adjusted duration.
 
 ## Code, persistence and testing
@@ -133,7 +134,7 @@ by the adjusted duration.
   visible state changes, approximately five active seconds and page hide.
   A crash may lose the last partial interval.
 - **src/core/progress.ts** upgrades v1 through v2 and adds an empty farm
-  to v2 on read. Journal v3 keeps the existing per-seed key, inventory,
+  to v2 on read. Journal v4 adds the [shared clock](LIVING_WORLD.md) to v3 and keeps the existing per-seed key, inventory,
   drops, changes, rooms, repairs and container IDs. Checks include unique
   plant serials, valid spans, support compatibility and finite timers.
   Previous-save recovery, edit conflicts and confirmed reset still apply.

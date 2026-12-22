@@ -14,6 +14,15 @@ export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number
   const wave=surge(x,y,time)
   const submerged=p.depth>0?Math.max(1,Math.round(movement.water.immersion*
     Math.sqrt(p.depth/movement.water.limit)+wave)):0
+  if(!submerged&&actor.gear?.sky.layer.shadows&&actor.gear.work.data.scene==='outside'){
+    const l=actor.gear.sky.light
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.transform(1,0,-l.east*.34,-l.length*.29,0,0)
+    ctx.fillStyle='#17211d';ctx.globalAlpha=l.shadow*.85
+    ctx.fillRect(-5,-23,11,24);ctx.fillRect(-6,-34,13,12)
+    ctx.restore()
+  }
   ctx.fillStyle=submerged?'#143d4338':'#1e191749'
   ctx.fillRect(x-8,y-2,16,4)
   ctx.fillRect(x-5,y-1,11,3)

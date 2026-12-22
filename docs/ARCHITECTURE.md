@@ -1,4 +1,4 @@
-# Architecture · v0.0.10
+# Architecture · v0.0.11
 
 ## Runtime
 
@@ -161,7 +161,7 @@ See [plans, costs and save format](SETTLING_IN.md).
 
 ## Seeds of Tomorrow
 
-Read the [agricultural model and journal v3](AGRICULTURE.md). The active
+Read the [agricultural model and journal v4](AGRICULTURE.md). The active
 walk owns one farm. Work delegates soil actions to Garden. Direct taps
 and facing actions share the same plan and commit path. The existing
 pack, shed recipes, well action, house storage and journal carry farm
@@ -176,3 +176,22 @@ from visual overhang and attenuates nearby foreground crops. A tile
 may hold a frame, support and plant together. A narrow collision check
 reads the local support through traversal. The editable guide uses the
 older preview props and has no access to a walk's farm.
+
+## Living World
+
+The walk owns the persistent clock in world/clock.ts. core/explore.ts
+gates active deltas, batches farm time and passes the same climate to both
+renderers through Gear. Sleeping commits one explicit time advance.
+Saving, reading and changing scenes never infer elapsed wall time.
+Clock migration preserves the first pre-clock raw journal separately.
+
+Effects use native canvas coordinates. The world index supplies a buffered
+list for nearby life, plus a tighter sorted list with crown and shadow
+margins. The coast pass admits fish between the bed and tint. Prints and
+rings share the ground plane. Tree shade and dapple precede the sorted
+player and foliage. Ambient light precedes exterior lamps and dusk flashes.
+Rooms share daylight and use projected occlusion masks on warm pools.
+The Field Guide and old labs still render independently.
+
+See [Living World](LIVING_WORLD.md) for data ownership, bounds, controls,
+research and limitations. Keep diagnostic controls behind Vite's DEV gate.

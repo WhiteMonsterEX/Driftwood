@@ -1,5 +1,13 @@
 # Driftwood development state
 
+## v0.0.11 · Living World · 2026-12-22
+
+- Local release gate passed. Clean install, strict typing, lint, 75 unit, 26 Python and 35 browser checks, all asset validators and the production build passed. Unchanged assets directory. No private originals, reference hashes or climate controls in the bundle. v0.0.10 remains the recovery tag. Use the staged release workflow and verify the live bytes before calling this deployed. Confirm publication via the v0.0.11 tag and Pages run. Stop for owner review of nights, grass, wildlife and agricultural pace before any further milestone.
+
+- Visual checkpoint · reviewed 294 sampled frames and the 80-case comparison. See [review evidence](docs/reviews/v0.0.11/) and [research and tuning](docs/LIVING_WORLD.md). Cached small wind poses and whole crowns, matched branch offsets during fade and trimmed midday compositing. Repeated travel cleared temporary trails. Desktop 1× cold coastal draw reached 449.7 ms. Touch emulation still has slower tail frames. Physical hardware remains untested.
+- Integrated v4 migration, shared world and agricultural time, voluntary bed rest, atmosphere, habitat activity, wildlife, dynamic lighting and water response. Narrowed the short grass shear to its visible rows after the first 2× walk. Refined night readability, chimney alignment, fish leaps, stationary surface rings and marsh density.
+- Recovery checkpoint · verified v0.0.10 at bed20d5 on the tag and both remote branches, prior Actions and live entry. Reviewed all twelve private sheets and verified checksums outside Git. Captured a v3 walk with 12 growing plots, stock, restoration and storage. Recorded desktop and touch baselines at four zooms. Git needed the runtime CA bundle. The system Chromium launcher lacked its binary, so local checks used an external Chromium executable.
+
 ## v0.0.10 · Seeds of Tomorrow · 2026-12-19
 
 - Release checkpoint · clean npm install, strict typing, lint, 65 unit, 26 Python and 32 Chromium cases passed. All asset checks and production build passed. Compared 90 distinct private files against the staged tree and build. No match. See [gallery and measurements](docs/reviews/v0.0.10/). Runner results track staging and deployment in [Actions](https://github.com/WhiteMonsterEX/Driftwood/actions). Verify the [published release](https://github.com/WhiteMonsterEX/Driftwood/releases/tag/v0.0.10) before resuming. Stop for owner review. Timings and reserve rotation are provisional, mobile coverage is emulated.

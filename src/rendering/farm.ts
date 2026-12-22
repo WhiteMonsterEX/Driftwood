@@ -1,3 +1,5 @@
+import { bendSprite } from '../effects/grass'
+import { pulse,motion } from '../effects/weather'
 import { farmFrames } from '../../assets/farm/harvest'
 import { rules,crops } from '../data/agriculture'
 import { key,oldBed,soilColor,stage,wilting } from '../world/farm'
@@ -39,7 +41,7 @@ function patch(sheet:HTMLImageElement,id:string,mask:number){
   return c
 }
 const links=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]] as const
-export function gardens(ctx:Ctx,{farm:sheet,work}:Gear,v:View){
+export function gardens(ctx:Ctx,{farm:sheet,work,sky}:Gear,v:View){
   const {data,p}=work,f=data.farm
   const layers:{y:number,draw:()=>void}[]=[]
   const stamp=(id:string,x:number,y:number)=>stampFarm(ctx,sheet,id,x,y)
@@ -77,7 +79,10 @@ export function gardens(ctx:Ctx,{farm:sheet,work}:Gear,v:View){
         if(o){
           const n=stage(o)
           const id=o.id+(n===5?5+o.serial%2:n)+(n>=1&&n<=5&&wilting(o)?'_w':'')
-          stamp(id,u+rules.anchor[0]!-16,j+rules.anchor[1]!+7-farmFrames[id]![3])
+          const [a,b,w,h]=farmFrames[id]!
+          const flex=!sky.layer.grass||n<2||n>5?0:support?.62:h>36?1.95:.81
+          const lean=flex*motion(sky)*sky.wind.x*pulse(sky,u,j)
+          bendSprite(ctx,sheet,a,b,w,h,u+rules.anchor[0]!-16,j+rules.anchor[1]!+7-h,lean)
         }
         ctx.globalAlpha=1
       }})

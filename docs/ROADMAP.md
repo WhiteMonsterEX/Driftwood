@@ -56,6 +56,12 @@ Reclaim, plant, tend and harvest in the existing countryside. See the
 [growing guide and consolidated polish backlog](AGRICULTURE.md).
 Pause for owner review. Future milestones need separate authorization.
 
+## v0.0.11 · Living World
+
+Shared time, voluntary sleep, rooted vegetation response, coastal life,
+lighting and atmospheric changes. Await owner gameplay and visual review.
+Beneath the Surface remains outside this release.
+
 ## Longer direction
 
 An overgrown homestead, woodland, meadow, coast and worn path toward a small

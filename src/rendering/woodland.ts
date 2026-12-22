@@ -1,3 +1,10 @@
+import { Shoals,spray } from '../effects/water'
+import { openings,visitors } from '../effects/life'
+import { ambient,exterior } from '../effects/light'
+import { nature } from '../data/living'
+import { region,pulse,motion } from '../effects/weather'
+import { bendSprite,herb,poses } from '../effects/grass'
+import type { Gear } from './work'
 import { gardens } from './farm'
 import { fieldwork,timber } from './work'
 import { paintPlayer, type Actor } from './traveler'
@@ -19,6 +26,7 @@ import { readPixels } from './earth'
 
 export const defaults = {...WATER_LAYERS,terrain:true,trees:true,shadows:true,plants:true,details:true,density:false}
 export function createView(scene: Phaser.Scene,field: Terrain,environment?: Environment) {
+  const shoals=new Shoals()
   const terrain=paintTerrain(scene,field)
   const surface=scene.textures.createCanvas('field',2,2)!
   const image=scene.add.image(0,0,'field').setOrigin(0)
@@ -45,8 +53,40 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     o.layer==='tree'?layers.trees && (!o.coastal||layers.coastal):
     o.layer==='plant'||o.layer==='floor'?layers.plants:layers.details)
 
+  const foliage=poses()
+  const whole=new Map<string,HTMLCanvasElement>()
+  function sway(o:Item){
+    const sky=gear?.sky
+    if(!sky?.layer.grass||!o.species)return 0
+    const palm=o.species==='sabal'
+    const flex=nature.flex[o.species]*(o.stage<2?.64:1)*(o.coastal?nature.wind.coast:1)
+    const push=flex*motion(sky)*sky.wind.x*pulse(sky,o.x,o.y)
+    return push*(1+Math.sin(sky.t*(palm?3.7:5.4)+o.id)*(palm?.28:.18))
+  }
+  let gear:Gear|undefined
   function sprite(o: Item,key: string) {
+    if(gear?.sky.layer.grass&&o.layer==='plant'){
+      const flower=key.includes('flower'),top=flower?15:18
+      const {lean,fold}=herb(gear.sky,gear.wake,o.x,o.y,(flower?.77:.9)+.06*(o.id%4))
+      foliage(ctx,sources.get(key)!,key,0,top,16,32-top,o.x-8,o.y-31+top,lean,fold)
+      return
+    }
     const f=frames[key]
+    const sky=gear?.sky
+    if(f&&sky?.layer.grass&&gear){
+      const [u=0,j=0,w=0,h=0,ax=0,ay=0]=f
+      if(o.species&&(key.endsWith('_crown')||o.stage<2)){
+        bendSprite(ctx,atlas,u,j,w,h,o.x-ax,o.y-ay,sway(o))
+        return
+      }
+      if(o.layer==='floor'&&!/^(caps|shelf|fungi|gold$)/.test(key)){
+        const stiff=/^(saw|shrub|bush|thicket|elder|vine|berry)/.test(key)
+        const flex=(stiff?.31:1)*(o.coastal?nature.wind.coast:nature.wind.forest)
+        const {lean,fold}=herb(sky,gear.wake,o.x,o.y,flex)
+        foliage(ctx,atlas,key,u,j,w,h,o.x-ax,o.y-ay,lean,fold)
+        return
+      }
+    }
     if (f) ctx.drawImage(atlas,f[0]!,f[1]!,f[2]!,f[3]!,o.x-f[4]!,o.y-f[5]!,f[2]!,f[3]!)
     else if (o.layer==='plant') ctx.drawImage(sources.get(key)!,o.x-8,o.y-31)
     else ctx.drawImage(sources.get('details')!,Number(key[5])*32,0,32,32,o.x-16,o.y-16,32,32)
@@ -54,6 +94,8 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
 
   function draw(world: Woodland,ox: number,oy: number,z: number,opacity: number,
                 marker: Position|null,delta: number,time:number,actor?:Actor) {
+    gear=actor?.gear
+    const sky=gear?.sky
     const begin=performance.now()
     const canvas=scene.game.canvas
     const v: View={x:Math.floor(-ox/z),y:Math.floor(-oy/z),
@@ -68,12 +110,21 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     ctx.beginPath()
     ctx.rect(0,0,WIDTH,HEIGHT)
     ctx.clip()
-    visible=world.index.query(v.x-110,v.y-74,v.x+v.w+110,v.y+v.h+176)
-      .filter(o=>enabled(o) && (inside(o,v) || o.radius>0)).sort(depth)
+    const margin=sky?{x:v.x-8,y:v.y-8,w:v.w+16,h:v.h+16}:v
+    const nearby=world.index.query(...region(v,actor?.point.speed??0)).filter(enabled)
+    visible=nearby.filter(o=>inside(o,margin)||o.radius>0).sort(depth)
+    if(sky)sky.stats.buffer=nearby.length
     const water=layers.terrain && terrain.draw(ctx,v,world.seed,layers,time,()=>{
       for(const o of visible)if(o.coastal==='bed' || (o.cover??0)>0)sprite(o,o.key)
-    })
+      if(sky&&v.x+v.w>3840)shoals.swim(ctx,sky,v,nearby.filter(o=>o.coastal==='bed'))
+    },sky?.layer.lighting?sky.light:undefined)
+    if(sky&&water&&v.x+v.w>3840)shoals.surface(ctx,sky)
+    gear?.prints.draw(ctx,gear.sky,time)
     canvas.dataset.water=String(water)
+    if(sky?.layer.lighting&&sky.light.day<.94){
+      ctx.fillStyle='rgba(14,29,64,'+(.94-sky.light.day)*.15+')'
+      ctx.fillRect(v.x,v.y,v.w,v.h)
+    }
     const buildings=yard.draw(ctx,v,world,layers,actor)
     const plants=actor?.gear&&gardens(ctx,actor.gear,v)
     const through=(y:number)=>{buildings?.(y);plants?.(y)}
@@ -90,8 +141,18 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       environment.raisedGrass(ctx,v,world,environment.wind)
       ctx.restore()
     }
-    if (layers.shadows && visible.some(o=>!o.cover && (o.species || o.rx)))
-      shadows(ctx,v,visible.filter(o=>!o.cover&&o!==actor?.gear?.work.falling?.target.object))
+    if (layers.shadows && sky?.layer.shadows!==false && visible.some(o=>!o.cover && (o.species || o.rx)))
+      shadows(ctx,v,visible.filter(o=>!o.cover&&o!==actor?.gear?.work.falling?.target.object),sky)
+    if(sky?.layer.shadows){
+      const light=sky.light
+      ctx.fillStyle='#1d281b'
+      ctx.globalAlpha=light.shadow*.55
+      for(const o of visible)if(o.layer==='plant'){
+        ctx.fillRect(o.x-5+Math.round(light.east*3),o.y-1,11,Math.round(3*light.length))
+      }
+      ctx.globalAlpha=1
+    }
+    if(sky)openings(ctx,sky,visible)
     let painted=false,changing=false
     function pin() {
       if (!marker) return
@@ -126,6 +187,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
         ctx.restore()
         if(layers.foam && layers.terrain && o.energy){
           const wave=Math.sin(time*1.58+o.y*.023+o.x*.016)
+          if(sky)spray(ctx,sky,o.x,line,wave,o.energy)
           ctx.fillStyle='rgba(237,246,219,'+o.energy*(.59+.28*wave)+')'
           for(let u=-r;u<=r;u++) {
             const v=Math.round(line+1+wave-u*u/(r*3))
@@ -149,8 +211,24 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       if (a!==1) fading.set(o.id,a)
       else fading.delete(o.id)
       if (a!==(hit ? MIN_OPACITY : 1)) changing=true
-      if (a===1) sprite(o,o.key)
-      else branches(ctx,o,a)
+      // Wood and foliage partition the original image. Apply the very same
+      // row offsets to both, including during player occlusion.
+      if (a===1&&sky){
+        const [u=0,j=0,w=0,h=0,ax=0,ay=0]=frames[o.key]!
+        let frame=whole.get(o.key)
+        if(!frame){
+          frame=document.createElement('canvas')
+          frame.width=w;frame.height=h
+          const brush=frame.getContext('2d')!,c=frames[o.key+'_crown']!
+          brush.drawImage(atlas,u,j,w,h,0,0,w,h)
+          brush.drawImage(atlas,c[0]!,c[1]!,w,h,0,0,w,h)
+          whole.set(o.key,frame)
+        }
+        bendSprite(ctx,frame,0,0,w,h,o.x-ax,o.y-ay,sway(o))
+        continue
+      }
+      if(a===1)sprite(o,o.key)
+      else branches(ctx,o,a,sway(o))
       ctx.globalAlpha=a
       sprite(o,o.key+'_crown')
       ctx.globalAlpha=1
@@ -158,6 +236,11 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     if (!painted) pin()
     through?.(Infinity)
     yard.overlay(ctx,world)
+    if(gear&&sky){
+      ambient(ctx,v,sky)
+      exterior(ctx,v,sky,gear.work.data)
+      visitors(ctx,sky,nearby,v)
+    }
     if (environment?.atmosphere) {
       ctx.save()
       environment.atmosphere(ctx,v,world,environment.wind)

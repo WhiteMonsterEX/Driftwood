@@ -1,4 +1,6 @@
-import { crops } from '../data/agriculture'
+import { sleep } from '../world/clock'
+import { nature } from '../data/living'
+import { crops,rules } from '../data/agriculture'
 import { choices,supplies } from '../world/farm'
 import './rooms.css'
 import { roomsAtlas as frames,atlasSize } from '../../assets/interior/joinery'
@@ -176,6 +178,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       spec.capacity?button('Storage','store'):'',
       spec.light&&ready?button(q.on?'Extinguish':'Light','switch'):'',
       (spec.seat||spec.rest)&&ready?button(spec.rest?'Rest & save':'Sit','sit'):'',
+      spec.rest&&ready?button('Sleep '+nature.clock.sleep+' hours','sleep'):'',
       q.id==='workbench'&&ready?button('Craft','craft'):'',
     ].join('')
     detail(items[q.id].name,(utilities?(nearby?actions(utilities):'<p>Walk closer to use this furnishing.</p>'):'')+
@@ -185,6 +188,10 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       commit();piece(getPiece(d,q.uid)!)
     })
     elAction('switch',()=>{d.inside.edits[q.uid]={...q,on:!q.on};commit();close()})
+    elAction('sleep',()=>{
+      if(!modal.open||!nearby||!ready||!spec.rest)return
+      sleep(d);commit();close();note('Awake · '+nature.clock.sleep+' hours later')
+    })
     elAction('sit',()=>{a.pose=q.uid;commit();close()})
     elAction('craft',craftMenu)
     elAction('store',()=>store(q))
@@ -195,9 +202,9 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     })
   }
   function seedBox(){
-    const f=d.farm,stock=choices(f),wait=Math.max(0,Math.ceil(f.refill-f.time))
+    const f=d.farm,stock=choices(f),wait=Math.max(0,Math.ceil((f.refill-f.time)*24/(rules.day*nature.clock.farmDays)))
     detail('Shed seed box',!f.found?'<p>Radish, lettuce, carrot and seed potatoes. Allow four pack slots.</p>'+
-      actions(button('Collect starter supplies','starter')):'<p>'+(wait?'Next packet in '+wait+' active seconds':'Choose a reserve packet')+'</p>'+
+      actions(button('Collect starter supplies','starter')):'<p>'+(wait?'Next packet in '+wait+' world hours':'Choose a reserve packet')+'</p>'+
       actions(...stock.map(id=>button(ui.icon(crops[id].seed)+crops[id].name,id,!!wait))))
     for(const id of stock)elAction(id,()=>collect(id))
     elAction('starter',()=>collect())

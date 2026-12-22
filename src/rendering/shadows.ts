@@ -1,3 +1,4 @@
+import type { Climate } from '../effects/weather'
 import { frames } from '../data/woodland'
 import type { Item } from '../world/woodland'
 import type { View } from './meadow'
@@ -36,7 +37,7 @@ export function shadowPass(atlas: HTMLImageElement | HTMLCanvasElement) {
   const casts=new Map<string,ReturnType<typeof project>>()
   const mask=document.createElement('canvas')
   const shade=mask.getContext('2d')!
-  return (ctx: CanvasRenderingContext2D,v: View,items: Item[])=>{
+  return (ctx: CanvasRenderingContext2D,v: View,items: Item[],sky?:Climate)=>{
     if (mask.width!==v.w || mask.height!==v.h) {
       mask.width=v.w
       mask.height=v.h
@@ -49,7 +50,12 @@ export function shadowPass(atlas: HTMLImageElement | HTMLCanvasElement) {
         if (!casts.has(o.key)) casts.set(o.key,project(atlas,o))
         const {cast,anchor}=casts.get(o.key)!
         shade.globalAlpha=.42+.62*o.shade
-        shade.drawImage(cast,o.x-v.x-anchor,o.y-v.y)
+        if(sky){
+          const l=sky.light
+          shade.setTransform(1,0,l.east*.86-.51,l.length,o.x-v.x,o.y-v.y)
+          shade.drawImage(cast,-anchor,0)
+          shade.resetTransform()
+        }else shade.drawImage(cast,o.x-v.x-anchor,o.y-v.y)
         const r=Math.max(2,o.rx*1.22)
         ctx.moveTo(o.x+r,o.y)
         ctx.ellipse(o.x,o.y,r,Math.max(1,r*.28),0,0,Math.PI*2)
@@ -64,7 +70,7 @@ export function shadowPass(atlas: HTMLImageElement | HTMLCanvasElement) {
     shade.fillStyle='#10231d'
     shade.fillRect(0,0,v.w,v.h)
     shade.globalCompositeOperation='source-over'
-    ctx.globalAlpha=.26
+    ctx.globalAlpha=sky?.light.shadow??.26
     ctx.drawImage(mask,v.x,v.y)
     ctx.globalAlpha=1
     ctx.fillStyle='#151e1649'

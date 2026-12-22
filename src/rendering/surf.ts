@@ -1,3 +1,4 @@
+import type { Climate } from '../effects/weather'
 import { coast, smooth } from '../world/coast'
 import { clamp } from '../world/habitat'
 
@@ -138,7 +139,7 @@ export function shoreChunk(left:number,top:number,seed:number,bed:Uint8ClampedAr
       }
       return bedMask
     },
-    animate(ctx:CanvasRenderingContext2D,time:number,flags:WaterLayers){
+    animate(ctx:CanvasRenderingContext2D,time:number,flags:WaterLayers,light?:Climate['light']){
       if(!wash || !image)return
       const mask=+flags.ripples+2*+flags.foam+4*+flags.wet+8*+flags.tint
       if(time===lastTime && mask===style){
@@ -170,6 +171,7 @@ export function shoreChunk(left:number,top:number,seed:number,bed:Uint8ClampedAr
         }
       }
       if(flags.ripples){
+        const gold=light?.gold??0,night=1-(light?.day??1)
         for(const g of glints){
           const pulse=sin(g.phase+time*1.4+sin(g.y*.052+time*.41))
           if(pulse<.13)continue
@@ -179,10 +181,11 @@ export function shoreChunk(left:number,top:number,seed:number,bed:Uint8ClampedAr
           const y=(g.y-top)*SIZE
           for(let i=x;i<end;i++){
             const p=4*(y+i)
-            bytes[p]=216
-            bytes[p+1]=245
-            bytes[p+2]=221
-            bytes[p+3]=alpha
+            if(!water.data[p+3])continue
+            bytes[p]=216+39*gold-34*night
+            bytes[p+1]=245-45*gold
+            bytes[p+2]=221-122*gold+34*night
+            bytes[p+3]=alpha*(1+gold+.48*night)
           }
         }
       }

@@ -9,6 +9,17 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
+## v0.0.11 · Living World
+
+Check the time beneath **Driftwood**. A day takes 20 active minutes.
+Keep exploring through midnight or use a repaired bed's **Sleep 8 hours**
+action. Crops advance during sleep. Closing the game freezes time.
+Open **Driftwood → Environment** for night brightness, motion, particle
+density and reduced motion. The menu pauses the clock.
+
+[Living World guide and research](docs/LIVING_WORLD.md) ·
+[Motion review and performance](docs/reviews/v0.0.11/)
+
 ## v0.0.10 · Seeds of Tomorrow
 
 Find the **Seed box** in the shed menu. Pick up the hoe and watering

@@ -43,3 +43,12 @@
   .play #menu { font-size:17px;gap:5px;padding:5px 7px;height:44px }
   .play #magnify button { width:36px;min-height:36px }
 }
+.play #menu{position:absolute;padding-bottom:18px;height:54px;font-size:18px}
+.play #clock{position:absolute;left:0;bottom:5px;width:100%;font:600 11px system-ui;color:#f1cc8b;font-variant-numeric:tabular-nums}
+.play #panel{top:calc(var(--top) + 60px)}
+.play #panel details{margin-top:9px}
+.play #panel summary{cursor:pointer;color:var(--gold)}
+.play #panel details label{font-size:13px;justify-content:space-between;margin:7px 0}
+.play #panel details input{width:46%;margin:0}
+.play #panel details input[type=checkbox]{width:20px;height:20px}
+@media(max-width:355px){.play #menu svg{display:none}.play #menu{font-size:16px;min-width:122px}}

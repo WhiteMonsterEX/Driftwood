@@ -1,5 +1,16 @@
 # Change log
 
+## v0.0.11 · Living World · 2026-12-22
+
+- Added a persistent clock, eight-hour bed rest, continuous daylight,
+  moving shadows and restoration-aware lamp and hearth lighting.
+- Added localized wind and foot response, ambient insects, leaf fall,
+  dawn mist, fish, surface rings and transient sand impressions.
+- Migrated v3 walks without changing existing crop progress. One world
+  day now represents 60 farm units. Added accessibility controls and
+  an isolated development climate panel.
+- Preserved the 200 × 80 environment and existing artwork.
+
 ## v0.0.10 · Seeds of Tomorrow · 2026-12-19
 
 - Reworked the playable abandoned garden into two reclaimable beds with

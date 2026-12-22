@@ -65,7 +65,12 @@ test('empty shore to restored steps, felling, clearing and reloading',async({pag
   expect(saved.pack.map(s=>s?.id)).toEqual(expect.arrayContaining(['stone','wood','fiber','salvage']))
   await p.reload()
   await p.locator(game).waitFor()
-  expect(await progress(p)).toEqual(saved)
+  const restored=await progress(p)
+  const gap=restored.clock.hours-saved.clock.hours
+  expect(gap).toBeGreaterThanOrEqual(0)
+  expect(gap).toBeLessThan(.1)
+  expect(restored.clock.awake-saved.clock.awake).toBeCloseTo(gap,7)
+  expect(restored).toEqual({...saved,clock:{...saved.clock,hours:restored.clock.hours,awake:restored.clock.awake}})
   await place(p,1824,1248)
   await place(p,2056,1896)
   await place(p,1872,1992)

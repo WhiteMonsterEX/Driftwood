@@ -1,5 +1,9 @@
-import { advanceFarm } from '../world/farm'
-import { rules } from '../data/agriculture'
+import { Prints } from '../effects/water'
+import { label,tickWorld } from '../world/clock'
+import { nature } from '../data/living'
+import { conditions } from '../ui/conditions'
+import { clearCounts,climate,windAt,lightAt } from '../effects/weather'
+import { Wake } from '../effects/grass'
 import { drawRoom } from '../rendering/room'
 import { journal,safePosition } from './progress'
 import { Work } from './work'
@@ -20,13 +24,16 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const canvas=scene.game.canvas
   const space=traversal(world,view.home)
   const lab=import.meta.env.DEV&&new URLSearchParams(location.search).has('farmtest')
-  const book=journal(world.seed,space.spawn(),lab?()=>sessionStorage:undefined)
+  const station=import.meta.env.DEV&&new URLSearchParams(location.search).has('nature')
+  const book=journal(world.seed,space.spawn(),lab||station?()=>sessionStorage:undefined)
   const p=player(book.data.position)
   const work=new Work(book.data,world,space,view.home,p)
 
   work.garden.field=view.field
   const actor=traveler(p,scene.textures.get('traveler').getSourceImage() as HTMLImageElement)
-  actor.gear={work,farm:scene.textures.get('harvest').getSourceImage() as HTMLImageElement,sheet:scene.textures.get('items').getSourceImage() as HTMLImageElement}
+  const sky=climate(world.seed),wake=new Wake()
+  const prints=new Prints()
+  actor.gear={prints,sky,wake,work,farm:scene.textures.get('harvest').getSourceImage() as HTMLImageElement,sheet:scene.textures.get('items').getSourceImage() as HTMLImageElement}
   let dirty=true,time=0,elapsed=0,opacity=book.data.grid/100,since=0
   const {initial,min,max,key}=movement.zoom
   let zoom=initial
@@ -91,7 +98,16 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
       dirty=true
     },options)
   }
-  let pending=0,checkpoint=0
+  const display=conditions(sky,signal,()=>{dirty=true})
+  let debug:ReturnType<typeof import('../ui/natureLab').natureLab>|undefined
+  if(import.meta.env.DEV&&(station||new URLSearchParams(location.search).has('playtest'))){
+    void import('../ui/natureLab').then(m=>{
+      debug=m.natureLab(sky,signal,canvas,station,()=>{dirty=true})
+      canvas.dataset.station='true'
+    })
+  }
+  sky.t=book.data.clock.hours*nature.clock.day/24
+  let pending=0,checkpoint=0,refresh=0
   if(import.meta.env.DEV&&lab){
     void import('../ui/farmLab').then(m=>m.farmLab(work,ui,signal,()=>{dirty=true}))
   }
@@ -108,23 +124,35 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     if(!panel.hidden||ui.modal.open||home.pause())command.x=command.y=0
     if((command.x||command.y)&&home.a.pose)home.stand()
     advance(p,command,delta,active())
-    const f=book.data.farm
-    if(!lab&&!document.hidden&&!ui.modal.open&&panel.hidden&&!home.pause()&&delta<=rules.maxDelta&&
-      (f.found||f.next>1||work.tool==='hoe'||Object.keys(f.tiles).length)){
-      pending+=delta/1000
-      if(pending>=rules.step){
-        const changed=advanceFarm(f,pending)
-        if(changed&&room==='outside')dirty=true
-        checkpoint+=pending;pending=0
-        if(checkpoint>=5||changed){ui.save();checkpoint=0}
+    const clock=book.data.clock,cfg=nature.clock
+    const speed=debug?.rate()??1
+    const activeTime=speed>0&&!document.hidden&&!ui.modal.open&&panel.hidden&&!home.pause()&&delta<=cfg.maxGap
+    if(activeTime){
+      sky.t+=delta/1000
+      refresh+=delta
+      if(refresh>=nature.buffer.refresh){dirty=true;refresh%=nature.buffer.refresh}
+      if(!lab){
+        pending+=speed*delta/1000
+        if(pending>=cfg.step){
+          if(tickWorld(book.data,pending))dirty=true
+          checkpoint+=pending;pending=0
+          if(checkpoint>=cfg.saveEvery){ui.save();checkpoint=0}
+        }
       }
     }
+    if(room==='outside'){wake.follow(p,sky.t);prints.track(p,sky,view.field)}
+    else {wake.trail.length=0;prints.marks.length=0;delete prints.last}
+    sky.light=lightAt(clock.hours+pending*24/cfg.day)
+    sky.wind=windAt(sky.t,world.seed)
+    debug?.apply()
+    const stamp=label(Math.floor((clock.hours+pending*24/cfg.day)/24)*24+sky.light.h)
+    if(display.textContent!==stamp)display.textContent=stamp
     if(room==='outside'&&work.tick(Math.min(100,delta)))dirty=true
     ui.flush()
     since+=delta
     if(moving&&(!p.speed||since>3000)){ui.save();since=0}
     if(moving||p.speed||p.facing!==previous)dirty=true
-    if(canvas.dataset.water==='true'){
+    if(activeTime&&canvas.dataset.water==='true'){
       elapsed+=Math.min(delta,80)
       if(elapsed>=50){time+=elapsed/1000;elapsed=0;dirty=true}
     }
@@ -137,11 +165,13 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     canvas.dataset.working=String(work.busy)
     canvas.dataset.facing=p.facing
     canvas.dataset.frame=String(frame(p,actor.look))
+    clearCounts(sky)
     ui.update()
     if(room!=='outside'){
       drawRoom(view,canvas,joinery,book.data,room,home.a,actor,zoom,opacity)
       dirty=false
     }else dirty=view.draw(world,ox,oy,zoom,opacity,p,delta,time,actor)
+    if(import.meta.env.DEV&&debug)canvas.dataset.fx=JSON.stringify(sky.stats)
     canvas.dataset.tickMs=(performance.now()-start).toFixed(2)
   }
 }
