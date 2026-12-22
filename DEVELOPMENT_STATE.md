@@ -1,5 +1,9 @@
 # Driftwood development state
 
+## v0.0.11.4 · Wind Tuning · 2026-12-22
+
+Branch strength 1.82 and foliage strength 2.25. Recovery tag v0.0.11.3 at f3249b6. Mandatory workflow checks only. Await owner playtest.
+
 ## v0.0.11.3 · Wind Tuning · 2026-12-22
 
 Tree-only tuning for owner playtesting. Recovery tag v0.0.11.2 at a28806d. Standard release workflow checks only. Await owner feedback.

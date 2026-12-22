@@ -1,5 +1,9 @@
 # Change log
 
+## v0.0.11.4 · Wind Tuning · 2026-12-22
+
+Increased tree branch strength by 40% and foliage strength by 50% from v0.0.11.3. All other wind parameters remain unchanged.
+
 ## v0.0.11.3 · Wind Tuning · 2026-12-22
 
 Tree branch movement +30%, foliage sway +50%, flutter +25% and peak gust response +70%. Timing, branch delay and shared wind are unchanged.
