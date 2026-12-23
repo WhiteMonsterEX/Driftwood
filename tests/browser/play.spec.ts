@@ -85,7 +85,8 @@ test('actual player occludes a crown, clears the canopy, climbs stairs and stops
   await canvas(page).waitFor()
   await place(page,1824,1196)
   await expect(canvas(page)).toHaveAttribute('data-blocked',/\b0\b/)
-  await place(page,1872,1974)
+  // Climb beside the automatic doorway to test the solid wall at the top.
+  await place(page,1855,1974)
   await expect(canvas(page)).toHaveAttribute('data-fading','0')
   await page.keyboard.down('w')
   await expect.poll(async()=>(await state(page)).y).toBeLessThan(1919)
