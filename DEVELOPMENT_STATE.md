@@ -16,6 +16,9 @@ Local npm run check passed with 92 unit, 26 Python and 38 browser tests.
 The 2× moving median tick rose from 0.6 to 3.8 ms desktop and 0.5 to
 4.5 ms emulated mobile. Median frame intervals across 1×–4× remained
 16.6–16.7 ms for 100-frame samples. Physical devices remain untested.
+Initial branch CI caught a keyboard test issuing its return command
+480 ms into the 600 ms entry lock. The test now waits through the configured
+fade and input reset. Runtime, checks and staged game files are unchanged.
 See Actions for final validation, staging and publication status.
 Await the owner's environment review. No mining work is authorized.
 

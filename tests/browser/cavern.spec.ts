@@ -1,4 +1,5 @@
 import { test,expect } from '@playwright/test'
+import { defaults } from '../../src/world/cavern'
 
 for(const mobile of [false,true])test('walk through thresholds '+(mobile?'touch':'keyboard'),async({browser})=>{
   test.setTimeout(65000)
@@ -16,7 +17,9 @@ for(const mobile of [false,true])test('walk through thresholds '+(mobile?'touch'
     await expect(c).toHaveAttribute('data-room',name,{timeout:9000})
     if(mobile)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
     else await p.keyboard.up(key)
-    await p.waitForTimeout(480)
+    // data-room changes midway through the fade. mountRooms resets input
+    // again 150 ms after fade-in, before accepting the reverse crossing.
+    await p.waitForTimeout(defaults.fade+150+50)
     await expect(c).toHaveAttribute('data-room',name)
   }
   for(const [x,y,name] of [[1872,1945,'cottage'],[2064,1873,'shed'],[976,874,'cavern']] as const){
