@@ -11,7 +11,7 @@ import { formations } from './dripstone'
 const drips=[[414,210,7.4],[450,304,11.7],[765,212,10.1],[147,376,15.1],
   [1340,-370,8.3],[1473,-191,9.3],[1550,-613,6.7],[1773,112,13.7]] as const
 type Ring={x:number,y:number,start:number,splash:boolean}
-type Art={canvas:CanvasImageSource,pool:CanvasImageSource,blocked:Uint8Array,boulders:Boulder[]}
+type Art={bands:CanvasImageSource,canvas:CanvasImageSource,pool:CanvasImageSource,blocked:Uint8Array,boulders:Boulder[]}
 export function underground(signal:AbortSignal){
   const bake=chamber(),space=cavernSpace()
   let rock:Art|undefined,spires:ReturnType<typeof formations>=[]
@@ -29,6 +29,7 @@ export function underground(signal:AbortSignal){
   signal.addEventListener('abort',()=>{
     stop()
     if(rock?.canvas instanceof ImageBitmap)rock.canvas.close()
+    if(rock?.bands instanceof ImageBitmap)rock.bands.close()
     if(rock?.pool instanceof ImageBitmap)rock.pool.close()
   },{once:true})
   function finish(art:Art){
@@ -63,6 +64,7 @@ export function underground(signal:AbortSignal){
     return !!rock
   }
   const rings:Ring[]=[]
+  let immersion=0,previous=-Infinity
   let last:Ring|undefined,wet=false
   function draw(view:ReturnType<typeof createView>,canvas:HTMLCanvasElement,actor:Actor,z:number){
     const {surface,image}=view,c=surface.context,p=actor.point,sky=actor.gear!.sky
@@ -80,6 +82,9 @@ export function underground(signal:AbortSignal){
     c.fillStyle='#0a0d14';c.fillRect(0,0,w,h)
     c.translate(-left,-top)
     c.drawImage(rock!.canvas,0,north)
+    if(t.band<1&&on(425,258,140)){
+      c.globalAlpha=1-t.band;c.drawImage(rock!.bands,310,195)
+    }
     c.globalAlpha=clamp(.97+(1-t.clarity)*.45+(t.depthTint-1)*.25)
     c.drawImage(rock!.pool,0,north)
     if(t.depthTint>1){
@@ -98,8 +103,11 @@ export function underground(signal:AbortSignal){
       g.addColorStop(1,color+'00')
       c.fillStyle=g;c.globalAlpha=clamp(power);c.fillRect(-1,-1,2,2);c.restore()
     }
-    if(vision.update(px,py)){
-      for(let i=0;i<vision.fog.length;i++)shade.data[4*i+3]=vision.fog[i]!
+    const now=performance.now(),dt=now-previous
+    previous=now
+    if(vision.update(px,py,dt,t.smoothing)){
+      const fog=vision.fog
+      for(let i=0;i<fog.length;i++)shade.data[4*i+3]=fog[i]!
       stencil.putImageData(shade,0,0)
     }
     const {sample}=vision
@@ -161,7 +169,7 @@ export function underground(signal:AbortSignal){
     }
     // Keep hidden passages opaque. Apply the mask before overhangs, whose
     // projected pixels can lie far outside their visible ground footprint.
-    const mx=px-field.rx*field.pitch-1,my=py-field.ry*field.pitch-1
+    const mx=vision.x-field.rx*field.pitch-1,my=vision.y-field.ry*field.pitch-1
     c.globalCompositeOperation='destination-in'
     c.imageSmoothingEnabled=true
     c.drawImage(mask,mx,my,field.w*field.pitch,field.h*field.pitch)
@@ -183,8 +191,11 @@ export function underground(signal:AbortSignal){
       spire(s)
     }
     if(flying&&batDepth<=py){drawBat();flying=false}
-    if(!wet)light(px,py,14,6,'#090c14',.77)
-    paintPlayer(c,{point:p,look:actor.look,images:actor.images},time,true)
+    const waist=17
+    const step=waist*dt/135
+    immersion=wet?Math.min(waist,immersion+step):Math.max(0,immersion-step)
+    if(!immersion)light(px,py,14,6,'#090c14',.77)
+    paintPlayer(c,{point:p,look:actor.look,images:actor.images},time,true,Math.round(immersion))
     for(const s of visible)if(s.y>py){
       if(flying&&s.y>batDepth){drawBat();flying=false}
       const dist=Math.max(Math.abs(px-s.x)-s.w,s.y-py-s.h-24)

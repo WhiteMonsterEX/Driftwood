@@ -355,3 +355,25 @@ Regional references for flowstone, limestone bluffs and weathering
 
 - https://www.floridastateparks.org/learn/geology-florida-caverns
 - https://www.floridastateparks.org/learn/geology-torreya-state-park
+
+## Final Cavern Polish · v0.0.12.3
+
+The visibility grid stays aligned to world coordinates. Nine angular lookup
+tables account for the traveler's position within a three-pixel cell. The
+ray origin still follows each native pixel. Reproject the last opacity by
+whole cells and blend toward the current field, closing blocked samples
+immediately. Large jumps reset history. Only blending continues after a
+stop, until the last changing value settles. The smoothing setting in
+milliseconds approximates the time to reach 95% of a change. Zero disables
+temporal blending. The default is 180 ms.
+
+The karst bake records the existing terrace pixels on a small tint mask.
+It is applied under the pool and before shared lighting. Mineral band
+brightness defaults to 0.55. Setting it to 1 restores the prior bands.
+The separate 450 ms scene fade and all earlier settings remain in place.
+
+Cavern movement now uses a wet flag in the shallow speed band. The optical
+depth field only shades water. Entry and exit ramp the traveler's waterline
+over 135 ms to or from 17 native pixels. The optional impassableWater
+predicate has no configured regions. Coastal depth, speed, collision and
+immersion still follow their existing rules.

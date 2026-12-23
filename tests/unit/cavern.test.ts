@@ -18,7 +18,10 @@ it('uses directional thresholds and keeps both landings clear',()=>{
   expect(read(JSON.stringify(save),42)?.cave).toEqual(landing)
 })
 it('connects each side chamber, spring and exit without crossing deep water',()=>{
-  for(const [x,y] of basins)expect(cavern.free(x,y)).toBe(y===307)
+  for(const [x,y] of basins){
+    expect(cavern.free(x,y)).toBe(true)
+    expect(cavern.depth(x,y)).toBe(1)
+  }
   const queue=[[450,613]],seen=new Set<string>()
   for(const [x=0,y=0] of queue){
     for(const pt of [[x-4,y],[x+4,y],[x,y+4],[x,y-4]]){
@@ -29,18 +32,16 @@ it('connects each side chamber, spring and exit without crossing deep water',()=
   for(const id of ['450,653','426,333','762,269','202,409','694,481','294,-107','834,-511','1418,-247','1746,265','1550,-555','1814,509'])expect(seen.has(id),id).toBe(true)
 })
 
-it('slows in spring shallows and stops before deep water even during a long frame',()=>{
+it('wades through deep terraces at one speed and leaves solid geology intact',()=>{
   const p=player({x:450,y:345})
-  expect(cavern.depth(450,345)).toBe(0)
-  expect(cavern.depth(450,319)).toBeGreaterThan(0)
-  expect(rate(cavern.depth(450,319))).toBeLessThan(1)
-  for(let i=0;i<12;i++){
-    advance(p,{x:0,y:-1,run:true},900,cavern)
-    expect(p.depth).toBeLessThanOrEqual(1.35)
-  }
-  expect(p.y).toBeGreaterThan(260)
-  expect(p.y).toBeLessThan(290)
-  expect(p.speed).toBe(0)
+  expect(cavern.depth(p.x,p.y)).toBe(0)
+  expect(rate(cavern.depth(450,319))).toBe(.63)
+  for(let i=0;i<10;i++)advance(p,{x:0,y:-1,run:true},900,cavern)
+  expect(p.y).toBeLessThan(223)
+  expect(p.depth).toBe(1)
+  expect(p.speed).toBeGreaterThan(0)
+  expect(cavernSpace(()=>true).free(450,319)).toBe(false)
+  expect(cavernSpace(()=>true).free(450,345)).toBe(true)
 })
 
 it('conceals a single pixel wall and its corners even after visiting the other side',()=>{
@@ -66,23 +67,26 @@ it('reveals the east branch from the bend, never across its limestone rib',()=>{
     v.update(x,415)
     expect(v.sample(740,415)).toBe(0)
   }
-  v.update(638,462)
+  v.update(638,445,16,180)
+  expect(v.sample(740,415)).toBeLessThan(.5)
+  for(let i=0;i<20;i++)v.update(638,462,16,180)
+  expect(v.update(638,462,16,180)).toBe(false)
   expect(v.sample(740,415)).toBeGreaterThan(.8)
-  v.update(741,417)
+  v.update(741,417,16,180)
   expect(v.sample(622,415)).toBe(0)
 })
 
-it('allows step-over aprons and slides around a shallow lip without ignoring depth',()=>{
+it('steps over aprons and follows a straight line across the former submerged snag',()=>{
   for(const [x,y] of towers)expect(cavern.free(x,y)).toBe(false)
   expect(cavern.free(516,290)).toBe(true)
   const p=player({x:400,y:267})
   p.depth=cavern.depth(p.x,p.y)
   for(let i=0;i<23;i++){
     advance(p,{x:1,y:0,run:false},16,cavern)
-    expect(p.depth).toBeLessThanOrEqual(1.35)
+    expect(p.depth).toBe(1)
   }
   expect(p.x).toBeGreaterThan(415)
-  expect(p.y).toBeLessThan(270)
+  expect(p.y).toBe(267)
 })
 
 it('keeps a single continuous flight over open geology until the bat retreats',()=>{

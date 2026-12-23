@@ -17,11 +17,15 @@ export function caveControls(signal:AbortSignal,dirty:()=>void){
   const updates=(Object.keys(tuning) as (keyof typeof tuning)[]).map(k=>{
     const label=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('span')
     slider.type='range'
-    if(k==='formation')slider.setAttribute('aria-label','Formation brightness')
+    if(k==='band'||k==='smoothing')label.style.height='58px'
     const fade=k==='fade'
     slider.min=fade?'80':k==='reach'?'.4':'0'
     slider.max=fade?'650':'2';slider.step=fade?'10':'.05'
-    label.append(k==='formation'?'Formation brightness':fade?'Fade (ms)':k.replace('depthTint','Depth tint').replace(/^./,a=>a.toUpperCase()),slider,value);box.append(label)
+    if(k==='smoothing'){slider.max='400';slider.step='10'}
+    if(k==='band')slider.max='1'
+    const caption=k==='band'?'Mineral band brightness':k==='smoothing'?'Visibility smoothing (ms)':k==='formation'?'Formation brightness':fade?'Fade (ms)':k.replace('depthTint','Depth tint').replace(/^./,a=>a.toUpperCase())
+    slider.setAttribute('aria-label',caption)
+    label.append(caption,slider,value);box.append(label)
     const refresh=()=>{slider.value=value.textContent=String(tuning[k])}
     slider.oninput=()=>{tuning[k]=slider.valueAsNumber;refresh();dirty()}
     slider.onchange=()=>slider.blur()

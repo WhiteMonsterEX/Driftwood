@@ -1,5 +1,12 @@
 # Change log
 
+## v0.0.12.3 · Final Cavern Polish · 2026-12-23
+
+Wade through all 15 cavern pools. Stone still blocks movement. Muted the
+terrace bands and stabilized the sight mask during movement. Tune cavern
+now has 17 controls including mineral band brightness and visibility
+smoothing. No changes to the coast or saved data.
+
 ## v0.0.12.2 · Geological Immersion · 2026-12-23
 
 Refined the bluff, rock faces, calcite and sediment. Added rock-based

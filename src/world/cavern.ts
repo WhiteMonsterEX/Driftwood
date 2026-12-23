@@ -1,4 +1,3 @@
-import { movement } from '../data/player'
 import { noise } from './habitat'
 import { Index,type Position } from './spatial'
 import type { Woodland } from './woodland'
@@ -9,7 +8,7 @@ export const landing={x:450,y:613}
 export const width=2016,height=1600,north=736-height
 export const defaults={ambient:.20,entrance:2,reach:.65,shadow:1.65,formation:1,
   dust:1.65,drift:1,clarity:1,depthTint:1.85,ripples:.85,drops:.80,
-  bats:1.55,tremor:1.30,events:1.35,fade:450}
+  bats:1.55,tremor:1.30,events:1.35,fade:450,band:.55,smoothing:180}
 export const tuning={...defaults}
 
 // Strike of the surface escarpment, relative to the old entrance.
@@ -120,15 +119,17 @@ export const towers=[
   [1659,142,16,69],[1791,241,23,136],[1591,243,17,88],[1812,480,16,61],
   [1016,468,13,52]
 ] as const
-const depth=(x:number,y:number)=>depthFrom(waterline(x,y))
+// The pool shader keeps the continuous depth field. Feet only need the
+// wet state, using the existing shallow-water speed band.
+const depth=(x:number,y:number)=>waterline(x,y)>0?1:0
 export type Boulder=Position & {radius:number}
-export function cavernSpace(){
+export function cavernSpace(impassableWater?:(x:number,y:number)=>boolean){
   // Only the large wall-foot boulders keep their original six-pixel
   // setback. Loose rubble and submerged gravel never enter this index.
   const bases=new Index<Boulder>(48)
   function free(x:number,y:number){
     const d=relief(x,y)
-    if(d<=3||depth(x,y)>movement.water.limit)return false
+    if(d<=3||impassableWater?.(x,y)&&depth(x,y)>0)return false
     if(d<=6)for(const b of bases.near(x,y,22)){
       if(((x-b.x)/b.radius)**2+((y-b.y)/(b.radius*.36))**2<1)return false
     }

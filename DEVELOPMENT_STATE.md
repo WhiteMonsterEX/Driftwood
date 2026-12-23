@@ -1,5 +1,19 @@
 # Driftwood development state
 
+## v0.0.12.3 · Final Cavern Polish · 2026-12-23
+
+Wade through all 15 cavern pools. Stone still blocks movement. Muted the
+terrace bands and stabilized the sight mask during movement. Tune cavern
+now has 17 controls including mineral band brightness and visibility
+smoothing. No changes to the coast or saved data.
+
+Recovery verified at v0.0.12.2 (ed82e0b). Reviewed the spring crossing and
+the southern divider in moving Chromium captures at 1×–4×. Checked control
+export and tested the basin centers and blocked rays. Local npm run check
+passed 92 unit, 26 Python and 38 browser tests. See Actions for the
+final regression and release status. Physical mobile testing remains
+outstanding. Await owner approval before mining.
+
 ## v0.0.12.2 · Geological Immersion · 2026-12-23
 
 Refined the bluff, rock faces, calcite and sediment. Added rock-based

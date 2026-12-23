@@ -8,6 +8,8 @@ export function* chamber(){
   const {canvas,c,stone,rand,root,dot}=panel(width,height)
   const base=c.createImageData(width,height),pixels=base.data
   const wet=c.createImageData(width,height),water=wet.data
+  const bands=sheet(230,125),ink=bands.getContext('2d')!
+  ink.fillStyle='#17252d'
   const ground=new Int16Array(width*height)
   const blocked=new Uint8Array(width*height)
   const rubble:number[]=[],boulders:Boulder[]=[]
@@ -51,6 +53,7 @@ export function* chamber(){
             if(x<540&&x>310&&y>195&&y<320){
               const lip=terrace(x,y)+chip
               if(lip> -3&&lip<5&&a+chip*.23>.34){
+                ink.fillRect(x-310,y-195,1,1)
                 const color=lip<0?146+f*65:lip<2?107:74
                 r=color;g=color*.93;b=color*.79
                 water[k+3]=lip>2?105:36
@@ -143,5 +146,5 @@ export function* chamber(){
     for(let i=0;i<22;i++)stone(450+side*(79+Math.floor(rand()*28)),532+Math.floor(rand()*46),7+Math.floor(rand()*16),9+Math.floor(rand()*18),false,true)
     for(let i=0;i<4;i++)root(450+side*(83+Math.floor(rand()*12)),519+i*6,26+i*5,-side*.64)
   }
-  return {canvas,pool,blocked,boulders}
+  return {canvas,pool,blocked,boulders,bands}
 }
