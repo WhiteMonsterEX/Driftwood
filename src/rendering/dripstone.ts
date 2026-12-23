@@ -2,7 +2,7 @@ import { noise,clamp } from '../world/habitat'
 import { towers,relief } from '../world/cavern'
 import { panel } from './limestone'
 
-type Spire={x:number,y:number,w:number,h:number,ceiling:boolean,art:CanvasImageSource}
+type Spire={x:number,y:number,w:number,h:number,ceiling:boolean,lit:(gain:number)=>CanvasImageSource}
 function make(x:number,y:number,w:number,h:number,ceiling:boolean):Spire{
   const {canvas,dot,stone,rand}=panel(4*w+8,h+24)
   const id=x*19+y
@@ -20,7 +20,13 @@ function make(x:number,y:number,w:number,h:number,ceiling:boolean):Spire{
         const rib=noise(dx+center+Math.floor(f*i*.08),height*.2,4,id)
         const layer=noise(dx+center,height,5,id+35)
         let v=(.44-.24*f+.4*rib+.23*layer+.15*rand()-.39*Math.abs(f))*(.56+.44*clamp(u*5))
-        if(down)v*=.78
+        // Interrupted flutes, thin accretion bands and shaded wet grooves.
+        const flute=noise(dx+center+Math.floor(f*i*.11),height*.13,2,id+7)
+        const flow=(i+Math.round(4*layer+4*f*f))%11
+        v+=flute>.69?.14:flute<.28?-.13:0
+        if(flow===0&&layer>.49)v+=.12
+        if(flow===1&&layer>.55)v-=.14
+        if(down)v*=.84
         if(column)v*=.73+.27*noise(center,i,32,18)
         if(dx===n||dx===-n)v*=.54
         dot(cx+dx,height,dark[Math.floor(clamp(v)*8)]!)
@@ -55,7 +61,23 @@ function make(x:number,y:number,w:number,h:number,ceiling:boolean):Spire{
       stone(center+dx,h+4+Math.floor((1-Math.abs(dx)/(w*2))*rand()*w*.33),n+1,n,false,true)
     }
   }
-  return {x,y,w,h,ceiling,art:canvas}
+  // Regrade from the original pixels only when the review slider changes.
+  const ctx=canvas.getContext('2d')!
+  let gain=1,raw:ImageData|undefined
+  function lit(value:number){
+    if(value!==gain){
+      raw??=ctx.getImageData(0,0,canvas.width,canvas.height)
+      const image=ctx.createImageData(canvas.width,canvas.height)
+      for(let k=0;k<raw.data.length;k+=4){
+        for(let j=k;j<k+3;j++)image.data[j]=value*raw.data[j]!
+        image.data[k+3]=raw.data[k+3]!
+      }
+      ctx.putImageData(image,0,0)
+      gain=value
+    }
+    return canvas
+  }
+  return {x,y,w,h,ceiling,lit}
 }
 
 // Ceiling teeth begin in a shared dark undercut, well above the walkable edge.

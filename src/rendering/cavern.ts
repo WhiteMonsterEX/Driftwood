@@ -1,18 +1,25 @@
 import { cameraAxis } from '../world/meadow'
-import { width,height,north,tuning as t,waterline } from '../world/cavern'
+import { width,height,north,tuning as t,waterline,cavernSpace,type Boulder } from '../world/cavern'
 import { clamp } from '../world/habitat'
 import { paintPlayer,type Actor } from './traveler'
 import type { createView } from './woodland'
 import { chamber } from './karst'
+import { field,sight } from '../world/sight'
+import { flight } from '../world/flight'
 import { formations } from './dripstone'
 
 const drips=[[414,210,7.4],[450,304,11.7],[765,212,10.1],[147,376,15.1],
   [1340,-370,8.3],[1473,-191,9.3],[1550,-613,6.7],[1773,112,13.7]] as const
 type Ring={x:number,y:number,start:number,splash:boolean}
-type Art={canvas:CanvasImageSource,pool:CanvasImageSource}
+type Art={canvas:CanvasImageSource,pool:CanvasImageSource,blocked:Uint8Array,boulders:Boulder[]}
 export function underground(signal:AbortSignal){
-  const bake=chamber()
+  const bake=chamber(),space=cavernSpace()
   let rock:Art|undefined,spires:ReturnType<typeof formations>=[]
+  let vision:ReturnType<typeof sight>
+  const mask=document.createElement('canvas')
+  mask.width=field.w;mask.height=field.h
+  const stencil=mask.getContext('2d')!,shade=stencil.createImageData(field.w,field.h)
+  const color='#060911'
   let worker:Worker|undefined,attempted=false,timeout=0
   function stop(){
     clearTimeout(timeout)
@@ -27,6 +34,8 @@ export function underground(signal:AbortSignal){
   function finish(art:Art){
     stop()
     rock=art
+    for(const b of art.boulders)space.bases.add(b)
+    vision=sight(art.blocked)
     spires=formations()
   }
   // Transfer both fixed panels once. Unsupported browsers use the same
@@ -81,17 +90,24 @@ export function underground(signal:AbortSignal){
     const dot=(x:number,y:number,n:number,color:string)=>{
       c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),n,1)
     }
-    function light(x:number,y:number,rx:number,ry:number,color:string,power:number){
+    function light(x:number,y:number,rx:number,ry:number,color:string,power:number,beam=false){
       c.save();c.translate(x,y);c.scale(rx,ry)
       const g=c.createRadialGradient(0,0,0,0,0,1)
-      g.addColorStop(0,color);g.addColorStop(1,color+'00')
+      g.addColorStop(0,color)
+      if(beam)g.addColorStop(.42,color+'54')
+      g.addColorStop(1,color+'00')
       c.fillStyle=g;c.globalAlpha=clamp(power);c.fillRect(-1,-1,2,2);c.restore()
     }
-    const visible=spires.filter(s=>on(s.x,s.y,s.h+26))
+    if(vision.update(px,py)){
+      for(let i=0;i<vision.fog.length;i++)shade.data[4*i+3]=vision.fog[i]!
+      stencil.putImageData(shade,0,0)
+    }
+    const {sample}=vision
+    const visible=spires.filter(s=>on(s.x,s.y,s.h+26)&&sample(s.x,s.y+(s.ceiling?93:0))>0)
     for(const s of visible){
       if(s.ceiling)light(s.x,s.y,s.w*3,46,'#070b11',.85*t.shadow)
       else {
-        light(s.x+8,s.y,s.w*2.7,s.w*.89,'#050911',.97*t.shadow)
+        light(s.x+3,s.y,s.w*2.1,s.w*.62,'#050911',.97*t.shadow)
         light(s.x+s.w,s.y+6,s.w*3,s.w,'#050911',.54*t.shadow)
       }
     }
@@ -100,32 +116,15 @@ export function underground(signal:AbortSignal){
       const x=s.x-2*s.w-4,y=s.y-(s.ceiling?0:s.h+4)
       const loose=s.ceiling&&s.h>60&&s.x%3===0&&shake<1.4
       const dx=loose?Math.round(t.tremor*Math.sin(shake*21)*(1-shake/1.4)):0
-      c.drawImage(s.art,x+dx,y)
+      const opacity=c.globalAlpha
+      c.globalAlpha*=sample(s.x,s.y+(s.ceiling?93:0))
+      c.drawImage(s.lit(t.formation),x+dx,y)
       if(loose)for(let i=0;i<5;i++){
         const u=shake-i*.13
         if(u>0&&u<.8)dot(s.x+Math.sin(i*8)*7,y+s.h+u*u*76,1+i%2,'#ab9876')
       }
+      c.globalAlpha=opacity
     }
-    for(const s of visible)if(s.y<=py)spire(s)
-    c.fillStyle='#071025';c.globalAlpha=clamp(.19+(1-t.ambient)*.55+clamp((px-300-py)/2200)*.17)
-    c.fillRect(left,top,w,h)
-    c.globalAlpha=1
-    for(const [x,y] of [[152,295],[747,287],[575,402],[319,462],[490,-392],[1110,-368],
-      [729,-245],[1671,-13],[1167,361],[1572,302],[1607,-490]] as const)
-      if(on(x,y,150))light(x,y,149,113,'#020616',.54*t.shadow)
-    c.globalCompositeOperation='screen'
-    for(const [x,y] of drips)if(on(x,y,175))
-      light(x,y,170,125,'#97d9d2',.105+(animate?.011*Math.sin(time*1.6+x):0))
-    for(const [x,y] of [[295,-157],[770,-507],[1722,155],[1811,439]] as const)
-      if(on(x,y,191))light(x,y,188,146,'#efc38d',.095)
-    if(on(450,673,580)){
-      c.save();c.translate(450,673);c.transform(1,0,.21,1,0,0)
-      light(0,0,149,288*t.reach,'#ffda92',day*t.entrance*.32)
-      light(0,0,60,198*t.reach,'#fff1bd',day*t.entrance*.29)
-      light(0,0,52,75,'#c5e2ff',.35)
-      c.restore()
-    }
-    c.globalCompositeOperation='source-over'
     function wave(x:number,y:number,u:number,splash=false){
       const r=(splash?25:17)*Math.sqrt(u)
       c.globalAlpha=clamp((1-u)*t.ripples*.83)
@@ -151,13 +150,6 @@ export function underground(signal:AbortSignal){
     wet=p.depth>0
     while(rings.length&&time-rings[0]!.start>1.13)rings.shift()
     if(animate)for(const r of rings)if(on(r.x,r.y,30))wave(r.x,r.y,(time-r.start)/1.13,r.splash)
-    if(!wet)light(px,py,14,6,'#090c14',.77)
-    paintPlayer(c,{point:p,look:actor.look,images:actor.images},time,true)
-    for(const s of visible)if(s.y>py){
-      const dist=Math.max(Math.abs(px-s.x)-s.w,s.y-py-s.h-24)
-      c.globalAlpha=clamp(.38+Math.max(0,dist)/39)
-      spire(s);c.globalAlpha=1
-    }
     if(animate){
       const s=time*t.drift
       if(on(450,600,180))for(let i=0;i<32*t.dust*sky.settings.density;i++){
@@ -166,14 +158,66 @@ export function underground(signal:AbortSignal){
         dot(450-45*u+41*Math.sin(i*9+s*.53),649-u*169,1,'#ffedaf')
       }
       c.globalAlpha=1
-      const flight=t.bats?time%(103/t.bats):104
-      if(flight<3.6&&on(475,215,265)){
-        const x=268+flight*125,y=215+Math.sin(flight*3)*16
-        for(let i=-7;i<=7;i++)dot(x+i,y+Math.abs(i)*Math.sin(time*37)*.72,2,'#11141b')
-        dot(x-1,y+1,4,'#11141b')
-      }
+    }
+    // Keep hidden passages opaque. Apply the mask before overhangs, whose
+    // projected pixels can lie far outside their visible ground footprint.
+    const mx=px-field.rx*field.pitch-1,my=py-field.ry*field.pitch-1
+    c.globalCompositeOperation='destination-in'
+    c.imageSmoothingEnabled=true
+    c.drawImage(mask,mx,my,field.w*field.pitch,field.h*field.pitch)
+    c.imageSmoothingEnabled=false
+    c.globalCompositeOperation='source-over'
+    const bat=animate?flight(time,t.bats):undefined
+    function drawBat(){
+      if(!bat)return
+      const {x,y,altitude,alpha}=bat
+      c.globalAlpha=alpha*sample(x,y)
+      for(let i=-7;i<=7;i++)dot(x+i,y-altitude+Math.abs(i)*Math.sin(time*37)*.72,2,'#090b10')
+      dot(x-1,y-altitude+1,4,'#090b10')
+      c.globalAlpha=1
+    }
+    const batDepth=bat?bat.y-bat.altitude*.6:Infinity
+    let flying=!!bat
+    for(const s of visible)if(s.y<=py){
+      if(flying&&s.y>batDepth){drawBat();flying=false}
+      spire(s)
+    }
+    if(flying&&batDepth<=py){drawBat();flying=false}
+    if(!wet)light(px,py,14,6,'#090c14',.77)
+    paintPlayer(c,{point:p,look:actor.look,images:actor.images},time,true)
+    for(const s of visible)if(s.y>py){
+      if(flying&&s.y>batDepth){drawBat();flying=false}
+      const dist=Math.max(Math.abs(px-s.x)-s.w,s.y-py-s.h-24)
+      c.globalAlpha=clamp(.38+Math.max(0,dist)/39)
+      spire(s);c.globalAlpha=1
+    }
+    if(flying)drawBat()
+    // Depth sorting is complete. Shade both sides of the player together.
+    c.globalCompositeOperation='source-atop'
+    c.fillStyle='#071025';c.globalAlpha=clamp(.19+(1-t.ambient)*.55)
+    c.fillRect(left,top,w,h)
+    c.globalAlpha=1
+    for(const [x,y] of [[152,295],[747,287],[575,402],[319,462],[490,-392],[1110,-368],
+      [729,-245],[1671,-13],[1167,361],[1572,302],[1607,-490]] as const)
+      if(on(x,y,150))light(x,y,149,113,'#020616',1-Math.exp(-.75*t.shadow))
+    for(const [x,y] of drips)if(on(x,y,175))
+      light(x,y,170,125,'#97d9d2',.105+(animate?.011*Math.sin(time*1.6+x):0))
+    for(const [x,y] of [[295,-157],[770,-507],[1722,155],[1811,439]] as const)
+      if(on(x,y,191))light(x,y,188,146,'#efc38d',.095)
+    c.globalCompositeOperation='destination-over'
+    c.fillStyle=color;c.fillRect(left,top,w,h)
+    // The beam is scattered light in the doorway, including the space
+    // outside the floor silhouette. No underlying hidden terrain is drawn.
+    c.globalCompositeOperation='source-over'
+    const opening=sample(450,620)
+    if(opening&&on(450,673,580)){
+      c.save();c.translate(450,673);c.transform(1,0,.21,1,0,0)
+      light(0,0,149,288*t.reach,'#ffda92',opening*day*t.entrance*.32,true)
+      light(0,0,60,198*t.reach,'#fff1bd',opening*day*t.entrance*.29,true)
+      light(0,0,52,75,'#c5e2ff',opening*.35)
+      c.restore()
     }
     c.restore();surface.refresh()
   }
-  return {warm,ready,draw}
+  return {warm,ready,draw,space}
 }

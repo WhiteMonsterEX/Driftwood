@@ -9,6 +9,14 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
+## v0.0.12.2 · Geological Immersion · 2026-12-23
+
+Walk north into the limestone ridge on the western spur. Rock conceals
+neighboring chambers until you round a bend. Open [the geology
+build](https://whitemonsterex.github.io/Driftwood/?geology) and select
+Tune cavern for formation brightness and the owner-selected settings.
+See [release notes](docs/releases/v0.0.12.2.md).
+
 ## v0.0.11.2 · Canopy Refinement
 
 Watch the edges of a live oak at 2×, then walk behind it. Sprays of

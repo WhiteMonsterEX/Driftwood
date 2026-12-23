@@ -1,5 +1,24 @@
 # Driftwood development state
 
+## v0.0.12.2 · Geological Immersion · 2026-12-23
+
+Refined the bluff, rock faces, calcite and sediment. Added rock-based
+sightlines, shared formation and player lighting, smaller physical bases,
+glancing steps and continuous bat flight. Applied the fourteen playtest
+defaults and added formation brightness. Retained the v4 save, cavern
+layout, depth thresholds and geological tremor.
+
+Recovery verified at v0.0.12.1 (dab9bf1). Reviewed the entrance, spring,
+grotto, divider and column gallery in Chromium at native zoom through 4×.
+The opening hides the far passage again after it leaves sight. The bat
+crossed the spring and continued around the bend in a keyboard playtest.
+Local npm run check passed with 92 unit, 26 Python and 38 browser tests.
+The 2× moving median tick rose from 0.6 to 3.8 ms desktop and 0.5 to
+4.5 ms emulated mobile. Median frame intervals across 1×–4× remained
+16.6–16.7 ms for 100-frame samples. Physical devices remain untested.
+See Actions for final validation, staging and publication status.
+Await the owner's environment review. No mining work is authorized.
+
 ## v0.0.12.1 · Cavern Refinement · 2026-12-23
 
 Recovery v0.0.12 (00dcdae). Expanded the ridge, passages and spring, added wading and revised dripstone, shading and geology controls. Existing save coordinates retained. Environmental playtest pending. No mining or hazards.

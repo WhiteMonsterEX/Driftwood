@@ -67,4 +67,4 @@ export function traversal(world:Woodland,home=preview()){
   }
   return {free,depth,spawn,dismantled,farm}
 }
-export type Traversal=Pick<ReturnType<typeof traversal>,'free'|'depth'|'spawn'>
+export type Traversal=Pick<ReturnType<typeof traversal>,'free'|'depth'|'spawn'> & {skimEdges?:boolean}

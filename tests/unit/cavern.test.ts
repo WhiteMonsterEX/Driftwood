@@ -1,8 +1,12 @@
+import { sight } from '../../src/world/sight'
+import { flight,flightDuration } from '../../src/world/flight'
 import { player,advance } from '../../src/entities/player'
 import { rate } from '../../src/world/traversal'
 import { expect,it } from 'vitest'
-import { bank,bedrock,cavern,cross,landing,ridge,basins } from '../../src/world/cavern'
+import { bank,bedrock,cavernSpace,cross,landing,ridge,basins,towers,relief,width,height,north } from '../../src/world/cavern'
 import { fresh,read } from '../../src/core/progress'
+
+const cavern=cavernSpace()
 
 it('uses directional thresholds and keeps both landings clear',()=>{
   expect(bedrock(bank.x,bank.y)).toBe(false)
@@ -37,4 +41,68 @@ it('slows in spring shallows and stops before deep water even during a long fram
   expect(p.y).toBeGreaterThan(260)
   expect(p.y).toBeLessThan(290)
   expect(p.speed).toBe(0)
+})
+
+it('conceals a single pixel wall and its corners even after visiting the other side',()=>{
+  const blocked=new Uint8Array(width*height)
+  for(let y=0;y<height;y++)blocked[y*width+510]=1
+  const v=sight(blocked)
+  v.update(580,0)
+  expect(v.sample(580,0)).toBe(1)
+  v.update(450,0)
+  expect(v.update(450,0)).toBe(false)
+  for(let y=-160;y<=160;y+=2)expect(v.sample(582,y)).toBe(0)
+  for(let y=-45;y<=45;y++)blocked[(y-north)*width+510]=0
+  v.update(451,0)
+  expect(v.sample(582,0)).toBeGreaterThan(.8)
+  expect(v.sample(582,153)).toBe(0)
+})
+
+it('reveals the east branch from the bend, never across its limestone rib',()=>{
+  const map=new Uint8Array(width*height)
+  for(let y=0;y<736;y++)for(let x=210;x<1120;x++)map[(y-north)*width+x]=Number(relief(x,y)<0)
+  const v=sight(map)
+  for(const x of [622,630,635,639]){
+    v.update(x,415)
+    expect(v.sample(740,415)).toBe(0)
+  }
+  v.update(638,462)
+  expect(v.sample(740,415)).toBeGreaterThan(.8)
+  v.update(741,417)
+  expect(v.sample(622,415)).toBe(0)
+})
+
+it('allows step-over aprons and slides around a shallow lip without ignoring depth',()=>{
+  for(const [x,y] of towers)expect(cavern.free(x,y)).toBe(false)
+  expect(cavern.free(516,290)).toBe(true)
+  const p=player({x:400,y:267})
+  p.depth=cavern.depth(p.x,p.y)
+  for(let i=0;i<23;i++){
+    advance(p,{x:1,y:0,run:false},16,cavern)
+    expect(p.depth).toBeLessThanOrEqual(1.35)
+  }
+  expect(p.x).toBeGreaterThan(415)
+  expect(p.y).toBeLessThan(270)
+})
+
+it('keeps a single continuous flight over open geology until the bat retreats',()=>{
+  let last=flight(0,1)!
+  for(let i=1;i<flightDuration*60;i++){
+    const next=flight(i/60,1.55)!
+    if(relief(next.x,next.y)<5)throw Error('wing path crosses stone')
+    if(Math.hypot(next.x-last.x,next.y-last.y)>3)throw Error('flight jumps')
+    last=next
+  }
+  expect(last.alpha).toBeLessThan(.005)
+  expect(flight(4,1.55)!.alpha).toBe(1)
+  expect(flight(flightDuration+1,1.55)).toBeUndefined()
+  expect(flight(3,0)).toBeUndefined()
+})
+
+it('keeps substantial boulder bases solid without closing previously saved ground',()=>{
+  const local=cavernSpace()
+  expect(local.free(398,616)).toBe(true)
+  local.bases.add({x:395,y:616,radius:17})
+  expect(local.free(398,616)).toBe(false)
+  expect(local.free(400,616)).toBe(true)
 })

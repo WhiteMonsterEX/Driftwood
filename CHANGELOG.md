@@ -1,5 +1,13 @@
 # Change log
 
+## v0.0.12.2 · Geological Immersion · 2026-12-23
+
+Refined the bluff, rock faces, calcite and sediment. Added rock-based
+sightlines, shared formation and player lighting, smaller physical bases,
+glancing steps and continuous bat flight. Applied the fourteen playtest
+defaults and added formation brightness. Retained the v4 save, cavern
+layout, depth thresholds and geological tremor.
+
 ## v0.0.12.1 · Cavern Refinement · 2026-12-23
 
 Recovery v0.0.12 (00dcdae). Expanded the ridge, passages and spring, added wading and revised dripstone, shading and geology controls. Existing save coordinates retained. Environmental playtest pending. No mining or hazards.

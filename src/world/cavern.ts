@@ -1,13 +1,15 @@
 import { movement } from '../data/player'
 import { noise } from './habitat'
-import type { Position } from './spatial'
+import { Index,type Position } from './spatial'
 import type { Woodland } from './woodland'
 
 export const ridge={x:976,y:835}
 export const bank={x:ridge.x,y:ridge.y+29}
 export const landing={x:450,y:613}
 export const width=2016,height=1600,north=736-height
-export const defaults={ambient:1,entrance:1,reach:1,shadow:1,dust:1,drift:1,clarity:1,depthTint:1,ripples:1,drops:1,bats:1,tremor:1,events:1,fade:150}
+export const defaults={ambient:.20,entrance:2,reach:.65,shadow:1.65,formation:1,
+  dust:1.65,drift:1,clarity:1,depthTint:1.85,ripples:.85,drops:.80,
+  bats:1.55,tremor:1.30,events:1.35,fade:450}
 export const tuning={...defaults}
 
 // Strike of the surface escarpment, relative to the old entrance.
@@ -119,12 +121,21 @@ export const towers=[
   [1016,468,13,52]
 ] as const
 const depth=(x:number,y:number)=>depthFrom(waterline(x,y))
-export const cavern={
-  depth,spawn:()=>({...landing}),
-  free(x:number,y:number){
-    return relief(x,y)>6&&depth(x,y)<=movement.water.limit&&
-      !towers.some(([a,b,w])=>Math.abs(x-a)<w+4&&((x-a)/(w+4))**2+((y-b)/(w*.4+3))**2<1)
+export type Boulder=Position & {radius:number}
+export function cavernSpace(){
+  // Only the large wall-foot boulders keep their original six-pixel
+  // setback. Loose rubble and submerged gravel never enter this index.
+  const bases=new Index<Boulder>(48)
+  function free(x:number,y:number){
+    const d=relief(x,y)
+    if(d<=3||depth(x,y)>movement.water.limit)return false
+    if(d<=6)for(const b of bases.near(x,y,22)){
+      if(((x-b.x)/b.radius)**2+((y-b.y)/(b.radius*.36))**2<1)return false
+    }
+    return !towers.some(([a,b,w])=>Math.abs(x-a)<w+4&&
+      ((x-a)/(w*.82+4))**2+((y-b)/(w*.27+3))**2<1)
   }
+  return {skimEdges:true,depth,spawn:()=>({...landing}),free,bases}
 }
 export function cross(p:Position,inside:boolean,dy:number){
   return inside?dy>0&&p.y>=652&&Math.abs(p.x-450)<41:

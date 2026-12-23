@@ -36,7 +36,16 @@ export function advance(p:Player,input:Direction,ms:number,space:Traversal){
     if(!space.free(x,y)){
       if(dx&&dy&&space.free(x,p.y))y=p.y
       else if(dx&&dy&&space.free(p.x,y))x=p.x
-      else break
+      else if(space.skimEdges&&(!dx||!dy)){
+        // Graze a sloping bank or a rounded base without climbing a
+        // head-on barrier. Both candidate steps stay inside the speed cap.
+        const a=step*.8,b=step*.6
+        x=p.x+dx*a+dy*b;y=p.y+dy*a-dx*b
+        if(!space.free(x,y)){
+          x=p.x+dx*a-dy*b;y=p.y+dy*a+dx*b
+          if(!space.free(x,y))break
+        }
+      }else break
     }
     traveled+=Math.hypot(x-p.x,y-p.y)
     p.x=x;p.y=y;p.depth=space.depth(x,y)

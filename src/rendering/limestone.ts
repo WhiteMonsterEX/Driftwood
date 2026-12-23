@@ -39,6 +39,9 @@ export function panel(w:number,h:number){
         let k=j<=0||i===w||i===-w?0:j>lip?5:j>lip-2?2:3
         if(u>.47)k-=2
         if(j===high||Math.abs(j-lip)<.8)k++
+        const strata=(j+Math.floor(chip*3+i*.18)+w+9)%7
+        if(h>9&&strata===1&&crack<.45)k--
+        if(h>9&&strata===0&&crack<.49)k++
         if(chip>.92)k++
         if(chip<.53)k--
         if(crack>.49&&crack<.54&&h>7)k-=2
@@ -140,5 +143,24 @@ export function outcrop(){
     const x=side*(37+Math.floor(rand()*81)),h=Math.floor((1-i/24)*26)+4
     stone(x,Math.floor(i*.95)-6,Math.floor(h*.68+rand()*9),h,true)
   }
+  // A final native-pixel pass over the exposed bluff. Lichen follows
+  // wet seams, pale flecks collect on facets and not in the cave mouth.
+  const image=c.getImageData(0,0,canvas.width,canvas.height),data=image.data
+  for(let y=1;y<canvas.height;y++)for(let x=1;x<canvas.width;x++){
+    const k=(y*canvas.width+x)*4
+    if(data[k+3]!==255||data[k]!<48)continue
+    const moss=data[k+1]!>data[k]!
+    const p=noise(x+y*.4,y*1.4,3,57),f=noise(x,y,9,12)
+    const chip=noise(x,y,1,62)
+    const line=(y+Math.floor(x*.18+p*3+f*9))%8
+    const joint=!moss&&f>.34?(line===0?-22:line===7?20:0):0
+    const lichen=!moss&&f+chip*.24>.81&&p>.44
+    const spark=chip>.83&&p>.54?31:chip<.16&&p<.5?-21:0
+    const tone=Math.floor((p-.5)*5)*8+joint+spark
+    data[k]=data[k]!+tone-(lichen?13:0)
+    data[k+1]=data[k+1]!+tone+(lichen?11:0)
+    data[k+2]=data[k+2]!+tone-(lichen?17:0)
+  }
+  c.putImageData(image,0,0)
   return canvas
 }

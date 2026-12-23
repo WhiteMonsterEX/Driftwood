@@ -1,4 +1,4 @@
-import { cavern,ridge,bedrock,bank } from '../world/cavern'
+import { ridge,bedrock,bank } from '../world/cavern'
 import { underground } from '../rendering/cavern'
 import { caveControls } from '../ui/caveControls'
 import { Prints } from '../effects/water'
@@ -62,7 +62,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const home=ui.house
   const shade=document.getElementById("shade")!
   const joinery=scene.textures.get('joinery').getSourceImage() as HTMLImageElement
-  const active=()=>book.data.cave?cavern:book.data.scene==='outside'?space:home.space
+  const active=()=>book.data.cave?cave.space:book.data.scene==='outside'?space:home.space
   if(!book.data.cave&&book.data.scene==='outside'&&bedrock(p.x,p.y))Object.assign(p,bank)
   Object.assign(p,safePosition(active(),p))
   p.depth=active().depth(p.x,p.y)

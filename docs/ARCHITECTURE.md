@@ -311,3 +311,47 @@ Field references for the wooded bluff, erosion, stream sediment and calcite
 - https://www.floridastateparks.org/learn/natural-and-cultural-history-florida-caverns
 - https://www.nps.gov/articles/000/solution-caves.htm
 - https://www.nps.gov/maca/learn/nature/stalactites-stalagmites-and-cave-formations.htm
+
+## Geological Immersion · v0.0.12.2
+
+The karst worker samples the existing relief once at native resolution. It
+transfers the two panels, the opaque bedrock grid and the positions of
+substantial wall boulders. The extra crown does not consume random numbers
+from the rubble stream. A horizontal taper on projected strata removes the
+vertical cuts left by abrupt changes in projected height. The original
+overworld sprites and underground coordinates remain unchanged.
+
+world/sight.ts casts 2,560 rays in eight octants from the rounded foot
+position, checking both sides of diagonal crossings. Each ray stops at
+solid rock. A 241 × 305 light mask samples those depths every three native
+pixels, with extra rows above the floor for vertical faces. A new floor
+stops a face projection. Inward feathering fades the visible edge, with
+no stored exploration history. The mask updates only after movement to
+another native pixel. The renderer smooths the mask alone. Ground art and
+sprites retain nearest-neighbor sampling. Future light sources can reuse
+the obstruction grid independently of the view mask.
+
+Render ground and pool effects through the mask. Sample formation and
+bat visibility at their ground anchors. Composite the traveler between
+the sorted formations before applying ambient shade, local shadows and
+light. In the previous release the foreground missed this pass. The
+entrance beam depends on daylight and a sightline to the opening.
+Formation brightness grades the original sprite colors before scene
+lighting and only remaps pixels when the gain changes.
+
+The bat follows a continuous quadratic route over the spring, southern
+bend and north passage. It climbs into darkness before the idle interval.
+The wing cycle and geological tremor are unchanged. There is one bat.
+Cave traversal alone enables a short checked glancing step on a blocked
+axis. The original depth test of 1.35 still applies to every step. The
+wall margin drops from 6 to 3 pixels except at substantial boulder bases.
+The new tower ellipses are narrower than their decorative aprons.
+
+Open ?geology and choose Tune cavern. Formation brightness defaults to
+1.00 with a 0–2 range. All 15 values live in world/cavern.ts and are
+included in Reset and Copy settings. No save migration is needed.
+
+Regional references for flowstone, limestone bluffs and weathering
+
+- https://www.floridastateparks.org/learn/geology-florida-caverns
+- https://www.floridastateparks.org/learn/geology-torreya-state-park
