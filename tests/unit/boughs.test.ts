@@ -49,7 +49,8 @@ it('moves neighbouring sprays independently with small continuous changes',()=>{
   const changes=new Set<number>()
   for(let x=4;x<w-4;x+=2){
     const i=16*w+x
-    changes.add((b[i]!&255)-(a[i]!&255))
+    const red=(p:number)=>(p&255)*(p>>>24)/255
+    changes.add(Math.round(red(b[i]!)-red(a[i]!)))
   }
   expect(changes.size).toBeGreaterThan(4)
   expect(Math.max(...[...changes].map(Math.abs))).toBeLessThan(32)

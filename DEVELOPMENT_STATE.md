@@ -1,5 +1,9 @@
 # Driftwood development state
 
+## v0.0.11.6 · Wind Tuning · 2026-12-23
+
+Approved tree wind defaults are 2.76× branches, 4.30× foliage, 1.33× flutter and 27% gust boost. Saved slider settings take precedence.
+
 ## v0.0.11.5 · Wind Tuning · 2026-12-22
 
 Recovery tag v0.0.11.4 at 1583951. Added a two-pixel sampling range and live tree controls. Updated the anchor test to derive the wider buffer margin. Await owner playtest.

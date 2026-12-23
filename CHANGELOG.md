@@ -1,5 +1,9 @@
 # Change log
 
+## v0.0.11.6 · Wind Tuning · 2026-12-23
+
+Approved tree wind defaults are 2.76× branches, 4.30× foliage, 1.33× flutter and 27% gust boost. Saved slider settings take precedence.
+
 ## v0.0.11.5 · Wind Tuning · 2026-12-22
 
 Open Driftwood → Environment → Tune tree wind. Adjust branches, foliage, flutter and gust boost while playing. Changes persist in this browser. Reset restores the v0.0.11.4 strengths. The movement limit is now two native pixels.
