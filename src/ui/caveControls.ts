@@ -1,0 +1,36 @@
+import { defaults,tuning } from '../world/cavern'
+
+export function caveControls(signal:AbortSignal,dirty:()=>void){
+  const box=document.createElement('section')
+  box.id='geology'
+  box.hidden=true
+  const menu=document.getElementById('menu')!,open=document.createElement('button')
+  open.textContent='Tune cavern'
+  document.getElementById('panel')!.prepend(open)
+  menu.after(box)
+  const button=(title:string,action:()=>void)=>{
+    const b=document.createElement('button')
+    b.textContent=title;b.onclick=action;box.append(b)
+  }
+  button('Done',()=>{box.hidden=true})
+  open.onclick=()=>{menu.click();box.hidden=false}
+  const updates=(Object.keys(tuning) as (keyof typeof tuning)[]).map(k=>{
+    const label=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('span')
+    slider.type='range'
+    const fade=k==='fade'
+    slider.min=fade?'80':k==='reach'?'.4':'0'
+    slider.max=fade?'650':'2';slider.step=fade?'10':'.05'
+    label.append(fade?'Fade (ms)':k,slider,value);box.append(label)
+    const refresh=()=>{slider.value=value.textContent=String(tuning[k])}
+    slider.oninput=()=>{tuning[k]=slider.valueAsNumber;refresh();dirty()}
+    slider.onchange=()=>slider.blur()
+    refresh()
+    return refresh
+  })
+  button('Reset',()=>{Object.assign(tuning,defaults);updates.forEach(f=>f());dirty()})
+  button('Copy settings',async()=>{
+    const text=JSON.stringify(tuning)
+    try{await navigator.clipboard.writeText(text)}catch{prompt('Copy settings',text)}
+  })
+  signal.addEventListener('abort',()=>{box.remove();open.remove()},{once:true})
+}

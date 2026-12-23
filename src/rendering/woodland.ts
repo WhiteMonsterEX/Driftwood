@@ -1,3 +1,5 @@
+import { ridge } from '../world/cavern'
+import { outcrop } from './limestone'
 import { meadowGrass } from '../effects/meadow'
 import { Shoals,spray } from '../effects/water'
 import { openings,visitors } from '../effects/life'
@@ -48,6 +50,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   const branches=branchPass(atlas,pixels)
   const layers={...defaults}
   const fading=new Map<number,number>()
+  let shelf:HTMLCanvasElement|undefined
   let visible: Item[]=[]
   const enabled=(o: Item)=>!o.removed && (o.coastal==='bed'?layers.submerged:
     o.coastal==='rock'||o.coastal==='debris'?layers.debris:
@@ -144,10 +147,18 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       }
       ctx.globalAlpha=1
     }
+    let drawn=false
+    function ledge(y:number){
+      if(drawn||y<ridge.y-12)return
+      drawn=true
+      if(v.x<ridge.x+220&&v.x+v.w>ridge.x-220&&v.y<ridge.y+105&&v.y+v.h>ridge.y-145)
+        ctx.drawImage(shelf??=outcrop(),ridge.x-220,ridge.y-145)
+    }
     if(sky)openings(ctx,sky,visible)
     let painted=false,changing=false
     function pin() {
       if (!marker) return
+      ledge(marker.y)
       painted=true
       if(actor){
         through?.(marker.y)
@@ -168,6 +179,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       if(actor?.gear?.work.data.farm.tiles[Math.floor(o.x/32)+','+Math.floor(o.y/32)]&&o.layer==='floor')continue
       if (o.layer==='detail'||o.coastal==='bed'||o.cover===1) continue
       if(actor&&marker&&!painted&&o.y>marker.y)pin()
+      ledge(o.y)
       through?.(o.y)
       if(o.coastal==='rock' && o.cover){
         const f=frames[o.key]!,r=Math.floor(f[2]!*.45)
@@ -224,6 +236,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
       ctx.globalAlpha=1
     }
     if (!painted) pin()
+    ledge(Infinity)
     through?.(Infinity)
     yard.overlay(ctx,world)
     if(gear&&sky){

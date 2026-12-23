@@ -243,3 +243,38 @@ Inspection uses the original still images when the weather layer is off.
 See the [motion study](reviews/v0.0.11.2/) for the prototypes and limits.
 
 In v0.0.11.5 the live tree panel closes the pause menu and adjusts only the current climate’s canopy settings. The browser stores them in driftwood.canopy independently of progress.
+
+## Beneath the Surface · v0.0.12
+
+The western spur peters out under the oak belt. At (976,835), a dry clearing
+above that trail offers room for an exposed limestone lens, well inland of
+the low sandy east and away from the homestead. This is inferred relief.
+The world has no elevation simulation. world/cavern.ts defines the ledge,
+landings, floor lobes, pool rims and light settings in native pixels. expose
+reserves just the formation and passage after population, retaining IDs.
+An older outdoor position caught inside bedrock moves to the apron.
+
+ui/rooms.ts handles signed travel near door centers after collision.
+The shared fade locks movement, changes destination under cover, commits,
+then releases input. South exits require southward input. Existing building
+shortcuts remain. The v4 journal stores the optional cave feet independently
+from the outside fallback. The world clock advances while underground.
+Surface actions and targeting are suspended there.
+
+rendering/limestone.ts is the original procedural artwork source. It paints
+a fixed 960 × 736 panel from the collision field in small batches near the
+ridge. Direct loads finish remaining work synchronously. The scene holds a
+single panel and ledge. The viewport composites the public traveler, timed
+sky light, recess shading and bounded motes, drips and a passing bat.
+Reduced motion suppresses moving effects. Audio is deferred as the game
+has no shared sound or mute lifecycle. No ore, excavation or mythology
+is exposed. Future prospecting should reward finding natural exposures.
+
+The explicit ?geology link adds Tune cavern to the Driftwood menu. Adjust
+ambient, entrance, reach, shadow, dust, drift or fade (milliseconds).
+Reset restores the defaults. Copy settings exports JSON. Changes last
+until reload. The menu is absent on ordinary visits.
+
+Natural references used for placing near-surface roots and localized seepage
+- https://home.nps.gov/grba/learn/nature/airflow-and-cave-climate.htm
+- https://home.nps.gov/articles/000/what-s-dripping-in-the-cave.htm

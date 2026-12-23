@@ -1,3 +1,6 @@
+import { cavern,ridge,bedrock,bank } from '../world/cavern'
+import { underground } from '../rendering/cavern'
+import { caveControls } from '../ui/caveControls'
 import { Prints } from '../effects/water'
 import { label,tickWorld } from '../world/clock'
 import { nature } from '../data/living'
@@ -26,7 +29,8 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const lab=import.meta.env.DEV&&new URLSearchParams(location.search).has('farmtest')
   const station=import.meta.env.DEV&&new URLSearchParams(location.search).has('nature')
   const book=journal(world.seed,space.spawn(),lab||station?()=>sessionStorage:undefined)
-  const p=player(book.data.position)
+  const cave=underground()
+  const p=player(book.data.cave??book.data.position)
   const work=new Work(book.data,world,space,view.home,p)
 
   work.garden.field=view.field
@@ -56,7 +60,8 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     input,signal,()=>{dirty=true},()=>zoom)
   const home=ui.house
   const joinery=scene.textures.get('joinery').getSourceImage() as HTMLImageElement
-  const active=()=>book.data.scene==='outside'?space:home.space
+  const active=()=>book.data.cave?cavern:book.data.scene==='outside'?space:home.space
+  if(!book.data.cave&&book.data.scene==='outside'&&bedrock(p.x,p.y))Object.assign(p,bank)
   Object.assign(p,safePosition(active(),p))
   p.depth=active().depth(p.x,p.y)
   window.addEventListener('pagehide',ui.save,options)
@@ -98,6 +103,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
       dirty=true
     },options)
   }
+  if(new URLSearchParams(location.search).has('geology'))caveControls(signal,()=>{dirty=true})
   const display=conditions(sky,signal,()=>{dirty=true})
   let debug:ReturnType<typeof import('../ui/natureLab').natureLab>|undefined
   if(import.meta.env.DEV&&(station||new URLSearchParams(location.search).has('playtest'))){
@@ -119,18 +125,19 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     const start=performance.now()
     const moving=p.speed>0,previous=p.facing
     const command=input.read()
-    const room=book.data.scene
+    const room=book.data.cave?'cavern':book.data.scene
     canvas.dataset.room=room
     if(!panel.hidden||ui.modal.open||home.pause())command.x=command.y=0
     if((command.x||command.y)&&home.a.pose)home.stand()
     advance(p,command,delta,active())
+    home.walk(command.y)
     const clock=book.data.clock,cfg=nature.clock
     const speed=debug?.rate()??1
     const activeTime=speed>0&&!document.hidden&&!ui.modal.open&&panel.hidden&&!home.pause()&&delta<=cfg.maxGap
     if(activeTime){
       sky.t+=delta/1000
       refresh+=delta
-      const interval=room!=='outside'||sky.settings.reduce?65:nature.buffer.refresh
+      const interval=room==='cavern'&&!sky.settings.reduce?16:room!=='outside'||sky.settings.reduce?65:nature.buffer.refresh
       if(refresh>=interval){dirty=true;refresh%=interval}
       if(!lab){
         pending+=speed*delta/1000
@@ -157,6 +164,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
       elapsed+=Math.min(delta,80)
       if(elapsed>=50){time+=elapsed/1000;elapsed=0;dirty=true}
     }
+    if(room==='outside'&&Math.abs(p.x-ridge.x)<520&&Math.abs(p.y-ridge.y)<520)cave.warm(3)
     if(!dirty)return
     const ox=cameraAxis(Math.round(p.x),canvas.width,zoom,WORLD_WIDTH)
     const oy=cameraAxis(Math.round(p.y),canvas.height,zoom,HEIGHT)
@@ -168,7 +176,9 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     canvas.dataset.frame=String(frame(p,actor.look))
     clearCounts(sky)
     ui.update()
-    if(room!=='outside'){
+    if(room==='cavern'){
+      cave.draw(view,canvas,actor,zoom);dirty=false
+    }else if(room!=='outside'){
       drawRoom(view,canvas,joinery,book.data,room,home.a,actor,zoom,opacity)
       dirty=false
     }else dirty=view.draw(world,ox,oy,zoom,opacity,p,delta,time,actor)

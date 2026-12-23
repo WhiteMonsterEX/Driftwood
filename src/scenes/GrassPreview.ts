@@ -1,3 +1,4 @@
+import { expose } from '../world/cavern'
 import harvest from '../../assets/farm/harvest.png?no-inline'
 import joinery from '../../assets/interior/joinery.png?no-inline'
 import fieldIcons from '../../assets/items/field.svg?no-inline'
@@ -60,6 +61,7 @@ export class GrassPreview extends Phaser.Scene {
     const field=expandedField()
     const view=createView(this,field)
     let world=integrate(populate(seed,field),field)
+    expose(world)
     if(!inspection){
       this.refresh=explore(this,world,view,controller.signal)
       this.events.once('shutdown',()=>controller.abort())

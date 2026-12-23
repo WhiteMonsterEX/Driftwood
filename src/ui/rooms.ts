@@ -1,3 +1,4 @@
+import { bank,cross,landing,tuning } from '../world/cavern'
 import { sleep } from '../world/clock'
 import { nature } from '../data/living'
 import { crops,rules } from '../data/agriculture'
@@ -54,6 +55,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
   const canExit=()=>!outside()&&contains(rooms[room].exit,p)
   const pause=()=>locking||!!a.preview
   function update(){
+    if(d.cave){door.hidden=house.hidden=true;return}
     const entry=outside()?entrance(p):undefined
     const label=entry?'Enter '+rooms[entry].title:byWell()?'Well':canExit()?'Go outside':''
     door.hidden=!label||!!a.pose
@@ -64,6 +66,35 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
   }
   let timer=0
   signal.addEventListener('abort',()=>clearTimeout(timer),{once:true})
+  function fade(move:()=>void){
+    input.reset();locking=true;w.held=false
+    const shade=el('shade'),ms=tuning.fade
+    shade.style.transitionDuration=ms+'ms'
+    shade.classList.add('dark')
+    timer=window.setTimeout(()=>{
+      move()
+      w.hint=undefined;w.burst=undefined
+      commit()
+      shade.classList.remove('dark')
+      timer=window.setTimeout(()=>{locking=false;input.reset()},ms+150)
+    },ms+15)
+  }
+  function walk(dy:number){
+    if(!dy||pause()||modal.open||w.busy||a.pose)return
+    if(outside()&&cross(p,!!d.cave,dy)){
+      const leaving=!!d.cave
+      if(leaving&&!w.space.free(bank.x,bank.y))return note('Doorway obstructed')
+      fade(()=>{
+        if(leaving)delete d.cave
+        else {d.position={...bank};d.cave={...landing}}
+        Object.assign(p,player(leaving?bank:landing),{facing:leaving?'south':'north'})
+      })
+    }else if(!d.cave){
+      const entry=outside()?entrance(p):undefined
+      if(entry&&dy<0&&p.y<=rooms[entry].entry[1]+9&&Math.abs(p.x-rooms[entry].door.x)<16||
+        canExit()&&dy>0&&p.y>=rooms[room].h*32-15)transition()
+    }
+  }
   function transition(){
     if(w.busy||pause()||modal.open||a.pose)return
     if(byWell()){
@@ -81,16 +112,11 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     if(!enter&&!canExit())return
     const target=enter?rooms[enter].arrival:rooms[room].door
     if(!enter&&!w.space.free(target.x,target.y))return note('Doorway obstructed')
-    input.reset();locking=true;w.held=false;el('shade').classList.add('dark')
-    timer=window.setTimeout(()=>{
+    fade(()=>{
       if(enter)room=enter
       d.scene=enter??'outside'
       Object.assign(p,player(target),{facing:enter?'north':'south'})
-      w.hint=undefined;w.burst=undefined
-      commit()
-      el('shade').classList.remove('dark')
-      timer=window.setTimeout(()=>{locking=false;input.reset()},300)
-    },165)
+    })
   }
   function elAction(id:string,run:()=>void){
     const b=content.querySelector<HTMLButtonElement>('[data-room="'+id+'"]')
@@ -284,7 +310,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
   }
   door.onclick=transition;house.onclick=()=>browse()
   window.addEventListener('keydown',e=>{
-    if(modal.open||!el('panel').hidden||e.metaKey||e.ctrlKey||e.altKey)return
+    if(d.cave||modal.open||!el('panel').hidden||e.metaKey||e.ctrlKey||e.altKey)return
     if(a.preview){
       const key=({ArrowLeft:'n0',ArrowUp:'n1',ArrowDown:'n2',ArrowRight:'n3',KeyR:'turn',Enter:'place',Escape:'cancel'} as Record<string,string>)[e.code]
       if(key&&(key!=='turn'||a.preview.id==='chair'))adjust(key)
@@ -297,5 +323,5 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     }
     e.preventDefault();e.stopImmediatePropagation()
   },{capture:true,signal})
-  return {update,point,begin,pause,a,stand,get space(){return space}}
+  return {walk,update,point,begin,pause,a,stand,get space(){return space}}
 }

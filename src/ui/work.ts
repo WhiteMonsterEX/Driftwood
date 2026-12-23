@@ -43,7 +43,9 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   }
   warn(book.warning)
   function save(){
-    d.position={x:w.p.x,y:w.p.y}
+    const at={x:w.p.x,y:w.p.y}
+    if(d.cave)d.cave=at
+    else d.position=at
     const msg=book.save()
     warn(msg)
   }
@@ -81,7 +83,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
       <div id="info">${stack?icon(stack.id)+'<div><strong>'+items[stack.id].name+' · '+stack.n+'</strong><br>'+items[stack.id].description+'</div>':'Select a stack, then its destination. The top row is your hotbar.'}</div>
       <div class="actions">${stack&&stack.n>1?'<button id="split" aria-pressed="'+half+'">'+(half?'Moving half':'Split half')+'</button>':''}
       ${stack&&cursor<bag.bar?'<button id="choose">Select</button>':''}
-      ${stack?.uid&&d.scene!=='outside'?'<button id="place">Place</button>':stack&&d.scene==='outside'&&!stack.uid&&stack.id!=='lumber'&&!isTool(stack.id)?'<button id="put">Set down</button>':''}</div>`
+      ${stack?.uid&&d.scene!=='outside'?'<button id="place">Place</button>':stack&&!d.cave&&d.scene==='outside'&&!stack.uid&&stack.id!=='lumber'&&!isTool(stack.id)?'<button id="put">Set down</button>':''}</div>`
     if(stack){
       if(el('split'))el('split').onclick=()=>{half=!half;pack()}
       if(el('choose'))el('choose').onclick=()=>{select(cursor);close()}
@@ -153,6 +155,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
       {...t,name:'',tool:null,key:'drop',yield:{},hits:1},w.space))
   }
   function use(){
+    if(d.cave||house.pause())return
     const drop=groundStack()
     if(drop){delete drop.manual;w.changed=true;dirty();return}
     const garden=w.garden.plan()
@@ -177,6 +180,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     if(modal.open||!el('panel').hidden||e.repeat)return
     if(/^[1-8]$/.test(e.key))select(+e.key-1)
     if(d.scene!=='outside'&&['KeyR','KeyE'].includes(e.code))return
+    if(d.cave)return
     if(e.code==='KeyR')inspect()
     if(e.code==='KeyE'&&!pressed){pressed=true;use()}
   },{signal,capture:true})
@@ -185,7 +189,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     if(!el('panel').hidden||modal.open||e.button!==0||w.busy)return
     const [ox=0,oy=0]=canvas.dataset.origin!.split(',').map(Number)
     const pos={x:(e.offsetX-ox)/zoom(),y:(e.offsetY-oy)/zoom()}
-    if(house.point(pos))return
+    if(d.cave||house.point(pos))return
     const id=section(pos),t=w.target(pos)
     const task=w.garden.plan(pos)
     const {x,y}=suggest(w,pos),tile=d.farm.tiles[key(root(d.farm,x,y),y)]
@@ -202,7 +206,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     house.update()
     const info=el('soilHint')
     info.hidden=true
-    if(d.scene!=='outside'){
+    if(d.cave||d.scene!=='outside'){
       el('inspect').hidden=el('use').hidden=true
       return
     }

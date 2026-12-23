@@ -1,3 +1,4 @@
+import { bedrock } from './cavern'
 import { movement as rules, propertyBounds } from '../data/player'
 import { TILE } from '../data/metrics'
 import { anchor, preview, type Home } from './homestead'
@@ -36,7 +37,7 @@ export function traversal(world:Woodland,home=preview()){
   const dismantled=new Set<string>()
   const farm:{blocks:(x:number,y:number)=>boolean}={blocks:()=>false}
   function free(x:number,y:number,except?:number|string){
-    if(farm.blocks(x,y)||x<fx||y<fy||x>WORLD_WIDTH-fx||y>HEIGHT-fy)return false
+    if(bedrock(x,y)||farm.blocks(x,y)||x<fx||y<fy||x>WORLD_WIDTH-fx||y>HEIGHT-fy)return false
     for(const o of fixed.near(x,y,128))
       if(!(o.key&&(o.key===except||dismantled.has(o.key)))&&Math.abs(o.x-x)<o.rx+fx&&Math.abs(o.y-y)<o.ry+fy)return false
     for(const o of world.index.near(x,y,rules.searchRadius)){

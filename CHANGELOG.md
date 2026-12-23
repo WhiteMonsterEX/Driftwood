@@ -1,5 +1,9 @@
 # Change log
 
+## v0.0.12 · Beneath the Surface · 2026-12-23
+
+Walk-through cottage, shed and cavern doors. Western limestone shelf, stepped spring, daylight spill, tuned ambient effects and optional ?geology controls. Recovery v0.0.11.6 (605653d). Await owner review before any mining.
+
 ## v0.0.11.6 · Wind Tuning · 2026-12-23
 
 Approved tree wind defaults are 2.76× branches, 4.30× foliage, 1.33× flutter and 27% gust boost. Saved slider settings take precedence.

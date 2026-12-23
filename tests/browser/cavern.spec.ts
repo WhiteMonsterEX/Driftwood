@@ -1,0 +1,38 @@
+import { test,expect } from '@playwright/test'
+
+for(const mobile of [false,true])test('walk through thresholds '+(mobile?'touch':'keyboard'),async({browser})=>{
+  test.setTimeout(65000)
+  const p=await browser.newPage(mobile?{hasTouch:true,isMobile:true,viewport:{width:390,height:810}}:{})
+  await p.goto('/Driftwood/?playtest&geology')
+  const c=p.locator('canvas[data-player]')
+  await c.waitFor()
+  const session=await p.context().newCDPSession(p)
+  async function walk(dy:number,name:string){
+    const key=dy<0?'w':'s'
+    if(mobile){
+      const box=(await p.locator('#stick').boundingBox())!
+      await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*(.5+dy*.32)}]})
+    }else await p.keyboard.down(key)
+    await expect(c).toHaveAttribute('data-room',name,{timeout:9000})
+    if(mobile)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    else await p.keyboard.up(key)
+    await p.waitForTimeout(480)
+    await expect(c).toHaveAttribute('data-room',name)
+  }
+  for(const [x,y,name] of [[1872,1945,'cottage'],[2064,1873,'shed'],[976,874,'cavern']] as const){
+    await p.evaluate(detail=>dispatchEvent(new CustomEvent('playtest',{detail})),{x,y})
+    await expect(c).toHaveAttribute('data-player',new RegExp('^'+x+'[.]000,'))
+    await walk(-1,name)
+    if(name==='cavern'){
+      await p.reload()
+      await expect(c).toHaveAttribute('data-room','cavern',{timeout:12000})
+      await p.click('#menu');await p.getByText('Tune cavern').click()
+      await p.locator('#geology input').first().fill('1.5')
+      await p.locator('#geology button').filter({hasText:'Reset'}).click()
+      await expect(p.locator('#geology input').first()).toHaveValue('1')
+      await p.locator('#geology button').first().click()
+    }
+    await walk(1,'outside')
+  }
+  await p.close()
+})

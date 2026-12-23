@@ -10,7 +10,7 @@ import type { Traversal } from '../world/traversal'
 
 export type Drop=Stack & Position & {manual?:boolean}
 export type Progress={
-  version:4,clock:Clock,farm:Farm,scene:Room|'outside',inside:Interior,seed:number,position:Position,pack:Pack,slot:number,grid:number,
+  cave?:Position,version:4,clock:Clock,farm:Farm,scene:Room|'outside',inside:Interior,seed:number,position:Position,pack:Pack,slot:number,grid:number,
   changes:Record<string,'gone'|'stump'>,hits:Record<string,number>,
   parts:Partial<Record<Part,number>>,drops:Drop[]
 }
@@ -29,6 +29,7 @@ export function read(raw:string,seed:number):Progress|null{
     const previous=parsed.version===1?{...parsed,version:2,scene:'outside',inside:homeState()}:parsed
     const third=previous.version===2?{...previous,version:3,farm:farm()}:previous
     const v:Progress=third.version===3?{...third,version:4,clock:clock()}:third
+    if(v.cave!==undefined&&(!point(v.cave)||v.scene!=="outside"))return null
     if(v.version!==4||!validClock(v.clock)||!validFarm(v.farm)||v.seed!==seed||!point(v.position)||!integer(v.slot,bag.bar-1)||!integer(v.grid,40)
       ||!Array.isArray(v.pack)||v.pack.length!==bag.slots||!v.pack.every(s=>s===null||stack(s))
       ||tools.some(k=>count(v.pack,k)>1)||!Array.isArray(v.drops)
