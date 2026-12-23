@@ -29,7 +29,8 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const lab=import.meta.env.DEV&&new URLSearchParams(location.search).has('farmtest')
   const station=import.meta.env.DEV&&new URLSearchParams(location.search).has('nature')
   const book=journal(world.seed,space.spawn(),lab||station?()=>sessionStorage:undefined)
-  const cave=underground()
+  const cave=underground(signal)
+  let waiting=false
   const p=player(book.data.cave??book.data.position)
   const work=new Work(book.data,world,space,view.home,p)
 
@@ -59,6 +60,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const ui=mountWork(work,book,canvas,scene.textures.get('yard').getSourceImage() as HTMLImageElement,
     input,signal,()=>{dirty=true},()=>zoom)
   const home=ui.house
+  const shade=document.getElementById("shade")!
   const joinery=scene.textures.get('joinery').getSourceImage() as HTMLImageElement
   const active=()=>book.data.cave?cavern:book.data.scene==='outside'?space:home.space
   if(!book.data.cave&&book.data.scene==='outside'&&bedrock(p.x,p.y))Object.assign(p,bank)
@@ -126,6 +128,16 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     const moving=p.speed>0,previous=p.facing
     const command=input.read()
     const room=book.data.cave?'cavern':book.data.scene
+    if(room==='cavern'&&!cave.ready()){
+      waiting=true
+      shade.classList.add('dark')
+      return
+    }
+    if(waiting){
+      waiting=false;input.reset();dirty=true
+      shade.classList.remove('dark')
+      return
+    }
     canvas.dataset.room=room
     if(!panel.hidden||ui.modal.open||home.pause())command.x=command.y=0
     if((command.x||command.y)&&home.a.pose)home.stand()
@@ -164,7 +176,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
       elapsed+=Math.min(delta,80)
       if(elapsed>=50){time+=elapsed/1000;elapsed=0;dirty=true}
     }
-    if(room==='outside'&&Math.abs(p.x-ridge.x)<520&&Math.abs(p.y-ridge.y)<520)cave.warm(3)
+    if(room==='outside'&&Math.abs(p.x-ridge.x)<830&&Math.abs(p.y-ridge.y)<830)cave.warm(1)
     if(!dirty)return
     const ox=cameraAxis(Math.round(p.x),canvas.width,zoom,WORLD_WIDTH)
     const oy=cameraAxis(Math.round(p.y),canvas.height,zoom,HEIGHT)

@@ -1,11 +1,16 @@
 // Native resolution relief studies. Bake the fixed strata once per scene.
 import { clamp,noise } from '../world/habitat'
 import { randomStream } from '../world/meadow'
-import { width,height,relief,basins,rim } from '../world/cavern'
+import { shelves } from '../world/cavern'
 
-function panel(w:number,h:number){
+export function sheet(w:number,h:number){
+  if(typeof document==='undefined')return new OffscreenCanvas(w,h)
   const canvas=document.createElement('canvas')
   canvas.width=w;canvas.height=h
+  return canvas
+}
+export function panel(w:number,h:number){
+  const canvas=sheet(w,h)
   const c=canvas.getContext('2d')!,rand=randomStream(701)
   const dot=(x:number,y:number,color:string,b=1,d=1)=>{
     c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),b,d)
@@ -46,8 +51,57 @@ function panel(w:number,h:number){
 }
 
 export function outcrop(){
-  const {canvas,c,dot,rand,stone,root}=panel(440,250)
-  c.translate(220,145)
+  const {canvas,c,dot,rand,stone,root}=panel(900,460)
+  c.translate(450,300)
+  // Broad overlapping ledges recede along a joint behind the cave lip.
+  for(const [a,b,w,h] of [...shelves].sort((u,v)=>u[1]-v[1])){
+    const id=a+400
+    for(let dx=-w-45;dx<w+45;dx++){
+      const x=a+dx
+      const s=Math.sqrt(Math.max(0,1-(dx/w)**2))
+      const toe=b+Math.round(s*h+noise(x,b,21,id)*10)
+      const cap=b-Math.floor(s*h*1.83+noise(x,b,35,id)*28)
+      for(let y=cap;y<=toe&&s>0;y++){
+        const u=noise(x,y,13,id),chip=noise(x,y,4,20),grain=rand()
+        const strata=y+x*.14+u*7+chip*3
+        const breakAt=(strata+800)%19
+        const split=noise(x+y*.35,y*.47,22,id)
+        const cover=(y-cap)/(toe-cap)
+        let k=Math.floor(1+chip+u*2+grain+split)
+        if(breakAt<3||Math.abs(split-.43)<.039)k-=2
+        if(breakAt>16||cover<.23)k++
+        if(y>toe-6)k-=2
+        const green=cover<.22+u*.14||u+chip*.29>.98&&breakAt>6
+        dot(x,y,(green?['#262e18','#37431c','#525f23','#67752c','#7a8735','#98a144','#b2b04f']:
+          ['#322c26','#473e34','#5a5045','#706356','#897b65','#a8997d','#c7b792'])[Math.max(0,Math.min(6,k))]!)
+      }
+      if(s>0&&rand()<.054)root(x,cap+9,Math.floor(16+rand()*28),rand()-.5)
+      if(rand()<.18)stone(x,toe+Math.floor(rand()*9),2+Math.floor(s*rand()*15),2+Math.floor(s*rand()*17),true)
+      for(let i=0;i<8;i++){
+        const y=toe+Math.floor(rand()**2*54)
+        if(rand()<.75)dot(x,y,rand()<.5?'#231c1770':'#dfcd9266',2)
+      }
+    }
+  }
+  // Rubble fans at the exposed toe, fern rosettes in the wet seams.
+  for(const [a,b,w,h] of shelves){
+    for(let j=0;j<45;j++){
+      const u=rand()*1.98-.99
+      const x=a+Math.round(u*w),y=b+Math.floor(Math.sqrt(1-u*u)*h)+8
+      const n=Math.floor(4+rand()**2*25)
+      stone(x,y+Math.floor(13*rand()),n,Math.floor(n*(.51+.51*rand())),true)
+      if(j%3)continue
+      const line=j%2?y+7:y-Math.floor(Math.sqrt(1-u*u)*h*2.1)
+      for(let k=-3;k<4;k++){
+        const length=5+Math.floor(rand()*12)
+        for(let p=0;p<length;p++){
+          const X=x+p*k*.39,Y=line-p+Math.abs(k)*.016*p*p
+          dot(X,Y,'#333f17',2,3)
+          dot(X,Y-1,p%2?'#798633':'#abb446',2)
+        }
+      }
+    }
+  }
   for(let i=0;i<10500;i++){
     const x=(rand()+rand()-1)*113,y=(rand()+rand()-1)*46+13
     dot(x,y,rand()<.48?'#29201739':'#ac89553b',3,2)
@@ -85,103 +139,6 @@ export function outcrop(){
   for(const side of [-1,1])for(let i=0;i<23;i++){
     const x=side*(37+Math.floor(rand()*81)),h=Math.floor((1-i/24)*26)+4
     stone(x,Math.floor(i*.95)-6,Math.floor(h*.68+rand()*9),h,true)
-  }
-  return canvas
-}
-
-export function* chamber(){
-  const {canvas,c,dot,rand,stone,root}=panel(width,height)
-  c.fillStyle='#10141b';c.fillRect(0,0,width,height)
-  const floor=['#31343b','#404248','#494b50','#545659','#605f5c','#706a62','#82796a']
-  const face=['#14171e','#1c2029','#282c35','#363941','#47484c','#595752','#726c60','#948674']
-  // Scan back from each floor edge to form projected walls with fluted bedding.
-  for(let x=42;x<926;x++){
-    if(x%4===0)yield
-    let back=100
-    for(let y=715;y>10;y--){
-      const r=relief(x,y)
-      if(r>=0)back=0
-      else back++
-      if(back>80)continue
-      const a=noise(x,y,21,99),b=noise(x,y*2,7,14),f=rand()
-      const fleck=a+b*.7+f*.42
-      if(r>=0){
-        const k=Math.floor(fleck*2.9+noise(x,y,64,3))
-        dot(x,y,floor[Math.min(6,k)]!)
-        const seam=noise(x+y*.6,y*1.6,52,71)
-        if(a>.52&&Math.abs(seam-.44)<.011)dot(x,y,b>.46?'#25273080':'#9f917066')
-        if(seam>.67&&b>.62)dot(x,y,'#9b65373a',2)
-        if(r<23)dot(x,y,'rgba(10,14,23,'+(.66*(1-r/23)).toFixed(2)+')')
-      }else{
-        const high=48+noise(x,y,36,14)*22+b*5
-        if(back>high)continue
-        const layer=y+Math.sin(x*.024)*9+.09*x+13*a+b*3+noise(x,y,42,1)*13
-        const z=layer%21
-        const joint=noise(x+y*.38,y*.47,14,1)
-        let k=Math.floor(fleck*2.3+joint*2)
-        if(z<1.8||Math.abs(joint-.5)<.035)k-=3
-        if(z>18||b+f*.37>1)k++
-        if(back<9||back>high-15)k-=2
-        if(back>high-6)k-=2
-        dot(x,y,face[Math.min(7,Math.max(0,k))]!)
-      }
-    }
-  }
-  // Fringe of broken scree along the near lip and at faults.
-  for(let x=59;x<920;x+=3){
-    if(x%12===11)yield
-    for(let y=100;y<710;y+=3){
-    const d=relief(x,y)
-    if(d<0||d>4||rand()<.42||Math.abs(x-450)<40&&y>610)continue
-    const front=relief(x,y+8)<0
-    const n=Math.floor(5+noise(x,y,32,9)*17)
-    stone(x,front?y+Math.floor(n*.66):y,Math.floor(n*.77),Math.floor(n*(.42+rand()*.65)),false,true)
-  }
-  }
-  for(let i=0;i<6200;i++){
-    if(i%500===0)yield
-    const x=Math.floor(rand()*900),y=Math.floor(rand()*690),r=relief(x,y)
-    if(r<0||r>16&&rand()<.8)continue
-    if(r<6&&rand()<.21)stone(x,y,4+Math.floor(rand()*12),3+Math.floor(rand()*14),false,true)
-    else{
-      const n=1+Math.floor(rand()*4)
-      dot(x,y,'#21222a94',n+1,2);dot(x,y-1,'#b8a88c88',n)
-    }
-  }
-  // Drapery above the spring, with hollow scallops and pale calcite teeth.
-  for(let i=0;i<42;i++){
-    if(i%10===0)yield
-    const x=343+Math.floor(rand()*156)
-    const y=122+Math.round(57*noise(x,0,23,2))
-    const w=3+Math.floor(rand()*8)
-    for(let j=0;j<76;j++){
-      const r=Math.min(w,Math.floor(.5+j*.18))
-      for(let u=-r;u<=r;u++){
-        const k=clamp(.39+.31*Math.cos(2.6*u/Math.max(1,r)-.7)+.21*rand()-.28*j/76)
-        dot(x+u,y-j,['#302e2c','#4a4034','#675748','#85735d','#aa9071','#d9b98b'][Math.floor(k*5.9)]!)
-      }
-    }
-  }
-  for(let i=0;i<54;i++)stone(339+Math.floor(rand()*167),181+Math.floor(rand()*21),4+Math.floor(rand()*14),4+Math.floor(rand()*18),false,true)
-  for(const [a,b,w,h] of basins){
-    yield
-    for(let y=b-h-6;y<b+h+12;y++)for(let x=a-w-10;x<a+w+10;x++){
-      const d=rim(x,y,a,b,w,h)
-      if(d < -4)continue
-      const n=noise(x,y*4,17,21)+rand()*.24
-      if(y>b&&d<0)dot(x,y+4,'#3a3430',1,4)
-      if(d>3&&n>.94&&rand()<.33){dot(x,y,'#82b1ae',3);continue}
-      dot(x,y,d<-2?'#483f37':d<0?n>.58?'#dbc59a':'#ab906c':
-        d<2?'#78938a':d<5?'#497073':n+d*.032>1.29?'#1c3944':n>.55?'#30515b':'#254751')
-    }
-  }
-  for(const side of [-1,1]){
-    yield
-    for(let i=0;i<29;i++){
-      const x=450+side*(79+Math.floor(rand()*28))
-      stone(x,532+Math.floor(rand()*46),7+Math.floor(rand()*16),9+Math.floor(rand()*18),false,true)
-    }
-    for(let i=0;i<4;i++)root(450+side*(83+Math.floor(rand()*12)),519+i*6,26+i*5,-side*.64)
   }
   return canvas
 }

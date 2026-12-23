@@ -31,6 +31,26 @@ for(const mobile of [false,true])test('walk through thresholds '+(mobile?'touch'
       await p.locator('#geology button').filter({hasText:'Reset'}).click()
       await expect(p.locator('#geology input').first()).toHaveValue('1')
       await p.locator('#geology button').first().click()
+      await expect(p.locator('#geology input')).toHaveCount(14)
+      const jump=async(x:number,y:number)=>{
+        await p.evaluate(detail=>dispatchEvent(new CustomEvent('playtest',{detail})),{x,y})
+        await expect(c).toHaveAttribute('data-player',new RegExp('^'+x+'[.]000,'+y+'[.]000,'))
+      }
+      await jump(450,345)
+      const state=async()=>c.evaluate(el=>(el as HTMLElement).dataset.player!.split(',').map(Number))
+      if(mobile){
+        const box=(await p.locator('#stick').boundingBox())!
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*.14}]})
+      }else await p.keyboard.down('w')
+      await expect.poll(async()=> (await state())[1]).toBeLessThan(289)
+      await expect.poll(async()=> (await state())[3]).toBe(0)
+      const [,y,depth]=await state()
+      expect(y).toBeGreaterThan(260)
+      expect(depth).toBeGreaterThan(1)
+      expect(depth).toBeLessThanOrEqual(1.35)
+      if(mobile)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      else await p.keyboard.up('w')
+      await jump(450,613)
     }
     await walk(1,'outside')
   }

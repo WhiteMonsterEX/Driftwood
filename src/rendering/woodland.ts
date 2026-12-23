@@ -50,7 +50,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   const branches=branchPass(atlas,pixels)
   const layers={...defaults}
   const fading=new Map<number,number>()
-  let shelf:HTMLCanvasElement|undefined
+  let shelf:CanvasImageSource|undefined
   let visible: Item[]=[]
   const enabled=(o: Item)=>!o.removed && (o.coastal==='bed'?layers.submerged:
     o.coastal==='rock'||o.coastal==='debris'?layers.debris:
@@ -151,8 +151,8 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
     function ledge(y:number){
       if(drawn||y<ridge.y-12)return
       drawn=true
-      if(v.x<ridge.x+220&&v.x+v.w>ridge.x-220&&v.y<ridge.y+105&&v.y+v.h>ridge.y-145)
-        ctx.drawImage(shelf??=outcrop(),ridge.x-220,ridge.y-145)
+      if(v.x<ridge.x+450&&v.x+v.w>ridge.x-450&&v.y<ridge.y+160&&v.y+v.h>ridge.y-300)
+        ctx.drawImage(shelf??=outcrop(),ridge.x-450,ridge.y-300)
     }
     if(sky)openings(ctx,sky,visible)
     let painted=false,changing=false

@@ -278,3 +278,36 @@ until reload. The menu is absent on ordinary visits.
 Natural references used for placing near-surface roots and localized seepage
 - https://home.nps.gov/grba/learn/nature/airflow-and-cave-climate.htm
 - https://home.nps.gov/articles/000/what-s-dripping-in-the-cave.htm
+
+## Cavern Refinement · v0.0.12.1
+
+The cavern now spans 2016 × 1600 native pixels, extending north to y = −864
+and east without translating v4 feet or the southern threshold. Unusable
+saved positions still resolve to the dry landing. On the surface the original
+entrance is the datum for the shelves. Exposure skips local objects within
+the new footprint after population without renumbering harvest records.
+
+world/cavern.ts indexes limestone lobes and basins in 128-pixel cells. The
+same signed shore field drives the pool mask and wading. Depth above 1.35
+blocks movement. The existing walking controller handles short collision
+steps, speed bands and foot anchoring. The traveler uses a still waterline
+underground. Tapered pendant clusters and solid towers are rendered by
+ground depth with local fading. Disturbances move a few rigid sprites by a
+pixel and shed grit. There is no hazard simulation.
+
+The karst worker transfers one rock and one pool bitmap per visit to the
+world, released at scene shutdown. Preparation starts on approach. Direct
+reloads may hold the fade while the panels finish. Browsers without worker
+canvas support fall back to the same generator on the main thread. The
+surface bluff remains a single cached native panel. Only visible formations
+and local effects are composited. Footfall rings are capped at twelve.
+
+Use ?geology and Tune cavern. Controls include ambient, entrance, reach,
+shadow, dust, drift, clarity, depth tint, ripples, drops, bats, tremor,
+events and fade. Reset and Copy settings cover the whole session configuration.
+The settings are experimental and do not write to saves.
+
+Field references for the wooded bluff, erosion, stream sediment and calcite
+- https://www.floridastateparks.org/learn/natural-and-cultural-history-florida-caverns
+- https://www.nps.gov/articles/000/solution-caves.htm
+- https://www.nps.gov/maca/learn/nature/stalactites-stalagmites-and-cave-formations.htm

@@ -7,11 +7,11 @@ import { surge } from './surf'
 export const publicSheet=sheet
 export type Actor={gear?:Gear,point:Player, look:Look, images:HTMLImageElement[]}
 
-export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number){
+export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number,still=false){
   const {point:p,look,images}=actor
   const x=Math.round(p.x),y=Math.round(p.y)
   const sx=frame(p,look)*look.width,sy=look.rows[p.facing]*look.height
-  const wave=surge(x,y,time)
+  const wave=still?0:surge(x,y,time)
   const submerged=p.depth>0?Math.max(1,Math.round(movement.water.immersion*
     Math.sqrt(p.depth/movement.water.limit)+wave)):0
   if(!submerged&&actor.gear?.sky.layer.shadows&&actor.gear.work.data.scene==='outside'){

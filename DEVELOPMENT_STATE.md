@@ -1,5 +1,9 @@
 # Driftwood development state
 
+## v0.0.12.1 · Cavern Refinement · 2026-12-23
+
+Recovery v0.0.12 (00dcdae). Expanded the ridge, passages and spring, added wading and revised dripstone, shading and geology controls. Existing save coordinates retained. Environmental playtest pending. No mining or hazards.
+
 ## v0.0.12 · Beneath the Surface · 2026-12-23
 
 Walk-through cottage, shed and cavern doors. Western limestone shelf, stepped spring, daylight spill, tuned ambient effects and optional ?geology controls. Recovery v0.0.11.6 (605653d). Await owner review before any mining.

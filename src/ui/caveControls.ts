@@ -20,7 +20,7 @@ export function caveControls(signal:AbortSignal,dirty:()=>void){
     const fade=k==='fade'
     slider.min=fade?'80':k==='reach'?'.4':'0'
     slider.max=fade?'650':'2';slider.step=fade?'10':'.05'
-    label.append(fade?'Fade (ms)':k,slider,value);box.append(label)
+    label.append(fade?'Fade (ms)':k.replace('depthTint','Depth tint').replace(/^./,a=>a.toUpperCase()),slider,value);box.append(label)
     const refresh=()=>{slider.value=value.textContent=String(tuning[k])}
     slider.oninput=()=>{tuning[k]=slider.valueAsNumber;refresh();dirty()}
     slider.onchange=()=>slider.blur()
