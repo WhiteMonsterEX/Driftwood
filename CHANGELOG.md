@@ -1,5 +1,11 @@
 # Change log
 
+## v0.0.13.1 · Development Efficiency (documentation only)
+
+Feature/test navigation map, permanent scoped-inspection and incremental
+validation rules, phase-level reasoning guidance and recovery checkpoints.
+No game build or deployment; the playable version remains v0.0.13.
+
 ## v0.0.13 · Veins of the Earth
 
 Mine loose exposures, identify specimens and improve the pick at the shed.

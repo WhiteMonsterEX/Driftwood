@@ -1,4 +1,9 @@
-# Architecture · v0.0.11.2
+# Architecture
+
+Start with the current [feature and test map](FEATURE_MAP.md) for targeted
+work. This document contains detailed design contracts and historical
+decisions; the map and current development checkpoint describe the
+v0.0.13 entry points.
 
 ## Runtime
 

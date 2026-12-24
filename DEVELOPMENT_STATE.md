@@ -1,6 +1,25 @@
 # Driftwood development state
 
-## v0.0.13 · Veins of the Earth · release candidate
+## v0.0.13.1 · Development Efficiency · 2026-12-24
+
+Current playable release: v0.0.13 at c5038dd (main, develop and release tag
+matched at the completed audit). Preserve v0.0.12.3 at 36d4f60. This is a
+documentation-only milestone; no runtime version or release tag change.
+
+| Phase | Checkpoint |
+| --- | --- |
+| Baseline | Completed read-only audit reused; clean c5038dd base |
+| Implementation | Feature/test map, AGENTS, workflow and state updated; CI, pipeline and runtime unchanged |
+| Verification | Diff/whitespace and feature-map path checks passed; no runtime tests rerun |
+| Next | Integrate the documentation with the next authorized milestone; await owner direction before v0.0.14 |
+
+For each subsequent phase record the base and actual commit (or dirty-file
+scope), completed/pending work, exact validation evidence, asset preservation,
+limitations and next action here. Keep detailed history below. Reuse completed
+checks only when their inputs remain valid. Use Light for routine work,
+Medium for bounded implementation and High for risky cross-system work.
+
+## v0.0.13 · Veins of the Earth · deployed
 
 Verified v0.0.12.3 at 36d4f60 against live HTML and GitHub Actions.
 Local recovery/pre13 at 6d4d64f includes the mobile double-tap patch.
@@ -19,8 +38,12 @@ crafting. Checked all four zoom levels, portrait and landscape layouts,
 tuning reset and copy. The v4 test fixture is not an owner's personal
 save. Physical devices and owner art and balance review remain outstanding.
 See [Veins](docs/VEINS.md) for rates and recipes. The release branch is
-the staging boundary. Verify the full browser run, Actions and generated
-bytes before any promotion. Await explicit owner authorization.
+the staging boundary. Owner authorized publication; the completed audit
+confirmed main, develop and tag v0.0.13 at c5038dd and live deployment.
+The final local log recorded 97/97 unit, 26/26 Python and 40/40 browser
+tests (browser suite 11.3 min), along with the other release checks.
+These are historical results, not new executions for the documentation
+milestone. Physical-device and owner gameplay review remain outstanding.
 
 ## v0.0.12.3 · Final Cavern Polish · 2026-12-23
 

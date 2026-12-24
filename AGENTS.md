@@ -2,9 +2,11 @@
 
 ## Start and resume
 
-1. Read DEVELOPMENT_STATE.md, README.md and the relevant guides under docs.
-   Inspect git status, recent history, current branch, remote heads, tags and
-   applicable Actions runs. Read each existing file before modifying it.
+1. Read the current checkpoint at the top of DEVELOPMENT_STATE.md and
+   [the feature and test map](docs/FEATURE_MAP.md). Check git status, HEAD
+   and the milestone base. Read only relevant guides and files; inspect
+   remote refs and Actions when synchronizing or releasing. Read each
+   existing file before modifying it.
 2. Resume at the last verified checkpoint. Compare pending changes with the
    intended milestone and preserve owner edits and approved work. Never
    discard a dirty working tree or restart a release because a tool timed out.
@@ -13,6 +15,39 @@
    with remaining work. Never repeatedly regenerate or rebuild to mask errors.
 4. Respect the requested release boundary. Do not start the next milestone
    without direction. Keep this repository and its history intact.
+
+## Efficient development (permanent)
+
+- Scope each task to its feature-map row and direct dependencies. Expand
+  inspection only for an actual dependency, changed contract, or failure.
+  Prefer symbol searches, import lists and small excerpts over repository
+  dumps; cap command output, summarize logs and retain full evidence locally
+  when useful. Reuse verified facts for unchanged inputs.
+- Choose the lowest sufficient reasoning level: Light for routine edits
+  and numerical tuning, Medium for bounded implementation and integration,
+  High for cross-system design, compatibility, difficult bugs or uncertain
+  visual/performance decisions. Escalate when evidence warrants it; do not
+  trade away quality or mandatory validation. Recommend a level for each
+  milestone/phase; the owner controls model selection when not adjustable.
+- Work in independently verifiable phases. At each meaningful checkpoint
+  record scope, base and commit (or exact uncommitted changes), completed and
+  pending steps, evidence/commands, failures, asset provenance and next
+  action in the current DEVELOPMENT_STATE.md section. Commit coherent
+  changes on a topic branch where practical. Resume from that evidence
+  rather than redoing successful phases. Never record checks as passed
+  for files or inputs that changed afterward without appropriate rechecking.
+- During implementation run affected tests first and expand for shared
+  contracts. Use documentation-only checks for documentation-only work.
+  Keep the full existing release gate for runtime changes; reuse completed
+  valid results on unchanged inputs where possible, but never bypass CI.
+  See [workflow](docs/DEVELOPMENT_WORKFLOW.md) for commands and staging policy.
+- Start with existing assets and checksums. Process only new or requested
+  affected assets; validate dependent atlases/catalogs. Do not regenerate
+  approved art or re-inspect unchanged visuals without a risk-based reason.
+  Preserve private originals outside Git, staging, logs and deployment.
+- Maintain the feature map when responsibilities or dependencies change.
+  Defer broad refactors and tooling/CI rewrites until a concrete need
+  justifies the expense; incremental improvement is preferred.
 
 ## Character privacy
 
@@ -54,7 +89,7 @@ validate migrations before changing population order or versioned records.
   art and explicit asset approval before promotion. Keep fixtures visibly
   temporary and outside production imports.
 - Add regression tests with fixes. From a clean install run npm run check
-  before release. Inspect CI for the exact candidate and ensure the staged
+  before a game release. Inspect CI for the exact candidate and ensure the staged
   output matches its build. Stop promotion on any failure. Never describe
   skipped, unavailable or unexecuted checks as passed.
 - Work on develop or a topic branch. Follow docs/DEVELOPMENT_WORKFLOW.md for
@@ -75,7 +110,8 @@ validate migrations before changing population order or versioned records.
   of a reference sheet is separate from acceptance of its rendered sprites.
 - Maintain ground pivots, separate canopy alpha, small obstacle footprints,
   bounded caches and localized queries. Keep the underlying meadow intact.
-  Compare multiple seeds, all zooms and hidden layers in the actual browser.
+  For changes affecting generation or rendering, compare relevant seeds, zooms
+  and hidden layers in the actual browser.
   Record physical device coverage separately from emulation. Save meaningful
   verified checkpoints so recovery never requires regenerating approved art.
 - Preserve the approved v0.0.4.1 woodland and its original 120 × 80 sites.

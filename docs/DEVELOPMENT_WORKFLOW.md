@@ -2,9 +2,60 @@
 
 Use Node 24, Python 3.12, the committed npm lockfile and pinned Pillow. See
 the [setup commands](../README.md). Keep work on develop or a topic branch.
-Run npm run check locally. GitHub Actions repeats it on develop, release/v*
+Run npm run check locally before a game release. GitHub Actions repeats it on develop, release/v*
 and main pushes, and on pull requests into develop or main. Failed jobs
 block their dependent jobs. PR jobs have read-only repository access.
+
+## Incremental development
+
+1. Confirm scope, stable base, clean/dirty status and current checkpoint.
+   Use [FEATURE_MAP.md](FEATURE_MAP.md) to locate the relevant files and tests.
+   Inspect direct dependencies only as needed. Record scope and a reasoning
+   recommendation for each phase (Light routine, Medium bounded integration,
+   High risky/uncertain cross-system work); reassess at blockers.
+2. Make the smallest coherent change. Preserve approved artwork and private
+   sources. Compare existing hashes/catalog entries; process only affected
+   assets and validate the outputs plus dependent atlases. Reuse current
+   tooling and locked dependencies rather than reinstalling or regenerating
+   them at every checkpoint.
+3. Run focused regression tests for the feature, then expand when shared
+   contracts, rendering, input, inventory or persistence are affected.
+   Examples (from the repository root):
+
+   - Unit: `npx vitest run tests/unit/mining.test.ts` runs the matching file.
+   - Python: `python -m unittest discover -s tests/assets -p test_items.py -v`.
+   - Browser: `npm run test:browser -- tests/browser/mining.spec.ts` (or
+     add `-g 'test title'` for an individual scenario). Existing Playwright
+     config starts both dev and preview servers, so prepare a current build
+     if the preview output is absent or stale. Never test stale output as new.
+   - Type/lint: `npm run typecheck`, `npm run lint` as appropriate.
+
+   Inspect actual gameplay for affected visuals and interaction paths;
+   include desktop/touch, zooms, seeds and adjacent systems where relevant.
+   Consolidate review into meaningful passes; don't repeat unaffected
+   screenshots or benchmarks. Log exact commands, results and tested
+   revision; retain detailed failure logs and review captures privately when
+   needed. Use bounded output, targeted searches and concise summaries.
+
+4. At each verified phase, record the checkpoint at the top of
+   DEVELOPMENT_STATE.md: milestone/phase, base, commit or dirty-file scope,
+   completed work, test evidence, approved asset status, known issues,
+   pending tasks and next action. Include artifact locations when relevant
+   (no credentials or private art). Commit coherent work in a topic branch.
+   On resume compare status/diff and evidence, rerun only checks invalidated
+   by changes or missing evidence, and continue at the next action.
+5. Before a game release run the entire existing local gate once on the
+   final candidate, then follow the unchanged remote release gate below.
+   Repeat failures and affected dependencies after corrections; ensure the
+   final candidate is fully covered. Do not bypass any mandatory checks.
+   Do not rebuild repeatedly merely to prepare the same staged artifact.
+
+Documentation-only milestones can be committed to a non-release topic
+branch after reviewing the diff, checking references and confirming the
+runtime tree is unchanged. Do not bump the runtime version, create a game
+release tag, or push to a deployment-triggering branch solely to publish
+documentation. Carry the documentation into the next authorized gameplay
+milestone. Current CI and asset automation remain unchanged.
 
 ## GitHub Pages
 
