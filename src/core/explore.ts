@@ -1,6 +1,6 @@
 import { ridge,bedrock,bank } from '../world/cavern'
 import { underground } from '../rendering/cavern'
-import { caveControls } from '../ui/caveControls'
+import { caveControls,mineControls } from '../ui/caveControls'
 import { Prints } from '../effects/water'
 import { label,tickWorld } from '../world/clock'
 import { nature } from '../data/living'
@@ -34,6 +34,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const p=player(book.data.cave??book.data.position)
   const work=new Work(book.data,world,space,view.home,p)
 
+  work.mining.free=cave.space.free
   work.garden.field=view.field
   const actor=traveler(p,scene.textures.get('traveler').getSourceImage() as HTMLImageElement)
   const sky=climate(world.seed),wake=new Wake()
@@ -106,6 +107,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     },options)
   }
   if(new URLSearchParams(location.search).has('geology'))caveControls(signal,()=>{dirty=true})
+  if(import.meta.env.DEV&&new URLSearchParams(location.search).has("geology"))mineControls(signal)
   const display=conditions(sky,signal,()=>{dirty=true})
   let debug:ReturnType<typeof import('../ui/natureLab').natureLab>|undefined
   if(import.meta.env.DEV&&(station||new URLSearchParams(location.search).has('playtest'))){
@@ -167,7 +169,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     debug?.apply()
     const stamp=label(Math.floor((clock.hours+pending*24/cfg.day)/24)*24+sky.light.h)
     if(display.textContent!==stamp)display.textContent=stamp
-    if(room==='outside'&&work.tick(Math.min(100,delta)))dirty=true
+    if((room==='outside'||room==='cavern'&&activeTime)&&work.tick(Math.min(100,delta)))dirty=true
     ui.flush()
     since+=delta
     if(moving&&(!p.speed||since>3000)){ui.save();since=0}

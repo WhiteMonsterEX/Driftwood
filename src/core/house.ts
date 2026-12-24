@@ -1,3 +1,4 @@
+import { learn } from './fieldbook'
 import { buildings,costs,finishes,furniture,isFurniture,originals,recipes,rooms,waste,
   type Piece,type Room,type Surface,type Litter } from '../data/interior'
 import { isTool,plans } from '../data/reclaim'
@@ -63,8 +64,11 @@ export function packPiece(d:Progress,uid:string){
   d.inside.edits[uid]={...p,room:'pack'}
   return true
 }
+export function available(d:Progress){
+  return recipes.filter(r=>!('sample' in r)||d.book.knowledge[r.sample]===3)
+}
 export function craft(d:Progress,id:string){
-  const recipe=recipes.find(q=>q.id===id),bench=getPiece(d,'shed-bench')
+  const recipe=available(d).find(q=>q.id===id),bench=getPiece(d,'shed-bench')
   if(!recipe||bench?.room!==d.scene||bench.rank!==3||recipe.station!==bench.id)return false
   const copy=structuredClone(d.pack),item=recipe.output
   if(!pay(copy,recipe.cost))return false
@@ -75,6 +79,7 @@ export function craft(d:Progress,id:string){
     copy[slot]={id:item,uid,n:1}
     d.inside.edits[uid]={uid,id:item,x:0,y:0,room:'pack',turn:0,rank:3,on:false}
   }else if(give(copy,item,recipe.n))return false
+  learn(d,"craft",id)
   d.pack=copy
   return true
 }

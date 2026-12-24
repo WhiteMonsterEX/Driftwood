@@ -17,8 +17,8 @@ function fixture(seed=42){
   return new Work(data,world,space,preview(),p)
 }
 const w=fixture()
-it('registers six individual tools and six stackable materials',()=>{
-  expect(Object.values(items).filter(i=>i.category==='resource')).toHaveLength(6)
+it('registers six individual tools and nine stackable materials',()=>{
+  expect(Object.values(items).filter(i=>i.category==='resource')).toHaveLength(9)
   expect(bag.bar).toBe(8)
   expect(empty()).toHaveLength(24)
   for(const tool of tools){
@@ -146,8 +146,32 @@ it('rejects invalid saves, preserves unreadable originals, guards other tabs and
   expect(locked.reset(true)).toBe(true)
   expect(count(journal(42,anchor,store).data.pack,'hammer')).toBe(1)
   expect(map.get(key+'.recovery')).toBe('broken')
-  for(const fields of [{version:5},{seed:17},{parts:{rail:4}},{pack:[]},{slot:-1},
+  for(const fields of [{version:6},{seed:17},{parts:{rail:4}},{pack:[]},{slot:-1},
     {pack:a.data.pack.map((s,i)=>i===1?{id:'hammer',n:1}:s)}])
     expect(read(JSON.stringify({...a.data,...fields}),42)).toBeNull()
   expect(safePosition(w.space,{x:anchor.x,y:anchor.y-70})).toEqual(w.space.spawn())
+})
+
+it('keeps one recoverable cave drop through a full pack, contact save and reload',()=>{
+  const job=fixture(),d=job.data
+  d.cave={x:450,y:613}
+  give(d.pack,'pick',1)
+  give(d.pack,'wood',23*99)
+  Object.assign(job.p,d.cave)
+  job.tick(16)
+  Object.assign(job.p,{x:418,y:582})
+  job.mining.start(job.mining.target()!)
+  for(let i=0;i<3;i++)job.tick(100)
+  expect(d.mine.seams['stone-0']!.damage).toBe(1)
+  const saved=read(JSON.stringify(d),42)!
+  expect(saved.mine).toEqual(d.mine)
+  for(let i=0;i<25;i++)job.tick(100)
+  expect(d.mine.drops).toHaveLength(1)
+  const restored=read(JSON.stringify(d),42)!
+  expect(restored.mine).toEqual(d.mine)
+  const n=d.mine.drops[0]!.n
+  d.pack[1]=null
+  for(let i=0;i<12;i++)job.tick(100)
+  expect(count(d.pack,'stone')).toBe(n)
+  expect(d.mine.drops).toEqual([])
 })

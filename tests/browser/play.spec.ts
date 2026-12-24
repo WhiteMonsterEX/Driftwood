@@ -117,6 +117,11 @@ test.describe('touch gameplay',()=>{
       const b=(await page.locator(selector).boundingBox())!
       return {x:b.x+b.width/2+dx,y:b.y+b.height/2+dy,id}
     }
+    await expect(page.locator('body')).toHaveCSS('touch-action','manipulation')
+    await page.touchscreen.tap(185,310)
+    await page.touchscreen.tap(185,310)
+    await expect(page.locator('[data-zoom="2"]')).toHaveAttribute('aria-pressed','true')
+    expect(await page.evaluate(()=>visualViewport?.scale)).toBe(1)
     const steer=await point('#stick',1,-28,-28),run=await point('#run',2)
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[steer]})
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[steer,run]})
@@ -130,6 +135,7 @@ test.describe('touch gameplay',()=>{
     await page.setViewportSize({width:844,height:390})
     await expect(canvas(page)).toHaveAttribute('width','844')
     await page.tap('[data-zoom="4"]')
+    await expect(page.locator('[data-zoom="4"]')).toHaveAttribute('aria-pressed','true')
     expect((await state(page)).x).toBe(after.x)
     expect(await page.evaluate(()=>scrollY===0&&document.body.scrollWidth<=innerWidth)).toBe(true)
   })

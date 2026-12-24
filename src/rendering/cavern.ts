@@ -1,3 +1,4 @@
+import { deposits } from './minerals'
 import { cameraAxis } from '../world/meadow'
 import { width,height,north,tuning as t,waterline,cavernSpace,type Boulder } from '../world/cavern'
 import { clamp } from '../world/habitat'
@@ -167,6 +168,7 @@ export function underground(signal:AbortSignal){
       }
       c.globalAlpha=1
     }
+    deposits(c,actor.gear!.work,on)
     // Keep hidden passages opaque. Apply the mask before overhangs, whose
     // projected pixels can lie far outside their visible ground footprint.
     const mx=vision.x-field.rx*field.pitch-1,my=vision.y-field.ry*field.pitch-1
@@ -195,7 +197,7 @@ export function underground(signal:AbortSignal){
     const step=waist*dt/135
     immersion=wet?Math.min(waist,immersion+step):Math.max(0,immersion-step)
     if(!immersion)light(px,py,14,6,'#090c14',.77)
-    paintPlayer(c,{point:p,look:actor.look,images:actor.images},time,true,Math.round(immersion))
+    paintPlayer(c,actor,time,true,Math.round(immersion))
     for(const s of visible)if(s.y>py){
       if(flying&&s.y>batDepth){drawBat();flying=false}
       const dist=Math.max(Math.abs(px-s.x)-s.w,s.y-py-s.h-24)

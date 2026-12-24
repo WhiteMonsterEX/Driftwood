@@ -108,7 +108,13 @@ export const reachInside=78
 function recipe(id:Furnishing|'lumber',cost:Cost,n=1){
   return {id:'joinery-'+id,station:'workbench',output:id,n,cost,requires:[],duration:0}
 }
+export const mineralRecipes=[
+  {...recipe('hearth',{clay:2,stone:4}),sample:'clay'},
+  {...recipe('portrait',{iron:1,wood:2,fiber:1}),sample:'iron'},
+  {...recipe('lumber',{quartz:1,wood:2},3),id:'grit-lumber',sample:'quartz'},
+] as const
 export const recipes=[
+  ...mineralRecipes,
   ...supplies,
   recipe('lumber',{wood:3},2),recipe('chest',{lumber:3}),recipe('shelf',{lumber:2}),
   recipe('table',{lumber:3}),recipe('chair',{lumber:1}),recipe('stool',{wood:2}),

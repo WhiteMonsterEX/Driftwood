@@ -1,3 +1,4 @@
+import { strata } from "../../src/data/minerals"
 import { sight } from '../../src/world/sight'
 import { flight,flightDuration } from '../../src/world/flight'
 import { player,advance } from '../../src/entities/player'
@@ -29,6 +30,7 @@ it('connects each side chamber, spring and exit without crossing deep water',()=
       if(!seen.has(id)&&cavern.free(pt[0]!,pt[1]!)){seen.add(id);queue.push(pt)}
     }
   }
+  for(const s of Object.values(strata))for(const [x,y] of s.sites)expect(seen.has([Math.round((x-2)/4)*4+2,Math.round((y-1)/4)*4+1].join()),String([x,y])).toBe(true)
   for(const id of ['450,653','426,333','762,269','202,409','694,481','294,-107','834,-511','1418,-247','1746,265','1550,-555','1814,509'])expect(seen.has(id),id).toBe(true)
 })
 

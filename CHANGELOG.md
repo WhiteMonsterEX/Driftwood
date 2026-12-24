@@ -1,5 +1,12 @@
 # Change log
 
+## v0.0.13 · Veins of the Earth
+
+Mine loose exposures, identify specimens and improve the pick at the shed.
+The personal journal tracks six attributes, dated discoveries and uses.
+New recipes support a working hearth, a sunset landscape and more efficient
+lumber production. Includes the mobile double-tap zoom fix.
+
 ## v0.0.12.3 · Final Cavern Polish · 2026-12-23
 
 Wade through all 15 cavern pools. Stone still blocks movement. Muted the

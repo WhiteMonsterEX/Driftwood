@@ -39,3 +39,28 @@ export function caveControls(signal:AbortSignal,dirty:()=>void){
   })
   signal.addEventListener('abort',()=>{box.remove();open.remove()},{once:true})
 }
+
+import { balance,miningDefaults } from '../data/minerals'
+export function mineControls(signal:AbortSignal){
+  const panel=document.getElementById('panel')!,box=document.createElement('details')
+  box.innerHTML='<summary>Mining trials</summary><p>Multipliers. Density sets the recruitment cap. Recovery affects future breaks.</p>'
+  panel.append(box)
+  const reset=document.createElement('button'),copy=document.createElement('button')
+  const sliders=(Object.keys(balance) as (keyof typeof balance)[]).map(k=>{
+    const row=document.createElement('label'),slider=document.createElement('input'),out=document.createElement('span')
+    slider.type='range';slider.min='.25';slider.max=k==='density'?'1.75':'3';slider.step='.05'
+    const refresh=()=>slider.value=out.textContent=String(balance[k])
+    slider.oninput=()=>{balance[k]=slider.valueAsNumber;refresh()}
+    row.append(k,slider,out);box.append(row);refresh()
+    return refresh
+  })
+  reset.textContent='Reset mining'
+  reset.onclick=()=>{Object.assign(balance,miningDefaults);sliders.forEach(fn=>fn())}
+  copy.textContent='Copy mining'
+  copy.onclick=async()=>{
+    const text=JSON.stringify(balance)
+    try{await navigator.clipboard.writeText(text)}catch{prompt('Copy mining',text)}
+  }
+  box.append(reset,copy)
+  signal.addEventListener('abort',()=>box.remove(),{once:true})
+}

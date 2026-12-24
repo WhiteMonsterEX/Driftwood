@@ -1,3 +1,9 @@
+import { fieldbook } from './fieldbook'
+import { title as itemName } from '../core/fieldbook'
+import { compatible,type Exposure } from '../core/mining'
+import { isMineral,strata } from '../data/minerals'
+import { specimen } from '../rendering/minerals'
+import hit from '../../assets/audio/strike.wav?no-inline'
 import { farmFrames,farmSize } from '../../assets/farm/harvest'
 import harvest from '../../assets/farm/harvest.png?no-inline'
 import { cropItem } from '../data/agriculture'
@@ -24,7 +30,7 @@ function farmIcon(id:string){
   return '<i style="clip-path:'+crop+';background-image:url('+harvest+');background-size:'+a*100/size+'% '+b*100/size+'%;background-position:'+
     (x-(size-w)/2)*100/(a-size)+'% '+(y-(size-h)/2)*100/(b-size)+'%;background-repeat:no-repeat"></i>'
 }
-const icon=(id:Id)=>cropItem(id)?farmIcon(id):items[id].category==='furniture'||id==='lumber'?token(id):'<i style="background-image:url('+icons+');background-position:'+items[id].icon*12.5+'% center"></i>'
+const icon=(id:Id)=>isMineral(id)&&id!=='stone'?'<i style="background-size:contain;background-image:url('+specimen(id).toDataURL()+')"></i>':cropItem(id)?farmIcon(id):items[id].category==='furniture'||id==='lumber'?token(id):'<i style="background-image:url('+icons+');background-position:'+items[id].icon*12.5+'% center"></i>'
 const packArt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V3h6v2M4 11q0-6 6-6h4q6 0 6 6v9H4zM4 11h16M8 20v-5h8v5M9 10v3m6-3v3"/></svg>'
 export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanvasElement,atlas:HTMLImageElement,
   input:ReturnType<typeof controls>,signal:AbortSignal,dirty:()=>void,zoom:()=>number){
@@ -34,8 +40,8 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     <div id="context"><button hidden id="inspect">Cottage</button><button hidden id="use"></button></div>
     <div id="soilHint" hidden></div><div id="notice" role="status" hidden></div><div id="warning" hidden></div>
     <dialog id="sheet"><div id="head"><h2></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>`)
-  el('panel').insertAdjacentHTML('beforeend',`<p>1–8 select · I pack · E use · R inspect. Tap an object. Hold E or the action button to keep swinging. Find seeds in the shed menu. Tap a tile or face it and press E. Harvest by hand. Refill at the well.</p>
-    <button id="restore">Recover previous save</button><button id="reset">Reset walk</button>`)
+  el('panel').insertAdjacentHTML('beforeend',`<p>1–8 select · I pack · E use · R inspect. Tap an object. Hold E or the action button to keep swinging. Look for loose seams under the northwest ridge. Study finds and refit your pick in the shed. Find seeds in the shed menu. Tap a tile or face it and press E. Harvest by hand. Refill at the well.</p>
+    <button id="notes">Field journal · J</button><button id="restore">Recover previous save</button><button id="reset">Reset walk</button>`)
   const modal=el('sheet') as HTMLDialogElement,content=el('content')
   let cursor=-1,half=false,timeout=0,pressed=false
   function warn(text:string){
@@ -54,9 +60,11 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     clearTimeout(timeout)
     timeout=window.setTimeout(()=>{el('notice').hidden=true},1850)
   }
+  const description=(id:Id)=>isMineral(id)&&id!=='stone'&&d.book.knowledge[id]===3?strata[id].use:
+    id==='pick'?'Hold to mine loose deposits. Study & refit in the shed.':items[id].description
   function slots(n:number,pack=false){
     return d.pack.slice(0,n).map((s,i)=>{
-      const title=s?items[s.id].name+' · '+items[s.id].description:'Empty'
+      const title=s?itemName(d,s.id)+' · '+description(s.id):'Empty'
       return `<button class="slot" data-slot="${i}" aria-pressed="${(pack?cursor:d.slot)===i}" title="${title}" aria-label="${i+1} ${title}">
         ${i<bag.bar?'<small>'+(i+1)+'</small>':''}${s?icon(s.id)+(s.id==='can'?'<b>'+d.farm.water+'</b>':isTool(s.id)?'':'<b>'+s.n+'</b>'):''}</button>`
     }).join('')
@@ -67,10 +75,11 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     w.held=false
     d.slot=i;belt();save();dirty()
     const s=d.pack[i]
-    if(s)note(items[s.id].name+(s.id==='can'?' · '+d.farm.water+'/'+d.farm.capacity:''))
+    if(s)note(itemName(d,s.id)+(s.id==='can'?' · '+d.farm.water+'/'+d.farm.capacity:''))
   }
   function close(){modal.close();input.reset();dirty()}
   function open(title:string){
+    modal.classList.remove('folio')
     input.reset();w.held=false
     modal.querySelector('h2')!.textContent=title
     if(!modal.open)modal.showModal()
@@ -80,7 +89,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     open('Field pack')
     const stack=d.pack[cursor]
     content.innerHTML=`<div id="inventory">${slots(bag.slots,true)}</div>
-      <div id="info">${stack?icon(stack.id)+'<div><strong>'+items[stack.id].name+' · '+stack.n+'</strong><br>'+items[stack.id].description+'</div>':'Select a stack, then its destination. The top row is your hotbar.'}</div>
+      <div id="info">${stack?icon(stack.id)+'<div><strong>'+itemName(d,stack.id)+' · '+stack.n+'</strong><br>'+description(stack.id)+'</div>':'Select a stack, then its destination. The top row is your hotbar.'}</div>
       <div class="actions">${stack&&stack.n>1?'<button id="split" aria-pressed="'+half+'">'+(half?'Moving half':'Split half')+'</button>':''}
       ${stack&&cursor<bag.bar?'<button id="choose">Select</button>':''}
       ${stack?.uid&&d.scene!=='outside'?'<button id="place">Place</button>':stack&&!d.cave&&d.scene==='outside'&&!stack.uid&&stack.id!=='lumber'&&!isTool(stack.id)?'<button id="put">Set down</button>':''}</div>`
@@ -125,6 +134,11 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     el('part').onchange=e=>inspect((e.target as HTMLSelectElement).value as Part)
     el('repair').onclick=()=>{close();w.startRepair(id)}
   }
+  const readBook=fieldbook(d,modal,open,signal)
+  el('notes').onclick=()=>{
+    el('menu').click()
+    if(!w.busy&&!house.pause())readBook()
+  }
   function toggleBag(){if(house.a.pose)house.stand();if(modal.open)return close();cursor=-1;half=false;pack()}
   el('bag').onclick=toggleBag
   el('close').onclick=close
@@ -147,6 +161,34 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
       else warn('Save changed or no valid backup. Reload before trying again.')
     }catch{warn('Storage unavailable. Reset canceled.')}
   }
+  // Unlock on the start gesture even on browsers requiring transient activation.
+  const tap=new Audio(hit)
+  let unlocked=false
+  function prime(){
+    if(unlocked)return
+    tap.volume=0
+    void tap.play().then(()=>{unlocked=true;if(!tap.volume)tap.pause()}).catch(()=>{})
+  }
+  w.mining.sound=k=>{
+    tap.volume=k==='clay'?.17:.32
+    tap.preservesPitch=false
+    tap.playbackRate={stone:1,clay:.72,iron:.89,quartz:1.3}[k]
+    tap.currentTime=0
+    void tap.play().catch(()=>{})
+  }
+  signal.addEventListener('abort',()=>tap.pause(),options)
+  function dig(a?:Exposure){
+    if(!a||w.busy||house.pause()||modal.open)return
+    prime()
+    if(w.tool==='pick'&&!compatible(d,a.seam.kind)){
+      open('A fragile seam')
+      content.innerHTML='<p>This pick will crush the sample. Only stone will remain. Refit the pick in the shed for intact recovery.</p><div class="actions house"><button id="leave">Leave intact</button><button id="break">Break for stone</button></div>'
+      el('leave').onclick=close
+      el('break').onclick=()=>{close();w.mining.start(a,true)}
+      el('leave').focus()
+    }else w.mining.start(a)
+    dirty()
+  }
   const release=()=>{pressed=false;w.held=false}
   for(const name of ['pointerup','pointercancel','blur','pagehide'])window.addEventListener(name,release,options)
   document.addEventListener('visibilitychange',release,options)
@@ -155,7 +197,8 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
       {...t,name:'',tool:null,key:'drop',yield:{},hits:1},w.space))
   }
   function use(){
-    if(d.cave||house.pause())return
+    if(house.pause())return
+    if(d.cave)return dig(w.mining.target())
     const drop=groundStack()
     if(drop){delete drop.manual;w.changed=true;dirty();return}
     const garden=w.garden.plan()
@@ -176,11 +219,16 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     if(e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLInputElement)return
     if(e.code==='Escape'&&modal.open){e.preventDefault();e.stopImmediatePropagation();close();return}
     if(house.pause())return
+    if(e.code==='KeyJ'&&!e.repeat&&el('panel').hidden&&!w.busy){
+      if(modal.open)close()
+      else readBook()
+      return
+    }
     if(e.code==='KeyI'&&!e.repeat&&el('panel').hidden){toggleBag();return}
     if(modal.open||!el('panel').hidden||e.repeat)return
     if(/^[1-8]$/.test(e.key))select(+e.key-1)
     if(d.scene!=='outside'&&['KeyR','KeyE'].includes(e.code))return
-    if(d.cave)return
+    if(d.cave&&e.code==='KeyR')return
     if(e.code==='KeyR')inspect()
     if(e.code==='KeyE'&&!pressed){pressed=true;use()}
   },{signal,capture:true})
@@ -189,7 +237,8 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     if(!el('panel').hidden||modal.open||e.button!==0||w.busy)return
     const [ox=0,oy=0]=canvas.dataset.origin!.split(',').map(Number)
     const pos={x:(e.offsetX-ox)/zoom(),y:(e.offsetY-oy)/zoom()}
-    if(d.cave||house.point(pos))return
+    if(d.cave)return dig(w.mining.target(pos))
+    if(house.point(pos))return
     const id=section(pos),t=w.target(pos)
     const task=w.garden.plan(pos)
     const {x,y}=suggest(w,pos),tile=d.farm.tiles[key(root(d.farm,x,y),y)]
@@ -206,7 +255,14 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     house.update()
     const info=el('soilHint')
     info.hidden=true
-    if(d.cave||d.scene!=='outside'){
+    if(d.cave){
+      const t=w.mining.target(),button=el('use')
+      const text=t?(w.tool==='pick'?'Mine · ':'Pick needed · ')+t.name:''
+      if(button.textContent!==text)button.textContent=text
+      button.hidden=!t;el('inspect').hidden=true
+      return
+    }
+    if(d.scene!=='outside'){
       el('inspect').hidden=el('use').hidden=true
       return
     }

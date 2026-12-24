@@ -1,3 +1,6 @@
+import { learn,title as itemTitle,examine } from '../core/fieldbook'
+import { fit } from '../core/mining'
+import { minerals,refit,strata } from '../data/minerals'
 import { bank,cross,landing,tuning } from '../world/cavern'
 import { sleep } from '../world/clock'
 import { nature } from '../data/living'
@@ -6,10 +9,10 @@ import { choices,supplies } from '../world/farm'
 import './rooms.css'
 import { roomsAtlas as frames,atlasSize } from '../../assets/interior/joinery'
 import atlas from '../../assets/interior/joinery.png?no-inline'
-import { furniture,reachInside,rooms,recipes,waste,well,type Piece,type Room,type Litter,type Surface } from '../data/interior'
+import { furniture,reachInside,rooms,waste,well,type Piece,type Room,type Litter,type Surface } from '../data/interior'
 import { items,states,type Id,type Cost } from '../data/reclaim'
 import { area,contains,entrance,gap,getPiece,indoors,layout,pixels } from '../world/interior'
-import { clean,condition,cost,craft,finish,keyOf,mend,options,packPiece,place,price,proposal,restorePiece,storage,transfer } from '../core/house'
+import { available,clean,condition,cost,craft,finish,keyOf,mend,options,packPiece,place,price,proposal,restorePiece,storage,transfer } from '../core/house'
 import { count } from '../entities/inventory'
 import { player } from '../entities/player'
 import { near } from '../world/harvest'
@@ -86,7 +89,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       if(leaving&&!w.space.free(bank.x,bank.y))return note('Doorway obstructed')
       fade(()=>{
         if(leaving)delete d.cave
-        else {d.position={...bank};d.cave={...landing}}
+        else {learn(d,'descend');d.position={...bank};d.cave={...landing}}
         Object.assign(p,player(leaving?bank:landing),{facing:leaving?'south':'north'})
       })
     }else if(!d.cave){
@@ -125,7 +128,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
   function bill(c:Cost){
     return Object.entries(c).map(([k,n])=>{
       const id=k as Id,held=count(d.pack,id)
-      return '<span class="'+(held<n?'short':'')+'">'+ui.icon(id)+items[id].name+' '+held+'/'+n+'</span>'
+      return '<span class="'+(held<n?'short':'')+'">'+ui.icon(id)+itemTitle(d,id)+' '+held+'/'+n+'</span>'
     }).join(' ')
   }
   function repairRow(rank:number,c:Cost){
@@ -146,6 +149,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       (rank===3&&options(s).length?'<p>Choose finish</p>'+actions(...options(s).map(name=>button(name,'finish-'+name))):''))
     elAction('fix',()=>{
       if(!mend(d,room,s))return fail('More materials needed')
+      learn(d,'build',s.key)
       if(s.shared)w.home.layers[s.shared].state=d.parts[s.shared]!
       commit();surface(s)
     })
@@ -165,7 +169,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
   function store(q:Piece,from=-1,split=false){
     const slots=storage(d,q.uid)
     const group=(start:number,list:typeof slots)=>'<div class="bins">'+list.map((s,i)=>
-      '<button class="slot" data-cell="'+(start+i)+'" aria-label="'+(s?items[s.id].name+' '+s.n:'Empty')+
+      '<button class="slot" data-cell="'+(start+i)+'" aria-label="'+(s?itemTitle(d,s.id)+' '+s.n:'Empty')+
       '" aria-pressed="'+(start+i===from)+'">'+(s?ui.icon(s.id)+'<b>'+s.n+'</b>':'')+'</button>').join('')+'</div>'
     detail(items[q.id].name,'<p>Storage · '+slots.filter(Boolean).length+' / '+slots.length+'</p>'+group(d.pack.length,slots)+
       '<p>Pack · '+d.pack.filter(Boolean).length+' / '+d.pack.length+'</p>'+group(0,d.pack)+
@@ -182,6 +186,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     elAction('half',()=>store(q,from,!split))
   }
   function craftMenu(){
+    const recipes=available(d)
     const y=content.querySelector('.recipes')?modal.scrollTop:0
     detail('Joiner’s bench','<div class="recipes">'+recipes.map(s=>button(ui.icon(s.output)+items[s.output].name+
       ' × '+s.n+'<small>'+bill(s.cost)+'</small>',s.id)).join('')+'</div>')
@@ -211,6 +216,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       repairRow(q.rank,price(q))+(q.id==='workbench'?'':actions(button('Move','move'),button('Pack','pack'))))
     elAction('fix',()=>{
       if(!restorePiece(d,q.uid))return fail('More materials needed')
+      learn(d,'build',q.id)
       commit();piece(getPiece(d,q.uid)!)
     })
     elAction('switch',()=>{d.inside.edits[q.uid]={...q,on:!q.on};commit();close()})
@@ -239,6 +245,21 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       commit();close();note('Planting stock collected')
     }
   }
+  function samples(){
+    const found=minerals.filter(k=>d.book.knowledge[k]&&count(d.pack,k))
+    detail('At the shed window','<p>Daylight catches the edges. Bring an intact sample here to identify it and work out its use.</p>'+
+      actions(...found.map(k=>button(ui.icon(k)+['','Examine ','Test uses · ','Understood · '][d.book.knowledge[k]]+itemTitle(d,k),'study-'+k,d.book.knowledge[k]===3)))+
+      '<h3>Dress the pick &amp; fit a new haft</h3><p>More force and finer control for intact recovery. Keep your existing pickaxe.</p>'+
+      (d.mine.fitted?'<p>Fitted pickaxe ready</p>':'<div id="cost">'+bill(refit)+'</div>'+actions(button(count(d.pack,'pick')?'Refit pickaxe':'Bring your pickaxe','refit',!count(d.pack,'pick')))))
+    elAction('refit',()=>{
+      if(!fit(d))return fail('Check the materials in your pack')
+      commit();samples()
+    })
+    for(const k of found)elAction('study-'+k,()=>{
+      if(!examine(d,k))return
+      commit();samples();fail(itemTitle(d,k)+' · '+(d.book.knowledge[k]===3?strata[k].use+' Craft at the repaired bench.':strata[k].feature))
+    })
+  }
   function browse(at?:Position){
     if(pause())return
     if(a.pose)return stand()
@@ -259,11 +280,12 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     const remaining=entries.slice(4)
     const group=(title:string,group:typeof entries)=>group.length?'<h3>'+title+'</h3><div class="houseList">'+
       group.map(o=>button(o.label,o.key)).join('')+'</div>':''
-    content.innerHTML=(room==='shed'?actions(button('Seed box','supply')):'')+group('Nearby',nearby)+group('Clear away',remaining.filter(o=>o.key.startsWith('clear-')))+
+    content.innerHTML=(room==='shed'?actions(button('Seed box','supply'),button('Study & refit','samples')):'')+group('Nearby',nearby)+group('Clear away',remaining.filter(o=>o.key.startsWith('clear-')))+
       group('Structure & finishes',remaining.filter(o=>o.key.startsWith('surface-')))+
       group('Furnishings',remaining.filter(o=>o.key.startsWith(room+'-')||o.key.startsWith('made-')))
     modal.scrollTop=0
     elAction('supply',seedBox)
+    elAction('samples',samples)
     for(const e of entries)elAction(e.key,e.run)
   }
   function begin(uid:string){

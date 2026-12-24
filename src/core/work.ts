@@ -1,4 +1,6 @@
 import { touchesSupport,key } from '../world/farm'
+import { Mining,type Exposure } from './mining'
+import { learn,title,level } from './fieldbook'
 import { Garden } from './garden'
 import { bag,balance,items,reach,swing,isTool,type Tool,type Cost,type Id } from '../data/reclaim'
 import { give,count } from '../entities/inventory'
@@ -15,6 +17,7 @@ type Strike={target:Target,tool:Tool,age:number,landed:boolean,part?:Part,rank?:
 type Fall={target:Target,age:number,side:number}
 type Burst=Position & {age:number,color:string}
 export class Work{
+  mining=new Mining(this)
   garden=new Garden(this)
   strike:Strike|undefined
   falling:Fall|undefined
@@ -91,6 +94,7 @@ export class Work{
     this.delay=300
   }
   private finish(t:Target,stump=false){
+    if(stump)learn(this.data,'fell',t.object?.species,2)
     const state=stump?'stump':'gone'
     this.data.changes[t.key]=state
     change(this.world,this.space,t.key,state)
@@ -103,11 +107,13 @@ export class Work{
   private impact(s:Strike){
     const {target:t,tool,part}=s
     s.landed=true
+    if(this.data.cave)return this.mining.hit(t as Exposure)
     if(this.tool!==tool||(!part&&!reachable(this.p,t,this.space))){
       this.held=false;return
     }
     if(part){
       if(!repair(this.data,this.home,this.p,part,s.rank!))return
+      learn(this.data,"build",part)
       this.tell(parts[part]+' · '+(this.data.parts[part]===3?'Complete':'Improved'))
       if(part==='ivy')this.scatter(t,{fiber:3})
     }else{
@@ -122,6 +128,7 @@ export class Work{
     this.changed=true
   }
   tick(dt:number){
+    if(this.data.cave)this.mining.tick(dt)
     const redraw=this.garden.tick(dt)||!!(this.busy||this.burst||this.delay)
     if(this.burst&&(this.burst.age+=dt)>270)this.burst=undefined
     if(this.falling&&(this.falling.age+=dt)>=balance.fall){
@@ -134,20 +141,24 @@ export class Work{
       if(!s.landed&&s.age>=spec.duration*spec.impact)this.impact(s)
       if(s.age>=spec.duration+spec.cooldown){
         this.strike=undefined
-        if(this.held&&this.tool===s.tool)this.use(s.target,true)
+        if(this.held&&this.tool===s.tool){
+          if(this.data.cave)this.mining.start(s.target as Exposure)
+          else this.use(s.target,true)
+        }
       }
     }
-    if(this.data.drops.length){
+    if(!this.data.cave&&this.data.drops.length){
       this.delay=Math.max(0,this.delay-dt)
       this.sweep-=dt
       if(!this.delay&&this.sweep<=0){
         this.sweep=150
         const notes=[]
+        const carry=reach.collect+level(this.data,"Strength")-1
         for(const drop of this.data.drops){
-          if(drop.manual||near(drop,this.p)>reach.collect||!reachable(this.p,{...drop,key:'drop',hits:1,name:'',tool:null,yield:{}},this.space,reach.collect))continue
+          if(drop.manual||near(drop,this.p)>carry||!reachable(this.p,{...drop,key:'drop',hits:1,name:'',tool:null,yield:{}},this.space,carry))continue
           const n=drop.n
           drop.n=give(this.data.pack,drop.id,n)
-          if(n!==drop.n){notes.push('+'+(n-drop.n)+' '+items[drop.id].name);this.changed=true}
+          if(n!==drop.n){notes.push('+'+(n-drop.n)+' '+title(this.data,drop.id));this.changed=true}
           else if(redraw)this.tell('Pack full · pickup stays here')
         }
         if(notes.length){this.data.drops=this.data.drops.filter(d=>d.n);this.tell(notes.join('   '))}

@@ -1,5 +1,27 @@
 # Driftwood development state
 
+## v0.0.13 · Veins of the Earth · release candidate
+
+Verified v0.0.12.3 at 36d4f60 against live HTML and GitHub Actions.
+Local recovery/pre13 at 6d4d64f includes the mobile double-tap patch.
+Verified all eight private input checksums outside the checkout. The first
+browser pass acquired the pick, mined limestone and confirmed stone-only
+loss. Version five uses a pre-mining backup. Approved geology is untouched.
+Checkpoint f839229 added the first playable loop. Subsequent work refined
+pick contact and page navigation, added migration, recovery and recipe tests
+and moved the sound into assets/audio to respect the item strip guard.
+
+Local Node 24 clean install used the registry after an offline cache miss.
+Strict TypeScript, lint, 97 unit checks, 26 Python tests, asset validation
+and production build passed. Targeted Chromium keyboard and emulated
+touch runs verified loss, refit, intact pickup, identification, reload and
+crafting. Checked all four zoom levels, portrait and landscape layouts,
+tuning reset and copy. The v4 test fixture is not an owner's personal
+save. Physical devices and owner art and balance review remain outstanding.
+See [Veins](docs/VEINS.md) for rates and recipes. The release branch is
+the staging boundary. Verify the full browser run, Actions and generated
+bytes before any promotion. Await explicit owner authorization.
+
 ## v0.0.12.3 · Final Cavern Polish · 2026-12-23
 
 Wade through all 15 cavern pools. Stone still blocks movement. Muted the

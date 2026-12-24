@@ -1,3 +1,4 @@
+import { learn } from './fieldbook'
 import { rules,crops,planting,isKit,type Species } from '../data/agriculture'
 import { items,type Id } from '../data/reclaim'
 import { give } from '../entities/inventory'
@@ -138,6 +139,7 @@ export class Garden{
     d.pack=pack;w.changed=true
     if(this.motion?.act===act)this.motion.success=true
     const species=o?.id??seed
+    if(kind==="Plant"||kind==="Harvest")learn(d,kind==="Plant"?"plant":"harvest",species)
     this.emit?.({kind,tile:k,...species?{species}:{}})
     return message
   }

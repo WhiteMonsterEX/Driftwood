@@ -6,7 +6,7 @@ import type { Facing } from './player'
 export const bag={slots:24,bar:8,stack:99}
 export const tools=['axe','pick','sickle','hammer','hoe','can'] as const
 export type Tool=typeof tools[number]
-export type Material='wood'|'stone'|'fiber'|'salvage'|'glass'|'lumber'
+export type Material='clay'|'iron'|'quartz'|'wood'|'stone'|'fiber'|'salvage'|'glass'|'lumber'
 export type Id=Tool|Material|Furnishing|FarmItem
 export type Cost=Partial<Record<Material,number>>
 export const isTool=(id?:Id):id is Tool=>tools.some(k=>k===id)
@@ -37,6 +37,9 @@ export const items={
   sickle:entry('Sickle','Cut weeds, brush and climbing vines.',2,'Cut'),
   hammer:entry('Claw hammer','Repair the cottage or take broken furniture apart.',3,'Dismantle'),
   wood:entry('Wood','Sound timber for boards, beams and steps.',4),
+  clay:entry('Russet clod','Study a sample in the shed.',5),
+  iron:entry('Rust-streaked rock','Study a sample in the shed.',5),
+  quartz:entry('Glassy nodule','Study a sample in the shed.',5),
   stone:entry('Stone','For the foundation and chimney.',5),
   fiber:entry('Plant fiber','Pack openings and patch worn surfaces.',6),
   salvage:entry('Salvage','Reusable fittings for the roof and door.',7),

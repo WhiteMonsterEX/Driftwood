@@ -5,7 +5,8 @@
   --edge: clamp(16px, 3.4vmin, 42px);
   --rule: #e9d49a50;
 }
-* { box-sizing: border-box }
+/* Suppress browser double-tap zoom even inside scrolling menus. */
+* { box-sizing: border-box; touch-action: manipulation }
 body, h1, p { margin: 0 }
 #app { height: 100vh; height: 100dvh; position: relative; isolation: isolate }
 #viewport { position: absolute; inset: 0; z-index: -1; overflow: hidden }
@@ -62,7 +63,6 @@ button {
   border: 1px solid var(--rule);
   border-radius: 5px;
   cursor: pointer;
-  touch-action: manipulation;
 }
 button[aria-pressed=true], button:hover { color: #ffe2ae; border-color: #e7cc91 }
 button:focus-visible { outline: 2px solid #ffcd82; outline-offset: 2px }

@@ -1,6 +1,8 @@
 import type { Prints } from '../effects/water'
 import type { Climate } from '../effects/weather'
 import type { Wake } from '../effects/grass'
+import { isMineral } from '../data/minerals'
+import { specimen } from './minerals'
 import { gardenHand,stampFarm } from './farm'
 import { cropItem } from '../data/agriculture'
 import { items,grip,swing,balance,toolPivot,type Id } from '../data/reclaim'
@@ -21,15 +23,35 @@ export function hand(ctx:Ctx,gear:Gear,behind:boolean){
   const p=work.p,g=grip[p.facing],spec=swing[s.tool]
   const phase=s.age/spec.duration
   if(behind!==g.behind||phase>1)return
-  const action=phase<spec.impact?(phase/spec.impact)**2:1-((phase-spec.impact)/(1-spec.impact))**2
+  let action=phase<spec.impact?(phase/spec.impact)**2:1-((phase-spec.impact)/(1-spec.impact))**2
   ctx.save()
-  ctx.translate(Math.round(p.x)+g.x,Math.round(p.y)+g.y+Math.round(action*2))
-  ctx.scale(g.flip,1)
+  let angle=(g.angle+(action-.55)*spec.arc)*Math.PI/180
+  const cave=!!work.data.cave
+  const side=cave?s.target.x<p.x?-1:1:g.flip
+  const x=Math.round(p.x)+(cave?side*7:g.x),y=Math.round(p.y)+g.y
+  if(cave){
+    // Aim the forward tine at the near face. The forearm follows the
+    // downswing, rather than rotating the tool around a fixed wrist.
+    const contact=spec.impact
+    action=phase<contact?(phase/contact)**2:
+      1-Math.max(0,(phase-contact-.09)/(1-contact-.09))**1.4
+    const dx=s.target.x-x,dy=s.target.y-9-y
+    const length=Math.max(1,Math.hypot(dx,dy))
+    const extension=Math.max(-3,Math.min(10,length-16))*action
+    const bearing=Math.atan2(dy,Math.max(1,dx*side))-.06
+    const lift=p.facing==='north'?-1.24:-1.05
+    angle=lift+(bearing-lift)*action
+    const u=Math.round(dx/length*extension),v=Math.round(dy/length*extension-5*(1-action))
+    ctx.fillStyle='#9f6331'
+    for(let i=0;i<10;i++)ctx.fillRect(x+Math.round(i*u/10)-2,y+Math.round(i*v/10)-2,4,4)
+    ctx.translate(x+u,y+v)
+  }else ctx.translate(x,y+Math.round(action*2))
+  ctx.scale(side,1)
   ctx.fillStyle='#70391d'
   ctx.fillRect(-3,-1,7,5)
   ctx.fillStyle='#f1b358'
   ctx.fillRect(-3,-2,6,4)
-  ctx.rotate((g.angle+(action-.55)*spec.arc)*Math.PI/180)
+  ctx.rotate(angle)
   ctx.drawImage(sheet,items[s.tool].equipped!*20,0,20,20,-toolPivot.x,-toolPivot.y,20,20)
   ctx.restore()
 }
@@ -66,6 +88,7 @@ export function fieldwork(ctx:Ctx,{work:w,sheet,farm}:Gear,v:View){
     if(found){
       ctx.fillStyle='#fff4bf';ctx.fillRect(x+7,y-22,1,5);ctx.fillRect(x+5,y-20,5,1)
     }
+    if(isMineral(id)&&id!=='stone')return ctx.drawImage(specimen(id),x-10,y-16,20,20)
     if(cropItem(id))return stampFarm(ctx,farm,id,x-14,y-26,28)
     ctx.drawImage(sheet,items[id].pickup*20,0,20,20,x-10,y-18,20,20)
   }

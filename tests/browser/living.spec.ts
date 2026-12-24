@@ -19,7 +19,7 @@ test('upgrade once, sleep voluntarily and resume at the saved time with the gard
   await p.click('#house')
   await p.click('[data-room="cottage-bed"]')
   const before=await save()
-  expect(before.version).toBe(4)
+  expect(before.version).toBe(5)
   await p.waitForTimeout(500)
   expect(await save()).toEqual(before)
   await p.click('[data-room="sleep"]')

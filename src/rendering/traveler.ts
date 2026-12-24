@@ -14,7 +14,7 @@ export function paintPlayer(ctx:CanvasRenderingContext2D,actor:Actor,time:number
   const wave=still?0:surge(x,y,time)
   const submerged=waterline??(p.depth>0?Math.max(1,Math.round(movement.water.immersion*
     Math.sqrt(p.depth/movement.water.limit)+wave)):0)
-  if(!submerged&&actor.gear?.sky.layer.shadows&&actor.gear.work.data.scene==='outside'){
+  if(!submerged&&!actor.gear?.work.data.cave&&actor.gear?.sky.layer.shadows&&actor.gear.work.data.scene==='outside'){
     const l=actor.gear.sky.light
     ctx.save()
     ctx.translate(x,y)

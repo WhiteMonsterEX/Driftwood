@@ -377,3 +377,34 @@ depth field only shades water. Entry and exit ramp the traveler's waterline
 over 135 ms to or from 17 native pixels. The optional impassableWater
 predicate has no configured regions. Coastal depth, speed, collision and
 immersion still follow their existing rules.
+
+## Veins of the Earth · v0.0.13
+
+Version five of the walk record adds mine and book to the same localStorage
+write as pack, interiors and clock. Versions one through four migrate in
+sequence. The first successful migration preserves the old serialized walk
+under the original key plus .pre-mining. Earlier pre-clock, previous-save
+and conflict behavior remains. For rollback, archive the current walk and
+restore the pre-mining bytes to the original key before opening v0.0.12.3.
+A fresh v5 game cannot be represented fully by v4.
+
+The pick uses Work's strike clock, single impact flag and input latch. The
+Mining adapter tests a short segment against the cavern's free predicate,
+persists fractional damage and exchanges a spent exposure for a physical
+drop at impact. Collection removes only the portion accepted by give.
+Cave finds occupy a separate coordinate space from surface drops.
+An exposure combines a permanent slot ID and a rotating site index. The
+40 positions are part of the save contract. Tests walk the site network.
+
+The cavern pass renders cached native stamps before the existing sight
+mask. Static reference images are never imported. The impact cue is a
+trimmed mono Sound effect, SHA-256
+6953a3e4d4c4878dd48515d370c5f38addee5a6f02a39cd844d9352fa5152698.
+Playback rate and level vary by material. Browser audio policy can mute it.
+
+See [Veins](VEINS.md) for tuning and recipe costs. Typed practice events
+come from completed work. First visits, milestone keys and distinct sample
+positions prevent duplicate notes. Notes are escaped before rendering.
+Knowledge is indexed independently of item quantities. Both display and
+payment use the same bench recipe filter. The journal uses the existing
+modal, pause checks, clock and input reset.
