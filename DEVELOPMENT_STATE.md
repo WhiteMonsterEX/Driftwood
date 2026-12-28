@@ -1,6 +1,6 @@
 # Driftwood development state
 
-## v0.0.14 · Rebuilding Home · in progress · 2026-12-28
+## v0.0.14 · Rebuilding Home · validated staging · 2026-12-28
 
 Base documentation: 0c4db91; stable runtime recovery: c5038dd (v0.0.13).
 Work branch: work/rebuilding-home-014. The six approved concept sheets
@@ -57,8 +57,11 @@ remain private. No deployment authorized.
   lint, 102/102 unit tests, 27/27 asset tests, validators, production
   build and 42/42 browser cases (7 minutes; desktop and emulated touch).
   Candidate commit 876ea35 on GitHub; release/v0.0.14 workflow
-  52342445464 validating before automatic staging. No main deployment
-  or release tag authorized. Next: verify staging, then seek owner review.
+  52342445464 completed validation and staging successfully. Tested
+  static commit ecb692b on release/v0.0.14; main remains c5038dd and
+  v0.0.13 recovery tag verified. Deploy and tag jobs skipped.
+  Await explicit owner review; no promotion authorized. This checkpoint
+  lives on the work branch to avoid re-running the validated staging build.
 
 ## v0.0.13.1 · Development Efficiency · 2026-12-24
 
