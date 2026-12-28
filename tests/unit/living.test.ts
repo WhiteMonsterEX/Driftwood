@@ -18,15 +18,14 @@ import { hotspot,Prints } from '../../src/effects/water'
 const point={x:1470,y:1498}
 it('keeps every v3 field including partial growth, moisture, storage and repair state through repeated migration',()=>{
   const d=fresh(42,point)
-  d.parts.steps=3;d.pack[0]={id:'hoe',n:1}
+  d.restoration.found.push('exterior/steps');d.parts.steps=3;d.pack[0]={id:'hoe',n:1}
   d.inside.edits['shed-stock']={...originals['shed-stock']!,rank:3}
   d.inside.stores['shed-stock']=[{id:'wood',n:11},...Array(11).fill(null)]
   d.farm.next=2
   d.farm.tiles['64,64']={...plot(0),wet:31.26,plant:{id:'carrot',serial:1,progress:.69,dry:0,dead:false,repeat:false}}
   const upgraded=read(JSON.stringify({...d,version:3,clock:undefined}),42)
-  const expected={...d,restoration:{found:['exterior/steps'],finishes:{}}}
-  expect(upgraded).toEqual(expected)
-  expect(read(JSON.stringify(upgraded),42)).toEqual(expected)
+  expect(upgraded).toEqual(d)
+  expect(read(JSON.stringify(upgraded),42)).toEqual(d)
   for(const hours of [null,-1,'10'])expect(read(JSON.stringify({...d,clock:{...d.clock,hours}}),42)).toBeNull()
 })
 it('rolls over with no forced bedtime or offline progress',()=>{

@@ -9,11 +9,10 @@ to a small town along a worn path.
 [Play Driftwood](https://whitemonsterex.github.io/Driftwood/) ·
 [Development state](DEVELOPMENT_STATE.md) · [Change log](CHANGELOG.md)
 
-## v0.0.14 · Rebuilding Home (work in progress)
+## Cottage redesign — staging candidate
 
-[Restoration and interface guide](docs/REBUILDING_HOME.md). The production
-release stays v0.0.13 until the new candidate passes validation and owner
-approval.
+[Replacement cottage art, restoration and migration guide](docs/REBUILDING_HOME.md).
+The candidate is versioned v0.0.14.1 to preserve the rejected v0.0.14 tag.
 
 ## v0.0.13 · Veins of the Earth
 

@@ -1,5 +1,5 @@
-import { expect,it } from 'vitest'
 import { construction } from '../../src/data/restoration'
+import { expect,it } from 'vitest'
 import { bag,items,plans,tools,type Id } from '../../src/data/reclaim'
 import { player } from '../../src/entities/player'
 import { give,move,count,pay,empty } from '../../src/entities/inventory'
@@ -115,10 +115,10 @@ it('applies damage only at impact, locks one target and changes a mature tree to
 it('repairs all layers independently with atomic costs and rank guards',()=>{
   const data=fresh(42,anchor),h=preview()
   give(data.pack,'hammer',1);give(data.pack,'sickle',1)
-  data.parts.shingles=1
-  expect(checkRepair(data,anchor,'shingles')).toContain('Stabilize')
-  delete data.parts.shingles
-  expect(repair(data,h,anchor,'steps',1)).toBe(false)
+  expect(repair(data,h,worksite('shingles'),'shingles',0)).toBe(true)
+  expect(checkRepair(data,worksite('shingles'),'shingles')).toContain('Stabilize')
+  delete data.parts.shingles;h.layers.shingles.state=0
+  expect(repair(data,h,{x:anchor.x,y:anchor.y-120},'steps',0)).toBe(false)
   for(const id of order){
     const point=worksite(id)
     data.slot=id==='ivy'?1:0
@@ -149,7 +149,7 @@ it('rejects invalid saves, preserves unreadable originals, guards other tabs and
   expect(locked.reset(true)).toBe(true)
   expect(count(journal(42,anchor,store).data.pack,'hammer')).toBe(1)
   expect(map.get(key+'.recovery')).toBe('broken')
-  for(const fields of [{version:7},{seed:17},{parts:{rail:4}},{pack:[]},{slot:-1},
+  for(const fields of [{version:99},{seed:17},{parts:{rail:4}},{pack:[]},{slot:-1},
     {pack:a.data.pack.map((s,i)=>i===1?{id:'hammer',n:1}:s)}])
     expect(read(JSON.stringify({...a.data,...fields}),42)).toBeNull()
   expect(safePosition(w.space,{x:anchor.x,y:anchor.y-70})).toEqual(w.space.spawn())

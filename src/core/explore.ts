@@ -63,6 +63,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
   const home=ui.house
   const shade=document.getElementById("shade")!
   const joinery=scene.textures.get('joinery').getSourceImage() as HTMLImageElement
+  const cottageRoom=scene.textures.get('cottageRoom').getSourceImage() as HTMLImageElement
   const active=()=>book.data.cave?cave.space:book.data.scene==='outside'?space:home.space
   if(!book.data.cave&&book.data.scene==='outside'&&bedrock(p.x,p.y))Object.assign(p,bank)
   Object.assign(p,safePosition(active(),p))
@@ -194,7 +195,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     if(room==='cavern'){
       cave.draw(view,canvas,actor,zoom);dirty=false
     }else if(room!=='outside'){
-      drawRoom(view,canvas,joinery,book.data,room,home.a,actor,zoom,opacity)
+      drawRoom(view,canvas,room==='cottage'?cottageRoom:joinery,book.data,room,home.a,actor,zoom,opacity)
       dirty=false
     }else dirty=view.draw(world,ox,oy,zoom,opacity,p,delta,time,actor)
     if(import.meta.env.DEV&&debug)canvas.dataset.fx=JSON.stringify(sky.stats)

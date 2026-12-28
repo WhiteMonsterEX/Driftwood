@@ -1,16 +1,18 @@
-import { anchor,order,parts,type Home,type Part } from './homestead'
+import { anchor,parts,type Home,type Part } from './homestead'
 import { bench,items,plans,reach,type Id } from '../data/reclaim'
 import { count,pay } from '../entities/inventory'
 import { selected,type Progress } from '../core/progress'
+import hit from '../../assets/cottage/hit.json' with {type:'json'}
 import { construction,dependency } from '../data/restoration'
 import type { Position } from './spatial'
 
 export function section(at:Position){
-  const u=at.x-anchor.x,v=at.y-anchor.y
-  return order.find(id=>{
-    const [x,y,w,h]=plans[id].area
-    return u>=x&&u<=x+w&&v>=y&&v<=y+h
-  })??(Math.abs(u)<104&&v>=-168&&v<=0?'door':undefined)
+  const x=Math.floor(at.x-anchor.x+112),y=Math.floor(at.y-anchor.y+184)
+  if(x<0||x>=224||y<0||y>=192)return
+  const spans=hit.rows[y]!
+  let id=-1
+  for(let i=0;i<spans.length&&spans[i]!<=x;i+=2)id=spans[i+1]!
+  return id>=0?hit.parts[id] as Part:undefined
 }
 export function atHouse(p:Position){
   const y=p.y-anchor.y

@@ -45,7 +45,7 @@ export function createView(scene: Phaser.Scene,field: Terrain,environment?: Envi
   sheets.drawImage(sources.get('woodland')!,0,0)
   sheets.drawImage(shore,0,SHORE_Y)
   const pixels=readPixels(atlas)
-  const yard=property(scene.textures.get('yard').getSourceImage() as HTMLImageElement,atlas)
+  const yard=property(scene.textures.get('yard').getSourceImage() as HTMLImageElement,atlas,scene.textures.get('architecture').getSourceImage() as HTMLImageElement)
   const shadows=shadowPass(atlas)
   const branches=branchPass(atlas,pixels)
   const layers={...defaults}

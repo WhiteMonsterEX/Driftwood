@@ -1,19 +1,21 @@
-import { progression } from '../data/progression'
 import { fieldbook } from './fieldbook'
 import { title as itemName } from '../core/fieldbook'
 import { compatible,type Exposure } from '../core/mining'
 import { isMineral,strata } from '../data/minerals'
+import { specimen } from '../rendering/minerals'
 import hit from '../../assets/audio/strike.wav?no-inline'
+import { farmFrames,farmSize } from '../../assets/farm/harvest'
+import harvest from '../../assets/farm/harvest.png?no-inline'
+import { cropItem } from '../data/agriculture'
 import { key,root } from '../world/farm'
 import { inspect as inspectPlot,suggest } from '../core/garden'
-import { mountRooms } from './rooms'
+import { mountRooms,token } from './rooms'
 import './work.css'
-import icons from '../../assets/items/inventory.png?no-inline'
-import { iconFrames,iconSize } from '../../assets/items/inventory'
+import icons from '../../assets/items/field.svg?no-inline'
 import { bag,items,isTool,reach,type Id } from '../data/reclaim'
 import { move } from '../entities/inventory'
 import { finishes,parts,type Part } from '../world/homestead'
-import { section,atHouse,checkRepair,worksite } from '../world/restore'
+import { checkRepair,section,atHouse,worksite } from '../world/restore'
 import { anchor } from '../world/homestead'
 import { construction,dependency } from '../data/restoration'
 import { billText,customize,discoverExterior } from '../core/restoration'
@@ -23,10 +25,13 @@ import type { controls } from '../input/player'
 import { near,reachable } from '../world/harvest'
 
 const el=(id:string)=>document.getElementById(id)!
-const icon=(id:Id)=>{
-  const [x,y]=iconFrames[id]!, [w,h]=iconSize
-  return '<i aria-hidden="true" style="background-image:url('+icons+');background-size:'+w/32*100+'% '+h/32*100+'%;background-position:'+x/(w-32)*100+'% '+y/(h-32)*100+'%"></i>'
+function farmIcon(id:string){
+  const [x,y,w,h]=farmFrames[id]!,size=Math.max(w,h),[a,b]=farmSize
+  const crop='inset('+(size-h)*50/size+'% '+(size-w)*50/size+'%)'
+  return '<i style="clip-path:'+crop+';background-image:url('+harvest+');background-size:'+a*100/size+'% '+b*100/size+'%;background-position:'+
+    (x-(size-w)/2)*100/(a-size)+'% '+(y-(size-h)/2)*100/(b-size)+'%;background-repeat:no-repeat"></i>'
 }
+const icon=(id:Id)=>isMineral(id)&&id!=='stone'?'<i style="background-size:contain;background-image:url('+specimen(id).toDataURL()+')"></i>':cropItem(id)?farmIcon(id):items[id].category==='furniture'||id==='lumber'?token(id):'<i style="background-image:url('+icons+');background-position:'+items[id].icon*12.5+'% center"></i>'
 const packArt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V3h6v2M4 11q0-6 6-6h4q6 0 6 6v9H4zM4 11h16M8 20v-5h8v5M9 10v3m6-3v3"/></svg>'
 export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanvasElement,_atlas:HTMLImageElement,
   input:ReturnType<typeof controls>,signal:AbortSignal,dirty:()=>void,zoom:()=>number){
@@ -38,16 +43,6 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     <dialog id="sheet"><div id="head"><h2></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>`)
   el('panel').insertAdjacentHTML('beforeend',`<p>1–8 select · I pack · E use · R inspect. Tap an object. Hold E or the action button to keep swinging. Look for loose seams under the northwest ridge. Study finds and refit your pick in the shed. Find seeds in the shed menu. Tap a tile or face it and press E. Harvest by hand. Refill at the well.</p>
     <button id="notes">Field journal · J</button><button id="restore">Recover previous save</button><button id="reset">Reset walk</button>`)
-  if(new URLSearchParams(location.search).has('progression')){
-    const box=document.createElement('details')
-    box.innerHTML='<summary>Attribute tuning</summary><label>Experience rate <input aria-label="Experience rate" type="range" min="0.5" max="3" step="0.1" value="1"><output>1×</output></label><button type="button">Reset progression rate</button>'
-    const slider=box.querySelector('input')!,out=box.querySelector('output')!
-    slider.value=String(progression.rate)
-    out.value=slider.value+'×'
-    slider.oninput=()=>{progression.rate=slider.valueAsNumber;out.value=slider.value+'×'}
-    box.querySelector('button')!.onclick=()=>{progression.rate=1;slider.value='1';out.value='1×'}
-    el('panel').append(box)
-  }
   const modal=el('sheet') as HTMLDialogElement,content=el('content')
   let cursor=-1,half=false,timeout=0,pressed=false
   let project:Part='steps'
@@ -72,7 +67,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   function slots(n:number,pack=false){
     return d.pack.slice(0,n).map((s,i)=>{
       const title=s?itemName(d,s.id)+' · '+description(s.id):'Empty'
-      return `<button class="slot" ${pack&&s?'draggable="true"':''} data-slot="${i}" aria-pressed="${(pack?cursor:d.slot)===i}" title="${title}" aria-label="${i+1} ${title}">
+      return `<button class="slot" data-slot="${i}" aria-pressed="${(pack?cursor:d.slot)===i}" title="${title}" aria-label="${i+1} ${title}">
         ${i<bag.bar?'<small>'+(i+1)+'</small>':''}${s?icon(s.id)+(s.id==='can'?'<b>'+d.farm.water+'</b>':isTool(s.id)?'':'<b>'+s.n+'</b>'):''}</button>`
     }).join('')
   }
@@ -86,7 +81,7 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   }
   function close(){modal.close();input.reset();dirty()}
   function open(title:string){
-    modal.classList.remove('folio','pack-panel','craft-panel','storage-panel')
+    modal.classList.remove('folio')
     input.reset();w.held=false
     modal.querySelector('h2')!.textContent=title
     if(!modal.open)modal.showModal()
@@ -94,9 +89,8 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
   function pack(){
     if(w.busy)return
     open('Field pack')
-    modal.classList.add('pack-panel')
     const stack=d.pack[cursor]
-    content.innerHTML=`<div class="pack-heading"><span>Quick access</span><span>${d.pack.filter(Boolean).length} / ${bag.slots} slots</span></div><div id="inventory">${slots(bag.slots,true)}</div>
+    content.innerHTML=`<div id="inventory">${slots(bag.slots,true)}</div>
       <div id="info">${stack?icon(stack.id)+'<div><strong>'+itemName(d,stack.id)+' · '+stack.n+'</strong><br>'+description(stack.id)+'</div>':'Select a stack, then its destination. The top row is your hotbar.'}</div>
       <div class="actions">${stack&&stack.n>1?'<button id="split" aria-pressed="'+half+'">'+(half?'Moving half':'Split half')+'</button>':''}
       ${stack&&cursor<bag.bar?'<button id="choose">Select</button>':''}
@@ -159,22 +153,6 @@ export function mountWork(w:Work,book:ReturnType<typeof journal>,canvas:HTMLCanv
     if(cursor<0){if(d.pack[i])cursor=i;pack();return}
     move(d.pack,cursor,i,half)
     cursor=-1;half=false;belt();save();pack()
-  },options)
-  content.addEventListener('dragstart',e=>{
-    const slot=(e.target as HTMLElement).closest<HTMLButtonElement>('#inventory [data-slot]')
-    if(slot&&e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',slot.dataset.slot!)}
-  },options)
-  content.addEventListener('dragover',e=>{
-    if((e.target as HTMLElement).closest('#inventory [data-slot]'))e.preventDefault()
-  },options)
-  content.addEventListener('drop',e=>{
-    const slot=(e.target as HTMLElement).closest<HTMLButtonElement>('#inventory [data-slot]')
-    if(!slot||!e.dataTransfer)return
-    e.preventDefault()
-    const raw=e.dataTransfer.getData('text/plain')
-    if(!/^\d+$/.test(raw))return
-    const from=Number(raw),to=Number(slot.dataset.slot)
-    if(from>=0&&from<bag.slots){move(d.pack,from,to,half);cursor=-1;half=false;belt();save();pack()}
   },options)
   for(const id of ['restore','reset'])el(id).onclick=()=>{
     const recovery=id==='restore'

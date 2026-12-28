@@ -1,60 +1,24 @@
 # Driftwood development state
 
-## v0.0.14 · Rebuilding Home · in progress · 2026-12-28
+## v0.0.14.1 · Rebuilding Home: Cottage · in progress
 
-Base documentation: 0c4db91; stable runtime recovery: c5038dd (v0.0.13).
-Work branch: work/rebuilding-home-014. The six approved concept sheets
-passed their supplied SHA-256 manifest outside the checkout; originals
-remain private. No deployment authorized.
+- Recovery: ecb692b (immutable tag v0.0.14). Work checkpoint 9f1ca8b restores
+  v0.0.13 runtime and visual baseline plus 0c4db91 efficiency standards.
+- Native art: new registered exterior, rank/art partition, furniture and
+  materials built; two private reference boards retained. Private masters
+  archived separately with checksums in docs/REBUILDING_HOME.md.
+- Integration: revised cottage-specific room layout, cutaway partitions,
+  direct staged restoration, read-only journal plans and v7 migration.
+  Approved baseline assets restored byte-for-byte; new atlases are separate.
+- Verification: targeted 43 unit checks passed, first desktop/touch visual
+  preview (2/2) passed at all zooms; partition depth refined afterward.
+  Full run strict types, lint, 98 unit and 28 asset tests passed; browser
+  gate in progress. No physical-device review claimed.
+- Next: complete browser gate, inspect final daylight renders, stage via
+  release branch only. Stop for owner approval; no main/develop promotion.
+- Reasoning: High for art and migration, Medium targeted implementation
+  and QA, Light for routine Git/documentation operations.
 
-### Phase A — first implementation checkpoint (High reasoning)
-- Stage-specific cottage and interior construction plans, direct component
-  selection and contextual repair, informational journal restoration pages,
-  persistent finish choices, v6 migration and pre-restoration backup.
-- New native porch gable, material detail, four-rank modular workshop shell,
-  roof and doorway, and revised partition presentation. Original homestead
-  atlas repacked with 102 unaffected property frames/pivots byte-identical.
-- Files: data/restoration, core/restoration/progress/work/house, world/restore,
-  ui/work/rooms/fieldbook and work.css, rendering/homestead/room, cottage
-  compiler and targeted tests. Existing geometry retained for save safety.
-- Checks: strict typecheck and lint passed after A integration; 23 focused
-  unit tests passed; 3 homestead asset tests passed; Vite build passed.
-  Cottage composite inspected. Browser suite could not launch because
-  /usr/bin/chromium is a wrapper with no binary. Standard Playwright
-  download failed through the restricted CDN; alternate local browser
-  acquisition in progress. No gameplay visual approval or release claim.
-- Browser recovery: Chromium 158 via registry package outside checkout.
-  First focused pass: 2/4 passed; mobile interior interrupted by reload during
-  artwork edit, touch reclaim found a redundant context action. Removed the
-  redundant action and reran focused suite on the integrated candidate.
-- Refinements after checkpoint 56543ae: workshop layers and cottage rank
-  differentiation, best-fit 1024px atlas pack, revised indoor material atlas,
-  direct interior impact actions and repair prompts. Existing floorplan
-  coordinates and stable furniture positions retained to preserve saves.
-
-### Phase B — interface and items (Medium reasoning)
-- Native 76-item icon atlas; first inventory icon map test and both asset
-  checks passed. Walnut/brass shared surface styling, recipe material
-  quantities, desktop drag-and-drop and existing touch stack selection.
-  World equipment strip remains independent.
-- New assets/items inventory atlas and compiler; src/ui/work, rooms and
-  work.css. Journal retains physical book with a restoration bookmark.
-
-### Phase C — traveler and progression (Medium reasoning)
-- Original 24×40 traveler, 12 registered frames; native alignment test
-  passed. Movement and environment untouched.
-- XP thresholds extended, repetition capped, old level progress mapped
-  on v5 migration; optional session tuning. 9 focused unit cases passed
-  across mining, progression, restoration, item coverage.
-- Focused browser: existing desktop/touch interior and reclaim journeys
-  passed (4/4). New direct restoration/journal journeys passed (2/2)
-  after correcting a test click that selected debris instead of floor.
-  Inspected desktop and touch screenshots at 1–4× and indoor repair.
-- Full unit gate initially exposed two legacy fixtures missing newly
-  discovered restoration entries; corrected expectations to check
-  preservation plus discovery. Full integrated gate running.
-- Next: finish release checks and stage for owner review only if all pass.
-  No release tag, staging or deployment yet.
 
 ## v0.0.13.1 · Development Efficiency · 2026-12-24
 

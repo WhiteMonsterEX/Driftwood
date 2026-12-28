@@ -39,7 +39,7 @@ it('routes entrances, checks the feet and recovers invalid indoor positions',()=
 it('keeps exits and circulation clear and permits rugs, rotating and supported pieces',()=>{
   const d=setup(),q=originals['cottage-north']!
   d.scene='cottage'
-  for(const [x,y] of [[7,11],[10,2],[3,8],[16,5],[7,10]] as const)
+  for(const [x,y] of [[8,11],[11,2],[4,4],[17,5],[9,10]] as const)
     expect(place(d,{...q,x,y},rooms.cottage.arrival)).toBe(false)
   expect(place(d,{...q,x:3,y:9,turn:1},rooms.cottage.arrival)).toBe(true)
   expect(getPiece(d,q.uid)?.turn).toBe(1)
@@ -130,4 +130,29 @@ it('preserves version one progress and rejects bad scenes, duplicate identities 
   expect(j.data.parts.rail).toBe(2)
   expect(j.reset(true)).toBe(true)
   expect(journal(42,p,db).data.scene).toBe('outside')
+})
+
+it('migrates cottage identities, occupied storage, finishes and blocked custom furniture safely',()=>{
+  const d=setup()
+  d.scene='cottage';d.position={x:256,y:354}
+  d.parts.steps=2;d.inside.repairs['cottage.entry']=3;d.inside.materials['cottage.entry']='slate'
+  d.inside.edits['cottage-box']={...originals['cottage-box']!,x:13,y:8,rank:3}
+  d.inside.stores['cottage-box']=[{id:'stone',n:11},...Array(11).fill(null)]
+  d.inside.edits['cottage-north']={...originals['cottage-north']!,x:11,y:2,rank:3,turn:1}
+  const migrated=read(JSON.stringify({...d,version:5}),42)!
+  expect(migrated).not.toBeNull()
+  expect(migrated.position).toEqual(rooms.cottage.arrival)
+  expect(migrated.inside.stores).toEqual(d.inside.stores)
+  expect(migrated.inside.repairs).toEqual(d.inside.repairs)
+  expect(migrated.inside.materials).toEqual(d.inside.materials)
+  expect(getPiece(migrated,'cottage-box')).toMatchObject({x:14,y:8,rank:3})
+  expect(getPiece(migrated,'cottage-north')).toMatchObject({rank:3,turn:1})
+  expect(invalid('cottage',layout(migrated,'cottage'))).toBe('')
+  expect(migrated.restoration.found).toEqual(expect.arrayContaining(['exterior/steps','cottage/entry']))
+  expect(check(migrated)).toEqual(migrated)
+  const rejected=structuredClone(d)
+  rejected.book.xp.Strength=168
+  const recovered=read(JSON.stringify({...rejected,version:6}),42)!
+  expect(recovered.book.xp.Strength).toBe(20)
+  expect(recovered.inside.stores).toEqual(d.inside.stores)
 })

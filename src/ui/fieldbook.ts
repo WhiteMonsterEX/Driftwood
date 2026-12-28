@@ -52,7 +52,7 @@ export function fieldbook(d:Progress,modal:HTMLDialogElement,open:(title:string)
           p.steps.map((step,i)=>'<section><strong>'+(i<p.rank?'✓ ':i===p.rank?'Next · ':'')+safe(step.label)+'</strong><p>'+safe(billText(step.cost))+' · '+step.tool+'</p></section>').join('')+
           (needs?'<p>Requires '+(needs.rank===3?'restored ':'stable ')+parts[needs.part].toLowerCase()+'.</p>':''))
       }
-      if(!leaves.length)leaves.push(engraving+'<p>Inspect a damaged part at the cottage or workshop to begin my restoration plans.</p>')
+      if(!leaves.length)leaves.push(engraving+'<p>Inspect a damaged part at the cottage to begin my restoration plans.</p>')
     }else{
       for(const k of minerals){
         const stage=b.knowledge[k],s=strata[k]

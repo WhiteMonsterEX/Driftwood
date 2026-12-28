@@ -7,7 +7,7 @@ from tools.homestead import OUT, ROOT, source_check, digest
 class Cottage(unittest.TestCase):
     def test_alpha_and_registration(self):
         frames=json.loads((OUT/'frames.json').read_text())
-        self.assertEqual(len(frames),296)
+        self.assertEqual(len(frames),284)
         with Image.open(OUT/'yard.png') as atlas:
             for key,(x,y,w,h,ax,ay) in frames.items():
                 mask=atlas.crop((x,y,x+w,y+h)).getchannel('A')

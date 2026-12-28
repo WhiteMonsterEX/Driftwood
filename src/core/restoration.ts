@@ -19,7 +19,7 @@ export function discoverExterior(d:Progress,id:Part){discover(d,'exterior/'+id)}
 export function discoverSurface(d:Progress,room:Room,s:Surface){discover(d,surfaceKey(room,s))}
 export function migrateProjects(d:Progress){
   for(const id of order)if(d.parts[id])discoverExterior(d,id)
-  for(const room of ['cottage','shed'] as const)for(const s of rooms[room].surfaces)
+  for(const room of ['cottage'] as const)for(const s of rooms[room].surfaces)
     if(d.inside.repairs[room+'.'+s.key]||s.shared&&d.parts[s.shared])discoverSurface(d,room,s)
 }
 export function customize(d:Progress,home:Home,id:Part,n:number){
@@ -35,7 +35,7 @@ export function projects(d:Progress):Project[]{
     if(d.restoration.found.includes(key))list.push({key,title:parts[id],rank:d.parts[id]??0,steps:construction[id],
       observation:'I need to '+construction[id][0]!.label.toLowerCase()+' before finishing this part of the cottage.'})
   }
-  for(const room of ['cottage','shed'] as const)for(const s of rooms[room].surfaces){
+  for(const room of ['cottage'] as const)for(const s of rooms[room].surfaces){
     if(s.shared)continue
     const key=surfaceKey(room,s)
     if(d.restoration.found.includes(key))list.push({key,title:rooms[room].title+' · '+s.title,rank:d.inside.repairs[room+'.'+s.key]??0,

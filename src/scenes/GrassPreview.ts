@@ -6,6 +6,8 @@ import { explore } from '../core/explore'
 import { inspection, seed } from '../core/mode'
 import { publicSheet } from '../rendering/traveler'
 import Phaser from 'phaser'
+import architecture from '../../assets/cottage/architecture.png'
+import cottageRoom from '../../assets/interior/cottage_room.png?no-inline'
 import yard from '../../assets/cottage/yard.png'
 import { integrate, snap, visit, checkSite } from '../world/homestead'
 import { mountProperty } from '../ui/property'
@@ -37,8 +39,8 @@ export class GrassPreview extends Phaser.Scene {
   private refresh?: (delta: number) => void
   preload() {
     this.load.imageLoadType = 'HTMLImageElement'
-    if(!inspection){this.load.image('harvest',harvest);this.load.image('joinery',joinery);this.load.image('traveler',publicSheet);this.load.image('items',fieldIcons)}
-    this.load.image('yard',yard)
+    if(!inspection){this.load.image('harvest',harvest);this.load.image('joinery',joinery);this.load.image('cottageRoom',cottageRoom);this.load.image('traveler',publicSheet);this.load.image('items',fieldIcons)}
+    this.load.image('yard',yard);this.load.image('architecture',architecture)
     this.load.image('shore',shore)
     this.load.image('sediment',sediment)
     this.load.image('earth', earth)
@@ -50,7 +52,7 @@ export class GrassPreview extends Phaser.Scene {
   update(_time: number, delta: number) { this.refresh?.(delta) }
 
   create() {
-    if (!['yard','shore','sediment','earth','details','woodland',...BASES,...PLANTS].every(key=>this.textures.exists(key))) {
+    if (!['yard','architecture','shore','sediment','earth','details','woodland',...BASES,...PLANTS].every(key=>this.textures.exists(key))) {
       document.querySelector('#status')!.textContent='Missing woodland assets'
       return
     }

@@ -1,11 +1,11 @@
 # Change log
 
-## v0.0.14 · Rebuilding Home (candidate)
+## v0.0.14.1 · Rebuilding Home: Cottage — candidate, not deployed
 
-Stage-specific construction, direct physical interactions, journal project
-records, modular architectural art, native inventory icons, walnut and
-leather interface, original directional traveler and slower progression.
-Save schema v6 preserves existing part ranks, item IDs and earned levels.
+New native cottage exterior and room art, four construction conditions,
+physical repairs and informational restoration journal. Legacy furniture,
+containers and progress migrate through version seven; approved v0.0.13
+non-cottage systems retained. The rejected v0.0.14 tag remains intact.
 
 ## v0.0.13.1 · Development Efficiency (documentation only)
 

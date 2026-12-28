@@ -1,76 +1,61 @@
-# Rebuilding Home · v0.0.14 candidate
+# Rebuilding Home: Cottage — replacement candidate
 
-## Restore in the world
+The rejected v0.0.14 build remains at ecb692b and its immutable release tag.
+This candidate is technically version 0.0.14.1 to avoid moving that tag. It
+restores the approved v0.0.13 visuals and runtime outside cottage-specific
+features and retains the v0.0.13.1 workflow documentation.
 
-Point or tap a cottage component. The first inspection records its problem,
-requirements and dependency in the Field journal → Restoration. Stand near
-the corresponding left, center or right porch worksite, equip the tool
-shown, then tap the part again or use its contextual repair button. R
-inspects the selected component; E acts on nearby objects, or the selected
-component when there is no other target. Each impact checks current rank,
-reach, tool, dependency and materials before advancing. No journal buttons
-perform any repairs. The journal lists current and completed construction
-stages from the actual saved ranks.
+## Cottage art and repair
 
-Three-stage construction uses existing resources. Preparation clears
-damaged material; structural work uses timber, masonry or fibers; final
-work completes the surface. Roof rafters require stable framing, decking
-requires rafters, and final roofing requires sound decking. Stabilization
-does not impose a global house order. Clay and stone finish masonry;
-window glass and fittings are salvaged. Completed exterior components
-with finish choices can be inspected near their worksite to select a
-cosmetic finish. Inside, tap structural surfaces with the appropriate
-tool and repeat the contextual action; room panels remain available for
-storage, furniture, crafting and finish information. Direct furnishing
-repair uses the same tool animation. Only existing resources are used.
+Fresh original architectural and furniture masters were produced with both
+owner-supplied boards as art-direction references, not direct sprite crops.
+The original boards and masters are private. Architecture is registered
+at 224×192 native pixels, ground anchor (112,184), with 21 independent
+component masks and four physical conditions; new sections replace old
+sections rather than crossfade. Material variants are restricted to
+completed components. The existing yard, shed and joinery sheet are not
+altered. The cottage room alone selects its new furniture/surface atlas;
+shared UI/item icons still reference the approved original sheet.
 
-The workshop's shell, roofing and doorway reflect the interior wall,
-brace and doorway repairs. Its position and collision contract are
-unchanged. Cottage supports and porch windows share their saved ranks
-inside and outside. Interior cutaway partitions stay registered to existing
-collision footprints; the visual update preserves the existing room
-dimensions and stable furnishing locations rather than relocating saved
-property. Furniture placement remains directly selectable on the canvas;
-keyboard nudge/confirm and touch buttons remain available.
+Use the hammer (sickle for vines) and click/tap an actual damaged part.
+First interaction discovers and plans; the contextual action executes the
+next construction stage after reach, tool, dependency and material checks.
+Preparation, stabilization and finishing are explicit; completed components
+offer appropriate finishes. Support → frame → rafters → deck → covering
+requires predecessor stabilization and completion at the relevant stage.
+The journal's restoration pages are read-only. Interior structural repair
+also uses direct physical targeting and the existing tool swing/impact.
+Shared exterior windows, supports and door have one persistent rank.
 
-## Interface and assets
+## New interior and saves
 
-Inventory uses a 32×32 native icon for every obtainable ID, built from
-original material/tool drawings and fitted inventory-only representations
-of the existing crop and furniture sprites. Existing world crop art and
-equipment motion are preserved. Click/tap source and destination to
-transfer, stack or split; desktop pack also accepts drag-and-drop. Recipe
-cards show the material bill and the quantity supported by the materials
-(pack capacity is still checked by the transaction). Shared walnut,
-leather and brass styling leaves the existing journal's physical page
-layout and responsive reading mode intact. No new HUD meters were added.
+The 18×12 floor plan has a kitchen/hearth, sitting room and clear entry
+circulation, partitioned bedroom and study/stores. All furniture and
+container identities are retained. New positions, depth-sorted cutaway
+partitions, collision footprints and exit clearance are independent.
+Furniture placement and storage retain the original system. Existing
+captured repairs, materials, furnishings and contents migrate by key.
+Unmoved legacy pieces map to their new default locations; custom pieces
+stay where valid or relocate to the closest legal cell. On impossible
+migration the game pauses saving instead of discarding items. Existing
+v1–v6 saves migrate to v7; the raw pre-migration record is backed up at
+`driftwood.walk.<seed>.pre-cottage`. Legacy indoor positions relocate
+to the new safe doorway. The rejected build's different XP scale is
+mapped back to the approved level and fractional progression, rounded
+down to an integer point.
 
-New traveler: original 72×160 transparent atlas; 24×40 frames, 4 headings,
-3 frames per heading, fixed bottom contact and existing hand pivots.
-Generated independently of private reference artwork by tools/traveler.py.
-No changes to movement, speed, collision, water or camera behavior.
+## Private asset pipeline
 
-## Save migration and progression
+Run `python tools/cottage_redesign.py RESTORED ABANDONED FURNITURE` only
+with the private replacement masters and explicit owner approval to reprocess.
+It emits architecture.png/json, hit.json, and interior/cottage_room.png.
+Original source hashes (SHA-256):
+- restored: 8eb55de35beb92989c76e868d1461adf0ea6e43983931a168e6cc1e34312b236
+- abandoned: 83d9d58fb1344b1fb5e830def9ff3043447dc4c2db61f2b0ac6a07a02b803dd9
+- furniture: ae2f4c16a13fcdc085123b9dfa549d80f56a7089c4cdb4590d348f28efa78cc2
 
-Schema v6 retains all old part ranks, furniture IDs, container contents,
-crops, world coordinates, known specimens, tool status and inventory.
-Existing repaired components become discovered projects. The first
-successful save writes the exact original record to .pre-restoration
-before replacing the current save. Previous saves and old pre-mining and
-pre-clock backups remain supported. Existing earned attribute level and
-fractional progress are mapped to a longer experience curve.
-
-Thresholds: 0, 12, 36, 84, 168, 288, 432. A novel action awards 2 points
-(up to 4 for a challenge), the next two repetitions award 1 each and
-further repetitions of that subject award none. Existing subjects and
-practice history are retained. Use ?progression → Attribute tuning to
-adjust the session's experience rate from 0.5× to 3×, or reset to 1×.
-No skill points, new attributes or equipment systems.
-
-## Asset regeneration
-
-All six owner reference boards remain private. Do not publish original
-sheets. tools/homestead.py rebuild-parts preserves unrelated atlas crops
-and anchors; tools/rooms.py build compiles the new indoor material artwork;
-tools/inventory_icons.py and tools/traveler.py compile the independent
-native sprites. The underlying environment remains unchanged.
+`test_cottage_redesign.py` validates registration, alpha, ownership,
+condition variation and atlas compatibility. The owner can review all
+four zooms with desktop/touch via `COTTAGE_REVIEW=1` and the focused
+`cottage-review.spec.ts` (local screenshots kept out of Git).
+The candidate has not received owner visual approval or deployment authority.

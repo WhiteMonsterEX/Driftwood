@@ -1,5 +1,6 @@
-import { anchor, component, cottage, occupied, openings, limits, checkSite, order,
+import { anchor, cottage, occupied, openings, limits, checkSite, order,
   preview, yardFrames, type Rect } from '../world/homestead'
+import architectureFrames from '../../assets/cottage/architecture.json' with {type:'json'}
 import { frames } from '../data/woodland'
 import type { Woodland } from '../world/woodland'
 import { randomStream } from '../world/meadow'
@@ -10,7 +11,7 @@ import { stamp, fencePlan, fencePosts, fenceSprite, ground, origin } from './gro
 
 type Ctx=CanvasRenderingContext2D
 type Layers={shadows:boolean,plants:boolean,trees:boolean,details:boolean,terrain:boolean}
-export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
+export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement,architecture:HTMLImageElement){
   const home=preview()
   let paving:HTMLCanvasElement|undefined,signature=''
   const house=document.createElement('canvas')
@@ -56,11 +57,22 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       signature=cache
     }
     if(layers.terrain)ctx.drawImage(paving!,origin.x,origin.y)
-    const parts=order.filter(k=>k!=='ivy'||green).map(k=>component(k,home)).filter(Boolean) as string[]
+    const catalog:Record<string,number[]>=architectureFrames
+    function frameFor(id:typeof order[number]){
+      const layer=home.layers[id]
+      if(!layer.visible||home.solo&&home.solo!==id)return
+      const rank=id==='ivy'&&!green?3:layer.state
+      return id+'_'+rank+'_'+layer.material
+    }
+    function architectural(c:Ctx,key:string,x:number,y:number){
+      const f=catalog[key]!
+      c.drawImage(architecture,f[0]!,f[1]!,f[2]!,f[3]!,x-f[4]!,y-f[5]!,f[2]!,f[3]!)
+    }
+    const parts=order.map(frameFor).filter(Boolean) as string[]
     if(parts.join()!==last){
       const c=house.getContext('2d')!
       c.clearRect(0,0,224,192)
-      for(const k of parts)stamp(c,atlas,k,112,184)
+      for(const k of parts)architectural(c,k,112,184)
       last=parts.join()
     }
     const stack:{y:number,draw:()=>void}[]=[]
@@ -109,8 +121,8 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
     queue(x,onPorch?y-38:y,118,192,()=>ctx.drawImage(house,x-112,y-184))
     if(onPorch&&feet.y<y-20)queue(x,y-20,118,92,()=>{
       for(const part of ['posts','rail'] as const){
-        const key=component(part,home)
-        if(key)stamp(ctx,atlas,key,x,y)
+        const key=frameFor(part)
+        if(key)architectural(ctx,key,x,y)
       }
     })
     function prop(k:string,dx:number,dy:number,solid=false){
@@ -138,15 +150,7 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       const f=frames[k]!
       queue(a,b,f[2]!,f[3]!,()=>ctx.drawImage(woods,f[0]!,f[1]!,f[2]!,f[3]!,a-f[4]!,b-f[5]!,f[2]!,f[3]!))
     }
-    if(work){
-      const shell=Math.min(work.data.inside.repairs['shed.back']??0,work.data.inside.repairs['shed.north']??0)
-      const roof=work.data.inside.repairs['shed.posts']??0,entry=work.data.inside.repairs['shed.door']??0
-      shadow(x+192,y-97,78,92)
-      queue(x+192,y-97,88,92,()=>{
-        for(const [group,rank] of [['shell',shell],['roof',roof],['entry',entry]] as const)
-          stamp(ctx,atlas,'workshop_'+group+'_'+rank,x+192,y-97)
-      })
-    }else prop(old?'old_shed':'shed',192,-97,true)
+    prop(old?'old_shed':'shed',192,-97,true)
     prop(old?'old_well':'well',-176,23,true)
     prop(old?'old_barrel':'barrel',151,-78,true)
     prop(old?'old_bench':'bench',222,-65,true)
