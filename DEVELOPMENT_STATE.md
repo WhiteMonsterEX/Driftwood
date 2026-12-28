@@ -53,8 +53,12 @@ remain private. No deployment authorized.
 - Full unit gate initially exposed two legacy fixtures missing newly
   discovered restoration entries; corrected expectations to check
   preservation plus discovery. Full integrated gate running.
-- Next: finish release checks and stage for owner review only if all pass.
-  No release tag, staging or deployment yet.
+- Integrated release gate passed on candidate tree f4bd567: strict types,
+  lint, 102/102 unit tests, 27/27 asset tests, validators, production
+  build and 42/42 browser cases (7 minutes; desktop and emulated touch).
+  Candidate commit 876ea35 on GitHub; release/v0.0.14 workflow
+  52342445464 validating before automatic staging. No main deployment
+  or release tag authorized. Next: verify staging, then seek owner review.
 
 ## v0.0.13.1 · Development Efficiency · 2026-12-24
 
