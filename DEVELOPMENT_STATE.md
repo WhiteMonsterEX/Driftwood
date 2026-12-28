@@ -1,6 +1,6 @@
 # Driftwood development state
 
-## v0.0.14.1 · Rebuilding Home: Cottage · local validation complete
+## v0.0.14.1 · Rebuilding Home: Cottage · validated staging
 
 - Recovery: ecb692b (immutable tag v0.0.14). Work checkpoint 9f1ca8b restores
   v0.0.13 runtime and visual baseline plus 0c4db91 efficiency standards.
@@ -27,8 +27,14 @@
   develop and v0.0.14 verified unchanged at ecb692b. Local candidate
   05cfd04 plus 7f96abb fixture correction. Only the release branch
   will stage the tested site; no main/develop promotion.
-- Next: GitHub Actions mandatory validation and release staging. Await
-  owner visual approval after staging.
+- GitHub Actions run 52398992883: validate and stage succeeded; 42/42
+  browser checks in independent CI, artifact 18092573752. Release branch
+  staged commit 10cd6b8 (only index and published files changed from
+  validated source 8e62c2d). Tag, deploy, verify-pages and release skipped.
+  Main/develop and v0.0.14 recovery remain ecb692b.
+- Next: await owner visual approval of the exact staged commit. This
+  documentation-only checkpoint lives on work/cottage-redesign; do not
+  restage or rebuild the approved candidate unnecessarily.
 - Reasoning: High for art and migration, Medium targeted implementation
   and QA, Light for routine Git/documentation operations.
 
