@@ -116,7 +116,7 @@ it('preserves version one progress and rejects bad scenes, duplicate identities 
   const d=setup()
   d.changes.w67='stump';d.parts.rail=2
   const legacy={...structuredClone(d),scene:undefined,inside:undefined,version:1}
-  expect(read(JSON.stringify(legacy),42)).toEqual({...d,scene:'outside'})
+  expect(read(JSON.stringify(legacy),42)).toEqual({...d,scene:'outside',restoration:{found:['exterior/rail'],finishes:{}}})
   expect(read(JSON.stringify({...d,scene:'barn'}),42)).toBeNull()
   expect(packPiece(d,'shed-stock')).toBe(true)
   d.pack[9]=d.pack[2]!

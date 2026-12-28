@@ -6,10 +6,10 @@ from pathlib import Path
 from PIL import Image, ImageEnhance
 if __package__:
     from .remnants import SIZES, remnant, mend_shed
-    from .cottage import PARTS, MATERIAL, paint
+    from .cottage import PARTS, MATERIAL, paint, workshop
 else:
     from remnants import SIZES, remnant, mend_shed
-    from cottage import PARTS, MATERIAL, paint
+    from cottage import PARTS, MATERIAL, paint, workshop
 
 ASSETS=Path(__file__).resolve().parents[1]/'assets'
 ROOT=ASSETS/'references'
@@ -152,29 +152,38 @@ def parts():
                 yield f'{part}_{s}_{m}',im.crop(bounds),112-bounds[0],184-bounds[1]
 
 
+    for group in ('shell','roof','entry'):
+        for rank in range(4):
+            im=workshop(group,rank)
+            yield f'workshop_{group}_{rank}',im,44,90
+
+
 def pack(entries):
     atlas=Image.new('RGBA',(1024,2048))
     catalog={}
     used={}
-    x=y=1
-    row=0
-    # Group similar heights to keep the packed texture below 2048px.
-    for name,im,ax,ay in sorted(entries,key=lambda e:-e[1].height):
+    rows=[]
+    next_y=1
+    # Best-fit shelves fill gaps left by the wider structural plates.
+    for name,im,ax,ay in sorted(entries,key=lambda e:(-e[1].height,-e[1].width)):
         if name in catalog: raise ValueError(name)
         w,h=im.size
         identity=(im.size,im.tobytes())
         if identity not in used:
-            if x+w>=atlas.width:
-                x=1
-                y+=row+2
-                row=0
-            if y+h>=atlas.height: raise ValueError('Atlas overflow')
+            fits=[row for row in rows if row[0]+w<atlas.width and row[2]>=h]
+            if fits:
+                row=min(fits,key=lambda row:atlas.width-row[0]-w)
+            else:
+                if next_y+h>=atlas.height: raise ValueError('Atlas overflow')
+                row=[1,next_y,h]
+                rows.append(row)
+                next_y+=h+2
+            x,y,_=row
             atlas.paste(im,(x,y))
             used[identity]=x,y
-            x+=w+2
-            row=max(row,h)
+            row[0]+=w+2
         catalog[name]=[*used[identity],w,h,ax,ay]
-    return atlas.crop((0,0,1024,y+row+1)),catalog
+    return atlas.crop((0,0,1024,next_y-1)),catalog
 
 
 def validate():
@@ -203,6 +212,20 @@ if __name__=='__main__':
     if sys.argv[1]=='build':
         source_check()
         atlas,frames=pack([*parts(),*props(),*surfaces()])
+        atlas.save(OUT/'yard.png')
+        (OUT/'yard.sha256').write_text(digest(OUT/'yard.png')+'\n')
+        (OUT/'frames.json').write_text(json.dumps(frames,indent=1)+'\n')
+    elif sys.argv[1]=='rebuild-parts':
+        # Recompile only the changed cottage part frames. Preserve every
+        # existing approved property cutout, source-free, byte-for-byte.
+        old=Image.open(OUT/'yard.png')
+        previous=json.loads((OUT/'frames.json').read_text())
+        new=list(parts())
+        replacing={k for k,*_ in new}
+        for k,(x,y,w,h,ax,ay) in previous.items():
+            if k not in replacing:
+                new.append((k,old.crop((x,y,x+w,y+h)),ax,ay))
+        atlas,frames=pack(new)
         atlas.save(OUT/'yard.png')
         (OUT/'yard.sha256').write_text(digest(OUT/'yard.png')+'\n')
         (OUT/'frames.json').write_text(json.dumps(frames,indent=1)+'\n')

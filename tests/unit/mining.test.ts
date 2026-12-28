@@ -77,7 +77,7 @@ it('fits the original pick only once and learns from different exposures',()=>{
   expect(fit(d)).toBe(false)
   expect(count(d.pack,'stone')).toBe(4)
   for(let i=0;i<5;i++)observe(d,'quartz',i)
-  expect(level(d,'Perception')).toBeGreaterThan(1)
+  expect(level(d,'Perception')).toBe(1)
   expect(d.book.knowledge.quartz).toBe(3)
   expect(new Set(d.book.notes.map(n=>n.key)).size).toBe(d.book.notes.length)
 })

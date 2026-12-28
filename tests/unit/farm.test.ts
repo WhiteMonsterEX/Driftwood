@@ -50,7 +50,7 @@ it('migrates a v2 walk with stored supplies and furniture and validates recovery
   d.inside.edits['shed-stock']={...originals['shed-stock']!,rank:3}
   d.inside.stores['shed-stock']=[{id:'wood',n:19},...Array(11).fill(null)]
   d.parts.steps=2;d.changes.g48='gone'
-  expect(read(JSON.stringify({...d,version:2,farm:undefined}),42)).toEqual(d)
+  expect(read(JSON.stringify({...d,version:2,farm:undefined}),42)).toEqual({...d,restoration:{found:['exterior/steps'],finishes:{}}})
   for(const bad of [{water:-1},{time:null},{capacity:0},{tiles:{junk:plot(0)}},{tiles:{[k]:{...plot(0),plant:plant('bean')}}}])
     expect(read(JSON.stringify({...d,farm:{...d.farm,...bad}}),42)).toBeNull()
 })

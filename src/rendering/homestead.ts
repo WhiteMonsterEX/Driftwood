@@ -138,7 +138,15 @@ export function property(atlas:HTMLImageElement,woods:HTMLCanvasElement){
       const f=frames[k]!
       queue(a,b,f[2]!,f[3]!,()=>ctx.drawImage(woods,f[0]!,f[1]!,f[2]!,f[3]!,a-f[4]!,b-f[5]!,f[2]!,f[3]!))
     }
-    prop(old?'old_shed':'shed',192,-97,true)
+    if(work){
+      const shell=Math.min(work.data.inside.repairs['shed.back']??0,work.data.inside.repairs['shed.north']??0)
+      const roof=work.data.inside.repairs['shed.posts']??0,entry=work.data.inside.repairs['shed.door']??0
+      shadow(x+192,y-97,78,92)
+      queue(x+192,y-97,88,92,()=>{
+        for(const [group,rank] of [['shell',shell],['roof',roof],['entry',entry]] as const)
+          stamp(ctx,atlas,'workshop_'+group+'_'+rank,x+192,y-97)
+      })
+    }else prop(old?'old_shed':'shed',192,-97,true)
     prop(old?'old_well':'well',-176,23,true)
     prop(old?'old_barrel':'barrel',151,-78,true)
     prop(old?'old_bench':'bench',222,-65,true)

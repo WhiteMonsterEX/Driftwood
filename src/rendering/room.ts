@@ -100,12 +100,32 @@ export function drawRoom(view:ReturnType<typeof createView>,canvas:HTMLCanvasEle
   const cuts:{y:number,draw:()=>void}[]=[]
   for(const [i,j,b,c] of plan.walls){
     const x=i*32,y=j*32
-    fill(x,y,32*b,32*c,'#3b2224')
-    for(let k=0;k<c;k++)for(let n=0;n<b;n++){
-      stamp('walnut',x+n*32,y+k*32-32)
-      stamp('rail',x+n*32,y+k*32-32)
-    }
-    for(const dx of [0,b*32-13])stamp('upright',x+dx,y+c*32-65)
+    // Thick plaster-and-timber partitions. The physical footprint stays
+    // registered; a cutaway reveals a traveler directly behind the wall.
+    const rank=d.parts.support??0
+    const bottom=y+32*c,top=y-30,width=32*b
+    cuts.push({y:bottom,draw(){
+      ctx.save()
+      if(pivot.y<bottom&&pivot.y>top-8&&pivot.x>=x-9&&pivot.x<=x+width+9)ctx.globalAlpha=.46
+      fill(x+3,y+4,width+4,32*c,'#261c1780')
+      for(let k=0;k<c;k++)for(let n=0;n<b;n++){
+        const u=x+n*32,v=y+k*32-30
+        fill(u,v,32,32,rank<2?'#8c765e':'#c4ad80')
+        for(let j=0;j<10;j++){
+          const tone=(u*13+v*17+j*37)%5
+          fill(u+(j*11)%30,v+(j*7)%29,2,1,['#ab9671','#bd9e72','#8a7155','#a78f6c','#c7b28a'][tone]!)
+        }
+        fill(u,v+24,32,8,'#705238')
+        fill(u,v+24,32,1,'#b59666')
+        fill(u,v+31,32,1,'#3b2b23')
+        if(rank<2)stamp('crack',u,v)
+      }
+      fill(x,top,width,5,'#543926')
+      fill(x+1,top+1,width-2,2,'#c3a278')
+      fill(x,top+5,3,bottom-top-3,'#59402c')
+      fill(x+width-4,top+5,4,bottom-top-3,'#4b3426')
+      ctx.restore()
+    }})
   }
   for(let i=64;i<h;i+=32)for(const x of [-7,w-5])stamp('edge',x,i-10)
   for(let i=0;i<w;i+=32)if(i<w/2-32||i>=w/2+32)stamp('rail',i,h-5)
@@ -169,6 +189,14 @@ export function drawRoom(view:ReturnType<typeof createView>,canvas:HTMLCanvasEle
     }
   }})
   cuts.sort((a,b)=>a.y-b.y).forEach(c=>c.draw())
+  const burst=actor.gear?.work.burst
+  if(burst){
+    const t=burst.age/270
+    ctx.save()
+    ctx.globalAlpha=Math.max(0,1-t)*.7
+    for(let k=0;k<7;k++)fill(Math.round(burst.x+Math.cos(k*2.4)*t*15),Math.round(burst.y+Math.sin(k*2.4)*t*10-t*7),2,2,burst.color)
+    ctx.restore()
+  }
   stamp('step',w/2-32,h-3)
   for(const x of [w/2-43,w/2+30]){
     stamp('jamb',x,h-27)

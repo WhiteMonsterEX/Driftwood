@@ -1,7 +1,9 @@
+import { discoverSurface,interiorSteps } from './restoration'
+import { dependency } from '../data/restoration'
 import { learn } from './fieldbook'
 import { buildings,costs,finishes,furniture,isFurniture,originals,recipes,rooms,waste,
   type Piece,type Room,type Surface,type Litter } from '../data/interior'
-import { isTool,plans } from '../data/reclaim'
+import { isTool } from '../data/reclaim'
 import { give,move,pay,type Pack,type Stack } from '../entities/inventory'
 import { getPiece,invalid,layout } from '../world/interior'
 import type { Progress } from './progress'
@@ -12,10 +14,13 @@ export type Interior={next:number,edits:Record<string,Piece>,stores:Record<strin
 export const homeState=():Interior=>({next:1,edits:{},stores:{},cleared:[],repairs:{},materials:{}})
 export const keyOf=(room:Room,s:Surface|Litter)=>room+'.'+s.key
 export const condition=(d:Progress,r:Room,s:Surface)=>s.shared?d.parts[s.shared]??0:d.inside.repairs[keyOf(r,s)]??0
-export const cost=(s:Surface)=>s.shared?plans[s.shared].cost:costs[s.kind]
+export const cost=(s:Surface,rank=0)=>interiorSteps(s)[rank]?.cost??{}
 export function mend(d:Progress,r:Room,s:Surface){
   const level=condition(d,r,s)
-  if(level>=3||d.pack[d.slot]?.id!=='hammer'||!pay(d.pack,cost(s)))return false
+  const step=interiorSteps(s)[level],needs=s.shared?dependency(s.shared,level):undefined
+  if(d.scene!==r||!step||d.pack[d.slot]?.id!==step.tool||
+    needs&&(d.parts[needs.part]??0)<needs.rank||!pay(d.pack,step.cost))return false
+  discoverSurface(d,r,s)
   if(s.shared)d.parts[s.shared]=level+1
   else d.inside.repairs[keyOf(r,s)]=level+1
   return true

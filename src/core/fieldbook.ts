@@ -1,3 +1,4 @@
+import { experienceAward,experienceLevel,maxExperience,legacyExperience } from '../data/progression'
 import { isMineral,picks,strata,type Mineral } from '../data/minerals'
 import { items,type Id } from '../data/reclaim'
 import { count } from '../entities/inventory'
@@ -33,7 +34,7 @@ export function notebook(){
 }
 export function validBook(b:ReturnType<typeof notebook>){
   const score=(x:number,max:number)=>Number.isInteger(x)&&x>=0&&x<=max
-  return !!b&&Object.keys(traits).every(k=>score(b.xp[k as Trait],30))&&
+  return !!b&&Object.keys(traits).every(k=>score(b.xp[k as Trait],maxExperience))&&
     Object.keys(strata).every(k=>score(b.knowledge[k as Mineral],3))&&
     Array.isArray(b.seen)&&b.seen.length<=80&&b.seen.every(s=>typeof s==='string')&&
     Array.isArray(b.notes)&&b.notes.length<=160&&b.notes.every(n=>typeof n.key==='string'&&typeof n.text==='string'&&Number.isFinite(n.hours))&&
@@ -43,17 +44,23 @@ export function write(d:Progress,key:string,text:string){
   const list=d.book.notes
   if(!list.some(n=>n.key===key))list.push({key,text,hours:d.clock.hours})
 }
-export const level=(d:Progress,k:Trait)=>1+Math.floor(d.book.xp[k]/5)
+export const level=(d:Progress,k:Trait)=>experienceLevel(d.book.xp[k])
+export function upgradeExperience(b:ReturnType<typeof notebook>){
+  if(!b?.xp||!Object.keys(traits).every(k=>Number.isInteger(b.xp[k as Trait])&&b.xp[k as Trait]>=0&&b.xp[k as Trait]<=30))return false
+  for(const k of Object.keys(traits) as Trait[])b.xp[k]=legacyExperience(b.xp[k])
+  return true
+}
 export function learn(d:Progress,kind:Activity,subject='',challenge=1){
   const key=kind+'/'+subject,b=d.book,n=b.practice[key]??0
-  if(n>=5||n&&kind==='descend')return
-  if(b.xp[events[kind][0]]===30&&b.xp[events[kind][1]]===30&&n===0&&b.notes.some(a=>a.key===kind))return
+  const award=experienceAward(n,challenge)
+  if(!award||n&&kind==='descend')return
+  if(b.xp[events[kind][0]]===maxExperience&&b.xp[events[kind][1]]===maxExperience&&n===0&&b.notes.some(a=>a.key===kind))return
   b.practice[key]=n+1
   const [a,c,text]=events[kind]
   if(kind!=='observe')write(d,kind,text)
   for(const k of [a,c]){
     const before=level(d,k)
-    b.xp[k]=Math.min(30,b.xp[k]+(n?1:2)+challenge-1)
+    b.xp[k]=Math.min(maxExperience,b.xp[k]+award)
     if(level(d,k)>before&&[2,4,7].includes(level(d,k))){
       const reflection={
         Strength:'Heavy work comes a little easier to me.',

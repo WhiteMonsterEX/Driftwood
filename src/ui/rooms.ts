@@ -1,3 +1,4 @@
+import { discoverSurface,interiorSteps,billText } from '../core/restoration'
 import { learn,title as itemTitle,examine } from '../core/fieldbook'
 import { fit } from '../core/mining'
 import { minerals,refit,strata } from '../data/minerals'
@@ -39,6 +40,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
   const {close,open,note,dirty,modal}=ui
   const a:Arrangement={list:[],error:'',pose:''}
   let room:Room=d.scene==='outside'?'cottage':d.scene
+  let selectedSurface:Surface|undefined
   let space=indoors(room,[]),locking=false
   function refresh(){
     a.list=layout(d,room)
@@ -50,20 +52,27 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     refresh();ui.belt();ui.save()
   }
   const root=el('app'),content=el('content')
-  el('context').insertAdjacentHTML('beforeend','<button id="house" hidden></button><button id="door" hidden></button>')
+  el('context').insertAdjacentHTML('beforeend','<button id="roomRepair" hidden></button><button id="house" hidden></button><button id="door" hidden></button>')
   root.insertAdjacentHTML('beforeend','<div id="placing" hidden></div><div id="shade"></div>')
-  const door=el('door'),house=el('house'),bar=el('placing')
+  const door=el('door'),house=el('house'),bar=el('placing'),repairButton=el('roomRepair') as HTMLButtonElement
   const outside=()=>d.scene==='outside'
   const byWell=()=>outside()&&near(p,well)<well.range
   const canExit=()=>!outside()&&contains(rooms[room].exit,p)
   const pause=()=>locking||!!a.preview
   function update(){
-    if(d.cave){door.hidden=house.hidden=true;return}
+    if(d.cave){door.hidden=house.hidden=repairButton.hidden=true;return}
     const entry=outside()?entrance(p):undefined
     const label=entry?'Enter '+rooms[entry].title:byWell()?'Well':canExit()?'Go outside':''
     door.hidden=!label||!!a.pose
     if(door.textContent!==label)door.textContent=label
     house.hidden=outside()
+    const step=selectedSurface?interiorSteps(selectedSurface)[condition(d,room,selectedSurface)]:undefined
+    repairButton.hidden=outside()||!selectedSurface||!step||gap(p,pixels(selectedSurface.area))>reachInside
+    if(!repairButton.hidden&&step){
+      const title=step.label+' · '+billText(step.cost)
+      if(repairButton.textContent!==title)repairButton.textContent=title
+      repairButton.disabled=w.tool!==step.tool||w.busy
+    }
     const action=a.pose?'Stand up':rooms[room].title
     if(house.textContent!==action)house.textContent=action
   }
@@ -116,6 +125,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     const target=enter?rooms[enter].arrival:rooms[room].door
     if(!enter&&!w.space.free(target.x,target.y))return note('Doorway obstructed')
     fade(()=>{
+      selectedSurface=undefined
       if(enter)room=enter
       d.scene=enter??'outside'
       Object.assign(p,player(target),{facing:enter?'north':'south'})
@@ -143,22 +153,50 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     modal.scrollTop=0
   }
   function fail(text:string){el('issue').textContent=text}
-  function surface(s:Surface){
+  function fixSurface(s:Surface){
+    if(gap(p,pixels(s.area))>reachInside){note('Walk closer to '+s.title.toLowerCase());return false}
+    discoverSurface(d,room,s)
+    const rank=condition(d,room,s),step=interiorSteps(s)[rank]
+    if(!step){note(s.title+' · Complete');return false}
+    if(!mend(d,room,s)){commit();note(step.label+' · '+billText(step.cost)+' · '+step.tool+' needed');return false}
+    learn(d,'build',s.key)
+    if(s.shared)w.home.layers[s.shared].state=d.parts[s.shared]!
+    commit();note(s.title+' · '+(rank===2?'Complete':interiorSteps(s)[rank+1]!.label+' next'))
+    return true
+  }
+  function swingSurface(s:Surface){
+    if(gap(p,pixels(s.area))>reachInside)return note('Walk closer to '+s.title.toLowerCase())
+    selectedSurface=s
+    discoverSurface(d,room,s);ui.save()
+    const rank=condition(d,room,s),step=interiorSteps(s)[rank],current=room
+    if(!step||w.tool!==step.tool)return note(step?step.label+' · '+billText(step.cost)+' · '+step.tool:'Complete')
+    const [x,y,b,c]=pixels(s.area)
+    const hit={x:Math.max(x,Math.min(x+b,p.x)),y:Math.max(y,Math.min(y+c,p.y-12))}
+    w.startInterior(hit,step.tool,()=>room===current&&condition(d,room,s)===rank&&fixSurface(s))
+    dirty()
+  }
+  function surface(s:Surface,direct=false){
     const rank=condition(d,room,s)
-    detail(s.title,(s.shared?'<p>Shared with the cottage exterior</p>':'')+repairRow(rank,cost(s))+
+    if(gap(p,pixels(s.area))<=reachInside){discoverSurface(d,room,s);ui.save()}
+    if(direct&&rank<3){swingSurface(s);return}
+    detail(s.title,(s.shared?'<p>Shared with the cottage exterior</p>':'')+repairRow(rank,cost(s,rank))+(rank<3?'<p>'+interiorSteps(s)[rank]!.label+'</p>':'')+
       (rank===3&&options(s).length?'<p>Choose finish</p>'+actions(...options(s).map(name=>button(name,'finish-'+name))):''))
     elAction('fix',()=>{
-      if(!mend(d,room,s))return fail('More materials needed')
-      learn(d,'build',s.key)
-      if(s.shared)w.home.layers[s.shared].state=d.parts[s.shared]!
-      commit();surface(s)
+      if(!fixSurface(s))return fail('Check reach, tool, materials and structural dependencies')
+      surface(s)
     })
     for(const name of options(s))elAction('finish-'+name,()=>{
-      if(finish(d,room,s,name)){commit();close();note(s.title+' · '+name)}
+      if(gap(p,pixels(s.area))<=reachInside&&finish(d,room,s,name)){commit();close();note(s.title+' · '+name)}
     })
   }
-  function clear(o:Litter){
+  function clear(o:Litter,direct=false){
     const spec=waste[o.id],blocked=spec.tool&&w.tool!==spec.tool
+    const nearby=gap(p,[o.x*32,o.y*32,32,32])<=reachInside
+    if(direct&&nearby&&!blocked){
+      if(clean(d,room,o)){commit();note('Cleared · '+spec.name)}
+      else note('Make room in your pack')
+      return
+    }
     detail(spec.name,'<p>Recover '+Object.entries(spec.loot).map(([k,n])=>n+' '+items[k as Id].name).join(', ')+'</p>'+
       actions(button(blocked?'Equip '+items[spec.tool!].name:'Clear','clear',!!blocked)))
     elAction('clear',()=>{
@@ -188,8 +226,11 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
   function craftMenu(){
     const recipes=available(d)
     const y=content.querySelector('.recipes')?modal.scrollTop:0
-    detail('Joiner’s bench','<div class="recipes">'+recipes.map(s=>button(ui.icon(s.output)+items[s.output].name+
-      ' × '+s.n+'<small>'+bill(s.cost)+'</small>',s.id)).join('')+'</div>')
+    detail('Joiner’s bench','<div class="recipes">'+recipes.map(s=>{
+      const quantity=Math.min(...Object.entries(s.cost).map(([id,n])=>Math.floor(count(d.pack,id as Id)/n)))
+      return button(ui.icon(s.output)+'<strong>'+items[s.output].name+' × '+s.n+'</strong><small>'+bill(s.cost)+'</small><span class="recipe-quantity">'+(quantity?'Materials for '+quantity:'Missing materials')+'</span>',s.id)
+    }).join('')+'</div>')
+    modal.classList.add('craft-panel')
     modal.scrollTop=y
     for(const s of recipes)elAction(s.id,()=>{
       if(!craft(d,s.id)){
@@ -202,9 +243,18 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     })
   }
   function stand(){a.pose='';dirty()}
-  function piece(q:Piece){
+  function piece(q:Piece,direct=false){
     const spec=furniture[q.id],ready=q.rank===3
     const nearby=gap(p,pixels(area(q)))<=reachInside
+    if(direct&&!ready&&nearby&&w.tool==='hammer'){
+      const rank=q.rank
+      w.startInterior({x:q.x*32+spec.anchor[0],y:q.y*32+spec.anchor[1]},'hammer',()=>{
+        const now=getPiece(d,q.uid)
+        if(now?.rank!==rank||gap(p,pixels(area(q)))>reachInside||!restorePiece(d,q.uid)){note('Check materials and reach');return false}
+        learn(d,'build',q.id);commit();note(items[q.id].name+' · '+(rank===2?'Restored':'Improved'));return true
+      })
+      dirty();return
+    }
     const utilities=[
       spec.capacity?button('Storage','store'):'',
       spec.light&&ready?button(q.on?'Extinguish':'Light','switch'):'',
@@ -267,12 +317,12 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     const entries:{label:string,key:string,dist:number,run:()=>void}[]=[]
     for(const q of a.list){
       const dist=Math.min(gap(aim,offset(q,a.list)),gap(aim,pixels(area(q))))
-      entries.push({key:q.uid,label:ui.icon(q.id)+items[q.id].name,dist,run:()=>piece(q)})
+      entries.push({key:q.uid,label:ui.icon(q.id)+items[q.id].name,dist,run:()=>piece(q,!!at)})
     }
     for(const o of plan.debris)if(!d.inside.cleared.includes(keyOf(room,o)))
-      entries.push({key:'clear-'+o.key,label:'Clear · '+waste[o.id].name,dist:gap(aim,[o.x*32,o.y*32,32,32]),run:()=>clear(o)})
+      entries.push({key:'clear-'+o.key,label:'Clear · '+waste[o.id].name,dist:gap(aim,[o.x*32,o.y*32,32,32]),run:()=>clear(o,!!at)})
     for(const s of plan.surfaces)entries.push({key:'surface-'+s.key,label:s.title+' · '+states[condition(d,room,s)],
-      dist:gap(aim,pixels(s.area)),run:()=>surface(s)})
+      dist:gap(aim,pixels(s.area)),run:()=>surface(s,!!at)})
     entries.sort((a,b)=>a.dist-b.dist)
     if(at&&entries[0]?.dist===0)return entries[0].run()
     open(plan.title)
@@ -330,6 +380,7 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
     if(byWell()&&near(at,well)<43){transition();return true}
     return false
   }
+  repairButton.onclick=()=>{if(selectedSurface)swingSurface(selectedSurface)}
   door.onclick=transition;house.onclick=()=>browse()
   window.addEventListener('keydown',e=>{
     if(d.cave||modal.open||!el('panel').hidden||e.metaKey||e.ctrlKey||e.altKey)return
@@ -340,7 +391,11 @@ export function mountRooms(w:Work,ui:UI,input:ReturnType<typeof controls>,signal
       if(!['KeyE','KeyR'].includes(e.code)||outside()&&(e.code==='KeyR'||!entrance(p)&&!byWell()))return
       if(!e.repeat){
         if(e.code==='KeyE'&&(outside()||canExit())&&!a.pose)transition()
-        else browse()
+        else if(e.code==='KeyE'&&!outside()&&!a.pose&&w.tool==='hammer'){
+          const s=selectedSurface&&condition(d,room,selectedSurface)<3&&gap(p,pixels(selectedSurface.area))<=reachInside?selectedSurface:rooms[room].surfaces.filter(s=>condition(d,room,s)<3&&gap(p,pixels(s.area))<=reachInside)
+            .sort((a,b)=>gap(p,pixels(a.area))-gap(p,pixels(b.area)))[0]
+          if(s)swingSurface(s);else browse()
+        }else browse()
       }
     }
     e.preventDefault();e.stopImmediatePropagation()

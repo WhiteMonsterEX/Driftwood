@@ -38,7 +38,7 @@
 .play #repair:disabled{opacity:.85;border-style:dashed}
 #study{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px}
 #study canvas{width:100%;background:#677056;border-radius:9px;cursor:crosshair}
-#part,#repair{width:100%}
+#part{width:100%}
 #study p{margin:8px 0;color:#e7d2af}
 #cost{flex-wrap:wrap;gap:5px}
 #cost i{width:24px;height:24px}
@@ -72,3 +72,47 @@
   color:var(--paper);background:#152c27e6;border:1px solid #c3a67599;border-radius:9px;padding:6px 10px;pointer-events:none;text-align:center}
 @media(max-width:780px){#soilHint{top:calc(var(--top) + 55px);width:max-content;max-width:90vw}}
 .play:has(#notice:not([hidden]),#panel:not([hidden])) #soilHint{display:none}
+
+/* Shared handcrafted surfaces: walnut edge, brass pinline, leather well.
+   Existing semantic DOM and touch targets remain the interaction contract. */
+.play{--paper:#f5e7c8;--gold:#efca8a;--brass:#c89c60;--wood-edge:#775136;--wood-dark:#2c211c;--leather:#463125}
+.play :is(#menu,#panel,#tree-wind,#geology,#magnify,#belt,#context button,#sheet:not(.folio),#notice,#warning,#placing){
+  color:var(--paper);border:2px solid #9c7549;border-radius:5px;
+  background:repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 5px),linear-gradient(150deg,#514032,#30281f 50%,#2e211b);
+  box-shadow:inset 0 0 0 2px #211812,inset 0 0 0 3px #89644580,0 4px 12px #100c0890;
+}
+.play #belt{padding:5px;gap:5px}
+.play .slot,.play #bag{
+  border-radius:3px;border:1px solid #9c784d;
+  background:linear-gradient(145deg,#372b24,#201b18);box-shadow:inset 1px 2px 4px #0e090963,inset 0 -1px #73513a;
+}
+#app .slot[aria-pressed=true]{background:#5b4830;border:2px solid #e9be79;box-shadow:inset 0 0 8px #c48a3f77}
+.play .slot i{width:84%;height:84%}
+.play #bag{background:linear-gradient(#6f4b2d,#483121);color:#efca8a}
+.play #magnify button[aria-pressed=true]{border-radius:3px;background:#cda465;color:#22170f}
+.play #sheet:not(.folio){padding:16px;width:min(560px,96vw);scrollbar-color:#9e7850 #34271d;scrollbar-width:thin}
+.play #sheet:not(.folio)::backdrop{background:#120f0d66}
+.play #head{border-bottom:1px solid #9c754988;padding-bottom:10px}
+.play #head h2{color:#ebc48d;font-size:24px}
+.play #close{min-width:40px;min-height:40px;background:#493125;border:1px solid #aa855c;border-radius:3px;color:#ffe4b5}
+.play :is(.actions button,.houseList button,.recipes button,#repair,#panel button,#tree-wind button,#geology button){
+  background:linear-gradient(135deg,#5b4531,#3d3125);border:1px solid #a17c50;border-radius:3px;color:#f0e0bb;
+}
+.play :is(.actions button,.houseList button,.recipes button,#repair):hover{border-color:#f1cd91}
+.play :is(.actions button,.houseList button,.recipes button,#repair):disabled{opacity:.55}
+.play #repair:not(:disabled),.play #split[aria-pressed=true]{background:#b99155;color:#241c12}
+.play #inspect{font-size:13px}
+.pack-heading{display:flex;justify-content:space-between;color:#cfb17a;font:600 12px system-ui;margin:3px 0 8px}
+#inventory{gap:5px}
+#info{background:#261d17a6;border:1px solid #9d784d77;padding:10px;border-radius:3px;min-height:75px}
+.play .recipes{grid-template-columns:1fr;gap:8px}
+.play .recipes button{padding:10px;display:grid;grid-template-columns:40px 1fr;align-items:center;gap:5px}
+.play .recipes button>i{grid-row:span 3;margin:0;width:36px;height:36px}
+.play .recipes button small{grid-column:2;margin:0}
+.recipe-quantity{grid-column:2;font-size:11px;color:#ccb38b}
+.play #sheet:has(.bins) .bins{padding:5px;background:#241b16a6;border:1px solid #86643c66}
+.play #sheet:has(.bins) p{margin:8px 0 5px}
+.play #context button{white-space:normal}
+.folio nav{flex-wrap:wrap}
+.folio nav button{min-width:0}
+@media(max-width:470px){.play #sheet:not(.folio){padding:10px}.play #head h2{font-size:21px}.play .slot b{font-size:11px}}

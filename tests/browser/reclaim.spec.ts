@@ -45,7 +45,7 @@ test('empty shore to restored steps, felling, clearing and reloading',async({pag
   await expect(p.locator('#repair')).toBeEnabled()
   await p.click('#repair')
   await expect.poll(async()=>(await progress(p)).parts.steps).toBe(1)
-  expect((await progress(p)).pack[1]?.n).toBe(3)
+  expect((await progress(p)).pack[1]?.n).toBe(6)
   await p.keyboard.press('1')
   await expect(p.locator('#hotbar [data-slot="0"]')).toHaveAttribute('aria-pressed','true')
   await expect(p.locator(game)).toHaveAttribute('data-working','false')
@@ -75,7 +75,7 @@ test('empty shore to restored steps, felling, clearing and reloading',async({pag
   await place(p,2056,1896)
   await place(p,1872,1992)
   await p.keyboard.press('r')
-  await expect(p.locator('#study')).toContainText('Damaged → Rough repair')
+  await expect(p.locator('#notice')).toContainText('Reinforce stringers')
 })
 test('touch collection, stack management, canceled reset and a fresh start',async({browser})=>{
   const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}})

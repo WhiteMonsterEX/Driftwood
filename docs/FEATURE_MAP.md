@@ -1,4 +1,4 @@
-# Feature and test dependency map · v0.0.13
+# Feature and test dependency map · v0.0.14 candidate
 
 Start here, then read the named implementation and its direct dependencies.
 Paths in the table are relative to src/ unless stated otherwise. This is a
@@ -13,13 +13,13 @@ names are relative to tests/unit/ (`*.test.ts`) and tests/browser/
 | Woodland, shadows, wind | world/woodland.ts, rendering/woodland.ts, rendering/boughs.ts, rendering/canopy.ts, rendering/shadows.ts | data/woodland.ts, data/living.ts, effects/weather.ts, traversal | woodland, boughs, canopy, living / grass, living, play / woodland |
 | Coast, water, traversal | world/coast.ts, world/littoral.ts, world/traversal.ts, rendering/surf.ts, effects/water.ts | player, spatial, terrain, explore | coast, player / play, grass / coast |
 | Character, movement, controls | core/explore.ts, entities/player.ts, input/player.ts, data/player.ts, rendering/traveler.ts, ui/play.ts | traversal, camera, canopy, rooms, progress | player, canopy, render / play, interior, cavern / player |
-| Homestead, harvesting, repairs | world/homestead.ts, world/harvest.ts, world/restore.ts, core/work.ts, data/reclaim.ts, ui/work.ts | inventory, progress, traversal, property art | homestead, reclaim / reclaim, play / homestead, items |
+| Homestead, harvesting, repairs | world/homestead.ts, world/harvest.ts, world/restore.ts, core/work.ts, core/restoration.ts, data/restoration.ts, data/reclaim.ts, ui/work.ts | inventory, progress, traversal, property art | homestead, reclaim, restoration / reclaim, play / homestead, items |
 | Interiors, storage, crafting | core/house.ts, world/interior.ts, data/interior.ts, rendering/room.ts, ui/rooms.ts | work, inventory, progress, fieldbook | interior, reclaim / interior, mining / interior, items |
 | Agriculture | core/garden.ts, world/farm.ts, data/agriculture.ts, rendering/farm.ts | work, clock, inventory, progress, rooms | farm / farm / farm |
 | Time, lighting, ambient effects | world/clock.ts, data/living.ts, effects/weather.ts, effects/light.ts, effects/grass.ts, effects/life.ts, ui/conditions.ts | explore, boughs, farm, cavern | living, boughs / living, play / as affected |
 | Cavern environment, visibility | world/cavern.ts, world/sight.ts, world/flight.ts, rendering/cavern.ts, rendering/karst.ts, rendering/karstWorker.ts, rendering/dripstone.ts, ui/caveControls.ts | explore, traversal, water effects, mining, lighting | cavern, player / cavern, mining / as affected |
 | Mining and tool refitting | core/mining.ts, data/minerals.ts, rendering/minerals.ts | work, fieldbook, progress, inventory, rooms, cavern | mining, reclaim / mining, cavern / items |
-| Journal, discovery, proficiency | core/fieldbook.ts, ui/fieldbook.ts | mining, house, garden, work, progress | mining, farm, interior / mining, farm, interior / items |
+| Journal, discovery, proficiency | core/fieldbook.ts, data/progression.ts, ui/fieldbook.ts | mining, house, garden, work, progress | mining, farm, interior, progression, restoration / mining, farm, interior / items |
 | Inventory and save migration | entities/inventory.ts, core/progress.ts, data/reclaim.ts | house, garden, mining, fieldbook, clock, work | reclaim, interior, farm, mining, living / reclaim, interior, farm, mining / items |
 
 ## Shared boundaries

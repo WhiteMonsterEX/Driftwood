@@ -1,5 +1,12 @@
 # Change log
 
+## v0.0.14 · Rebuilding Home (candidate)
+
+Stage-specific construction, direct physical interactions, journal project
+records, modular architectural art, native inventory icons, walnut and
+leather interface, original directional traveler and slower progression.
+Save schema v6 preserves existing part ranks, item IDs and earned levels.
+
 ## v0.0.13.1 · Development Efficiency (documentation only)
 
 Feature/test navigation map, permanent scoped-inspection and incremental

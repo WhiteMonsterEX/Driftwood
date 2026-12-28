@@ -170,6 +170,7 @@ export function explore(scene:Phaser.Scene,world:Woodland,view:ReturnType<typeof
     const stamp=label(Math.floor((clock.hours+pending*24/cfg.day)/24)*24+sky.light.h)
     if(display.textContent!==stamp)display.textContent=stamp
     if((room==='outside'||room==='cavern'&&activeTime)&&work.tick(Math.min(100,delta)))dirty=true
+    if(room!=='outside'&&room!=='cavern'&&work.tickInterior(Math.min(100,delta)))dirty=true
     ui.flush()
     since+=delta
     if(moving&&(!p.speed||since>3000)){ui.save();since=0}

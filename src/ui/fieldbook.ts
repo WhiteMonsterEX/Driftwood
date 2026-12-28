@@ -1,10 +1,13 @@
 import './fieldbook.css'
+import { projects,billText } from '../core/restoration'
+import { dependency } from '../data/restoration'
+import { parts,type Part } from '../world/homestead'
 import { level,traits,type Trait } from '../core/fieldbook'
 import type { Progress } from '../core/progress'
 import { minerals,strata,type Mineral } from '../data/minerals'
 import { label } from '../world/clock'
 
-const pages=['Diary','Attributes','Field notes','Questions']
+const pages=['Diary','Attributes','Field notes','Questions','Restoration']
 const safe=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const engraving=`<svg class="etch" viewBox="0 0 300 62" aria-hidden="true">
  <path d="M4 49q63-7 78-5l48-5 14-4 15 1 22-6 65 5 26 10 21 1M8 52h134l34-2h110M43 56h79m63-1h53M105 60h59"/>
@@ -42,6 +45,14 @@ export function fieldbook(d:Progress,modal:HTMLDialogElement,open:(title:string)
         const value=level(d,k)
         return '<section><strong>'+k+' · '+value+'</strong><small> '+(value<2?'Beginning':value<4?'Practiced':'Seasoned')+'</small><p>'+traits[k]+'</p></section>'
       }).join(''))
+    }else if(tab===4){
+      for(const p of projects(d)){
+        const needs=p.key.startsWith('exterior/')?dependency(p.key.slice(9) as Part,p.rank):undefined
+        leaves.push('<h3>'+safe(p.title)+'</h3><p>'+safe(p.observation)+'</p><p>'+p.rank+' / 3 stages complete</p>'+
+          p.steps.map((step,i)=>'<section><strong>'+(i<p.rank?'✓ ':i===p.rank?'Next · ':'')+safe(step.label)+'</strong><p>'+safe(billText(step.cost))+' · '+step.tool+'</p></section>').join('')+
+          (needs?'<p>Requires '+(needs.rank===3?'restored ':'stable ')+parts[needs.part].toLowerCase()+'.</p>':''))
+      }
+      if(!leaves.length)leaves.push(engraving+'<p>Inspect a damaged part at the cottage or workshop to begin my restoration plans.</p>')
     }else{
       for(const k of minerals){
         const stage=b.knowledge[k],s=strata[k]

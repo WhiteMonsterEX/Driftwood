@@ -10,10 +10,12 @@ import type { traversal } from '../world/traversal'
 import type { Position } from '../world/spatial'
 import { anchor,parts,type Part,type Home } from '../world/homestead'
 import { aim,change,near,reachable,yardTargets,type Target } from '../world/harvest'
+import { construction } from '../data/restoration'
+import { discoverExterior } from './restoration'
 import { checkRepair,repair,worksite } from '../world/restore'
 import { selected,type Progress } from './progress'
 
-type Strike={target:Target,tool:Tool,age:number,landed:boolean,part?:Part,rank?:number}
+type Strike={target:Target,tool:Tool,age:number,landed:boolean,part?:Part,rank?:number,inside?:()=>boolean}
 type Fall={target:Target,age:number,side:number}
 type Burst=Position & {age:number,color:string}
 export class Work{
@@ -40,6 +42,7 @@ export class Work{
     }
     for(const [id,state] of Object.entries(data.changes))change(world,space,id,state)
     for(const id of Object.keys(data.parts) as Part[])home.layers[id].state=data.parts[id]!
+    for(const id of Object.keys(data.restoration.finishes) as Part[])home.layers[id].material=data.restoration.finishes[id]!
   }
   get tool(){const id=selected(this.data);return isTool(id)?id:undefined}
   get busy(){return !!(this.strike||this.falling||this.garden.motion)}
@@ -72,12 +75,39 @@ export class Work{
     this.p.facing=Math.abs(dx)>Math.abs(dy)?dx<0?'west':'east':dy<0?'north':'south'
   }
   startRepair(part:Part){
-    if(this.busy||checkRepair(this.data,this.p,part))return
-    const tool:Tool=part==='ivy'?'sickle':'hammer'
+    if(this.busy||this.data.scene!=='outside'||this.data.cave)return
+    discoverExterior(this.data,part)
+    this.changed=true
+    const reason=checkRepair(this.data,this.p,part)
+    if(reason)return this.tell(reason)
+    const tool=construction[part][this.data.parts[part]??0]!.tool
     const target={...worksite(part),key:part,tool,hits:1,name:parts[part],yield:{}}
     this.p.facing='north'
     this.strike={target,tool,age:0,landed:false,part,rank:this.data.parts[part]??0}
     this.held=false
+  }
+  startInterior(target:Position,tool:Tool,apply:()=>boolean){
+    if(this.busy||this.data.scene==='outside'||this.data.cave||this.tool!==tool)return false
+    this.face(target);this.held=false
+    this.strike={target:{...target,key:'interior',tool,hits:1,name:'Repair',yield:{}},tool,age:0,landed:false,inside:apply}
+    return true
+  }
+  tickInterior(dt:number){
+    const s=this.strike
+    const active=!!(s||this.burst)
+    if(this.burst&&(this.burst.age+=dt)>270)this.burst=undefined
+    if(!s?.inside)return active
+    s.age+=dt
+    const spec=swing[s.tool]
+    if(!s.landed&&s.age>=spec.duration*spec.impact){
+      s.landed=true
+      if(this.tool===s.tool&&s.inside()){
+        this.burst={x:s.target.x,y:s.target.y-5,age:0,color:'#c3a477'}
+        this.changed=true
+      }
+    }
+    if(s.age>=spec.duration+spec.cooldown)this.strike=undefined
+    return active
   }
   private scatter(t:Target,cost:Cost){
     for(const [id,n] of Object.entries(cost)){
@@ -114,7 +144,7 @@ export class Work{
     if(part){
       if(!repair(this.data,this.home,this.p,part,s.rank!))return
       learn(this.data,"build",part)
-      this.tell(parts[part]+' · '+(this.data.parts[part]===3?'Complete':'Improved'))
+      this.tell(parts[part]+' · '+(this.data.parts[part]===3?'Complete':construction[part][this.data.parts[part]!]!.label+' next'))
       if(part==='ivy')this.scatter(t,{fiber:3})
     }else{
       const n=(this.data.hits[t.key]??0)+1

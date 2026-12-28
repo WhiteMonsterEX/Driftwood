@@ -10,8 +10,8 @@ plates = {}
 rand = Random(1094)
 pick, rn = rand.choice, rand.randint
 ink = '291d22'
-oak = '422629 683a2b 935131 b8723e e19b55 f4c37a'.split()
-ash = '30202a 4a3030 663e31 8b5335 b36d3a df9a50'.split()
+oak = '392a24 674831 8d603e b18453 c8a36e e3c38e'.split()
+ash = '2b2523 443627 654c38 886544 ab8757 c5a675'.split()
 tin = '26202b 40333a 655355 93817a bca58a ebcd98'.split()
 gold = '41242a 7f4027 a55426 dc8b30 fbc554 fff2a8'.split()
 red = '381f2b 632832 913739 b64f3f d8764b f3ae66'.split()
@@ -45,6 +45,11 @@ def panel(x,y,w,h,p=oak,grain=False):
         for _ in range(w*h//18):
             a,b=rn(x+2,x+w-3),rn(y+2,y+h-3)
             box(a,b,min(w//2,x+w-a-2,rn(1,6)),1,pick(p[2:5]))
+    if grain and w>=10 and h>=9:
+        for a in range(x+3,x+w-3,7):
+            b=y+2+(a*13+y)%max(1,h-5)
+            box(a,b,2,1,p[2])
+            box(a+1,b+1,3,1,p[4])
     if w>=9 and h>=7:
         box(x+w-3,y+2,1,h-4,p[2])
         box(x+2,y+h-3,w-4,1,p[2])
@@ -81,10 +86,10 @@ def speck(x,y,w,h,n,colors):
         box(x+rn(0,w-1),y+rn(0,h-1),pick([1,1,2]),1,pick(colors))
 
 def surfaces():
-    floors={'honey':('78432c','925735','ac6a3b','cb8950'),
-            'chestnut':('502f2b','6d392c','84492e','ad6340'),
-            'slate':('3d3639','504948','645b53','898070'),
-            'limestone':('63534a','877461','a08d73','c4ad87')}
+    floors={'honey':('493529','73543a','98774d','b69a70'),
+            'chestnut':('42312a','604536','805e45','a57e59'),
+            'slate':('383837','51514c','67645a','8b8575'),
+            'limestone':('655d50','8b8069','a6977d','c4b394')}
     for name,p in floors.items():
         stone=name in ['slate','limestone']
         for v in range(6):
@@ -99,6 +104,11 @@ def surfaces():
                 box(0,y+h-2,32,1,p[1])
                 for _ in range(9):
                     box(rn(0,31),y+rn(1,h-3),rn(1,3 if stone else 12),1,pick([p[col],p[col],p[1],p[2]]))
+                for x in range(2,30,5):
+                    if stone:
+                        box(x,y+rn(2,h-4),2,1,pick([p[1],p[3]]))
+                    elif rn(0,2)==0:
+                        box(x,y+rn(2,h-3),rn(2,5),1,p[1])
                 if stone or rn(0,2)==1:
                     x=(row*16+rn(-4,4)+7)%32
                     box(x,y,1,h,p[0])
@@ -109,7 +119,7 @@ def surfaces():
                     else:
                         box(x-2,y+2,1,1,p[0])
                         box(x+3,y+5,1,1,p[0])
-    for name,col,trim in [('lime','ceab79',oak),('sage','85957b',ash),('cedar',None,oak),('walnut',None,ash)]:
+    for name,col,trim in [('lime','bdad8c',oak),('sage','7c8b70',ash),('cedar',None,oak),('walnut',None,ash)]:
         start(name,32,64)
         box(0,0,32,64,col or ink)
         if col:

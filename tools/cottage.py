@@ -8,10 +8,10 @@ INK = '#2b231e'
 GAP = '#211d1a'
 OAK = '#99683d'
 TRIM = ['#c7a675','#eee0b8','#92533a','#47705d']
-WALL = ['#d5b885','#a47849','#e3d2ac','#a55b44']
+WALL = ['#ad9069','#a47849','#e3d2ac','#a55b44']
 DOOR = ['#745336','#546a43','#557275','#95462d']
 SHADE = ['#708254','#385843','#52696d','#9e503b']
-ROOF = ['#706055','#565560','#938875']
+ROOF = ['#625e58','#565560','#938875']
 PARTS = ['support','foundation','frame','west','east','trim','rafters',
          'deck','shingles','chimney','door','left','right','shutterL','shutterR','floor',
          'posts','rail','steps','stains','ivy']
@@ -61,10 +61,16 @@ def paint(part, state, m):
                 line((a,y+j+1,b,y+j+1),tone(base,v+44))
                 box((a,y+j+2,b,y+j+4),tone(base,v))
                 dot((a+1,y+j+2),tone(base,v+28))
+        # Irregular rising mortar faces and weathered stone pores.
+        for _ in range(w*h//20):
+            a,b=r(x+1,x+w-2),r(y+2,y+h-2)
+            pixel=im.getpixel((a,b))
+            if pixel[3] and pixel[:3]!=ImageColor.getrgb(INK):
+                dot((a,b),tuple(max(0,min(255,c+r(-13,9))) for c in pixel[:3]))
         if wear>=2: line((x+w//2,y+2,x+w//2-2,y+7,x+w//2+2,y+10,x+w//2,y+15),INK)
 
     def lost(x,y):
-        return any(((x-a)/b)**2+((y-c)/d)**2 < (1 if not state else .45)+.33*sin(x+y)+.16*sin(x*.8)
+        return any(((x-a)/b)**2+((y-c)/d)**2 < (1 if not state else 1.32)+.33*sin(x+y)+.16*sin(x*.8)
                    for a,b,c,d in [(78,20,47,14),(165,21,68,13),(49,9,80,7)])
 
     def runner(points, density=3):
@@ -118,7 +124,11 @@ def paint(part, state, m):
         pen.polygon([(199,68),(206,21),(219,76),(219,155),(199,170)],INK)
         box((14,88,201,145),'#392c22')
         pen.polygon([(12,90),(39,54),(68,90)],'#644733')
-        for x in range(14,201,16): plank(x,88,6,60,OAK,-43,True)
+        for i,x in enumerate(range(14,201,16)):
+            if state==1 and i in (2,7):continue
+            plank(x,88,6,60,OAK,-43+(state*7),True)
+            if state==0 and i in (2,7):line((x,123,x+4,131,x,139),GAP,3)
+            if state==2 and i in (2,7):plank(x-2,111,9,15,OAK,-7,True)
         for x in [16,49,148]: line((x,128,x+37,93),'#755036',4)
         for y in (97,139): plank(13,y,190,7,OAK,-32)
     elif part in ('west','east'):
@@ -203,9 +213,13 @@ def paint(part, state, m):
         if wear>=2: line((186,8,184,12,186,16,184,20),GAP)
     elif part=='rafters':
         box((40,22,203,98),GAP)
-        for y in range(27,98,17): plank(40,y,164,4,OAK,-47)
+        for y in range(27,98,17): plank(40,y,164,4,OAK,-47+state*7)
         for i in range(40,190,48): line((i,24,i+26,73),'#3c2e27',3)
-        for x in range(43,204,13): plank(x,20,4,80,OAK,-25,True)
+        for x in range(43,204,13):
+            if state==1 and x in (69,147):continue
+            plank(x,20,4,80,OAK,-25+state*5,True)
+            if not state and x in (69,147):line((x,45,x+4,54),GAP,3)
+            if state==2 and x in (69,147):plank(x-1,45,7,12,OAK,6,True)
         for x in (50,71,152,167): line((x,59,x+14,56),'#9f693c',2)
         for i in range(10): line((10+i*3,85-4*i,39,59-4*i),'#554433',5)
     elif part=='deck':
@@ -215,7 +229,7 @@ def paint(part, state, m):
         for y in range(22,99,6):
             for x in range(39,204):
                 if state>=2 or not lost(x,y):
-                    line((x,y,x,y+5),tone(OAK,-34+r(-9,6)))
+                    line((x,y,x,y+5),tone(OAK,-34+state*5+r(-9,6)))
                     dot((x,y+5),INK)
     elif part=='shingles':
         # Roof return sits behind the face. The projecting lower pitch
@@ -287,6 +301,34 @@ def paint(part, state, m):
         if state==2:
             for x,y,w in [(63,39,32),(144,62,39)]:
                 for k in range(3): plank(x+r(-4,4),y+5*k,w,6,OAK,r(-4,15))
+        # A projecting front-facing gable frames the porch entrance.
+        # Native tile orthogonal construction; only the roof surface changes
+        # with covering work. Its timber plate and weathered edges stay aligned.
+        peak=(111,49)
+        pen.polygon([(70,100),peak,(153,100)],'#2e2924')
+        pen.polygon([(76,98),(111,56),(146,98)],tone(OAK,-17-wear*6))
+        for y in range(63,98,5):
+            inset=max(0,round((98-y)*.81))
+            a,b=76+inset,146-inset
+            if b<=a: continue
+            line((a,y,b,y),tone(OAK,-46-wear*5))
+            for x in range(a,b,5):
+                dot((x,y+1),tone(OAK,r(-15,20)-wear*6))
+        # Decorative structural framing around a small loft vent.
+        box((105,77,118,95),INK)
+        for j in range(79,94,3):
+            line((107,j,116,j),tone(OAK,-33-wear*4))
+            line((107,j+1,116,j+1),tone(OAK,10-wear*9))
+        line((72,100,111,51,151,100),INK,9)
+        line((73,97,111,51,150,97),tone(ROOF[m],-8-wear*6),6)
+        line((74,95,111,50,149,95),tone(ROOF[m],34-wear*4),2)
+        line((76,100,111,57,146,100),tone(TRIM[0],-17-wear*10),2)
+        if state<2:
+            for x,y in [(86,82),(123,73),(141,94)]:
+                box((x,y,x+3,y+4),GAP)
+        if state==2:
+            line((94,74,99,81),tone(OAK,32),3)
+        plank(77,98,69,5,TRIM[0],-29-wear*8)
     elif part=='door':
         box((94,103,130,148),GAP)
         line((95,109,95,145),tone(TRIM[0],-44))
@@ -387,6 +429,15 @@ def paint(part, state, m):
                     line((x+3,116,x+3+d*10,104),INK,5)
                     line((x+3,116,x+3+d*10,104),tone(TRIM[0],-12*wear),3)
             line((x,156,x+6,156),tone(TRIM[0],20-wear*8),2)
+            if state==0 and x in (34,199):
+                line((x+2,141,x+4,148,x+1,154),GAP,3)
+            elif state==1:
+                plank(x-1,140,9,9,TRIM[0],-42)
+            elif state>=2:
+                plank(x-1,145,9,8,TRIM[0],-12 if state==3 else -32)
+            if state==3:
+                dot((x+2,148),'#d2ba88')
+                dot((x+4,148),'#4d3d2d')
     elif part=='rail':
         for x in (207,212,216):
             plank(x,343-x,3,20,TRIM[m],-55,True)
@@ -463,4 +514,77 @@ def paint(part, state, m):
             if red<53:v//=3
             # Group values into repeatable pigment steps instead of near-duplicates.
             dot((x,y),tuple(max(0,min(255,(c+v+3)//7*7)) for c in (red,g,b)))
+    return im
+
+
+def workshop(part, state):
+    """Original, registered 88×92 workshop layers; north roof, south door."""
+    im = Image.new('RGBA',(88,92))
+    d=ImageDraw.Draw(im)
+    rng=Random(401)
+    wear=3-state
+    def rect(x,y,w,h,c):
+        d.rectangle((x,y,x+w-1,y+h-1),c)
+    def plank(x,y,w,h,c,vertical=False):
+        rect(x,y,w,h,INK)
+        rect(x+1,y+1,w-2,h-2,tone(c,-wear*9))
+        d.line((x+1,y+h-2,x+1,y+1,x+w-2,y+1),tone(c,21-wear*8))
+        for _ in range(w*h//16):
+            a,b=rng.randrange(x+1,x+w-1),rng.randrange(y+1,y+h-1)
+            d.line((a,b,a if vertical else min(x+w-2,a+3),min(y+h-2,b+3) if vertical else b),tone(c,rng.randint(-32,24)-wear*9))
+    if part=='shell':
+        d.polygon([(8,43),(72,43),(84,35),(84,75),(72,86),(8,86)],INK)
+        for y in range(43,78,6):
+            for x in range(8,72,16):
+                if state==0 and rng.random()<.18: continue
+                plank(x,y,16,6,'#a67c50')
+            d.line((73,y,82,y-9),tone('#80623f',-20-wear*10),4)
+        for x in (8,35,65):
+            plank(x,42,7,40,'#987048',True)
+        for x in range(7,72,12):
+            rect(x,78,11,8,tone('#8f8170',rng.randint(-22,12)-wear*7))
+            rect(x,78,11,1,'#b29d81')
+        rect(14,50,17,19,INK);rect(16,52,13,15,'#384744')
+        d.line((17,57,27,52), '#718f83')
+        if state<2:d.line((17,52,24,60,19,67),INK,2)
+        else:d.line((22,52,22,67),'#906d4b',2)
+        if state==0:
+            for x,y in [(11,72),(69,65),(79,56),(8,79)]:
+                for _ in range(13):
+                    u,v=x+rng.randint(-4,5),y+rng.randint(-5,4)
+                    rect(u,v,2,2,rng.choice(['#32441d','#586b2d','#7d833b']))
+    elif part=='roof':
+        d.polygon([(3,44),(27,11),(72,11),(86,35),(75,47),(6,47)],INK)
+        for y in range(12,44,6):
+            a=max(5,27-(y-12)*2//3)
+            b=min(83,72+(y-12)//3)
+            for x in range(a,b,8):
+                if state<2 and (17<x<37 and y<29 or 56<x<70 and 24<y<38):
+                    if state==0 and rng.random()<.5:continue
+                    plank(x,y,min(8,b-x)+1,5,'#806043')
+                else:
+                    v=rng.randint(-15,15)-wear*7
+                    rect(x,y,min(8,b-x),6,tone('#69645a',v))
+                    rect(x,y+4,min(8,b-x),1,tone('#69645a',v+26))
+                    rect(x,y+5,min(8,b-x),1,INK)
+        d.line((4,44,27,11,72,11,85,35),tone('#a79677',-wear*8),2)
+        plank(5,43,71,6,'#90653e')
+        if state==2:
+            plank(24,23,19,6,'#ae8957')
+        if state==0:
+            for x,y in [(12,37),(21,25),(72,35)]:
+                for _ in range(12):
+                    rect(x+rng.randint(-5,5),y+rng.randint(-4,4),2,2,rng.choice(['#364822','#626f32','#929447']))
+    elif part=='entry':
+        rect(38,48,26,34,INK)
+        plank(38,48,5,34,'#a37b4a',True)
+        plank(59,48,5,34,'#a37b4a',True)
+        plank(39,48,24,5,'#a37b4a')
+        for x in range(43,59,4):
+            if state==0 and x in (47,55): continue
+            plank(x,53,4,27,'#765537',True)
+        if state:plank(43,62,16,4,'#997043')
+        if state>=2:rect(54,66,2,3,'#e0b469')
+        plank(39,80,25,5,'#97734e')
+        plank(35,85,32,4,'#81603e')
     return im
