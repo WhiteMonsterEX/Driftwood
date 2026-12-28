@@ -1,6 +1,6 @@
 # Driftwood development state
 
-## v0.0.14.1 · Rebuilding Home: Cottage · in progress
+## v0.0.14.1 · Rebuilding Home: Cottage · local validation complete
 
 - Recovery: ecb692b (immutable tag v0.0.14). Work checkpoint 9f1ca8b restores
   v0.0.13 runtime and visual baseline plus 0c4db91 efficiency standards.
@@ -12,10 +12,23 @@
   Approved baseline assets restored byte-for-byte; new atlases are separate.
 - Verification: targeted 43 unit checks passed, first desktop/touch visual
   preview (2/2) passed at all zooms; partition depth refined afterward.
-  Full run strict types, lint, 98 unit and 28 asset tests passed; browser
-  gate in progress. No physical-device review claimed.
-- Next: complete browser gate, inspect final daylight renders, stage via
-  release branch only. Stop for owner approval; no main/develop promotion.
+  Full run strict types, lint, 98 unit and 28 asset tests, asset validation
+  and production build passed. Browser suite: 40/42 in the first 7.5-minute
+  run; two failures resolved by isolated retests (2/2). Legacy sleep fixture
+  now verifies safe arrival and moves to the new bedroom. Mining touch
+  assertions completed but its trace teardown collided with a concurrent
+  retest; isolated rerun passed. Use distinct --output dirs for concurrent
+  tests. All 42 browser checks passed across the runs.
+- Final desktop/touch renders inspected at 1–4×, rank 0/1/3; corrected
+  flat partition presentation with continuous timber panels and caps.
+  Comparison saves are seeded fixtures, not personal saves; no physical
+  device test claimed. Candidate art requires owner review.
+- Remote recovery checkpoint: work/cottage-redesign at 9858404; main,
+  develop and v0.0.14 verified unchanged at ecb692b. Local candidate
+  05cfd04 plus 7f96abb fixture correction. Only the release branch
+  will stage the tested site; no main/develop promotion.
+- Next: GitHub Actions mandatory validation and release staging. Await
+  owner visual approval after staging.
 - Reasoning: High for art and migration, Medium targeted implementation
   and QA, Light for routine Git/documentation operations.
 

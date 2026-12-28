@@ -1,5 +1,5 @@
 import { expect,test } from '@playwright/test'
-import { originals } from '../../src/data/interior'
+import { originals,rooms } from '../../src/data/interior'
 import { fresh,type Progress } from '../../src/core/progress'
 import { plot } from '../../src/world/farm'
 const db='driftwood.walk.42'
@@ -15,7 +15,12 @@ test('upgrade once, sleep voluntarily and resume at the saved time with the gard
     return JSON.parse(localStorage[db])
   },db)
   await p.goto('./?playtest')
-  await p.locator('canvas[data-station]').waitFor()
+  const canvas=p.locator('canvas[data-station]')
+  await canvas.waitFor()
+  expect((await save()).position).toEqual(rooms.cottage.arrival)
+  // Migration lands at the new doorway; move to the redesigned bedroom.
+  await p.evaluate(detail=>dispatchEvent(new CustomEvent('playtest',{detail})),{x:407,y:153})
+  await expect(canvas).toHaveAttribute('data-player',/^407[.]000,153[.]000,/)
   await p.click('#house')
   await p.click('[data-room="cottage-bed"]')
   const before=await save()
