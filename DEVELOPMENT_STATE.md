@@ -1,11 +1,11 @@
 # Driftwood development state
 
-## v0.0.14 · Rebuilding Home · validated staging · 2026-12-28
+## v0.0.14 · Rebuilding Home · deployed · 2026-12-28
 
 Base documentation: 0c4db91; stable runtime recovery: c5038dd (v0.0.13).
 Work branch: work/rebuilding-home-014. The six approved concept sheets
 passed their supplied SHA-256 manifest outside the checkout; originals
-remain private. No deployment authorized.
+remain private. Owner approved promotion after validated staging.
 
 ### Phase A — first implementation checkpoint (High reasoning)
 - Stage-specific cottage and interior construction plans, direct component
@@ -60,8 +60,11 @@ remain private. No deployment authorized.
   52342445464 completed validation and staging successfully. Tested
   static commit ecb692b on release/v0.0.14; main remains c5038dd and
   v0.0.13 recovery tag verified. Deploy and tag jobs skipped.
-  Await explicit owner review; no promotion authorized. This checkpoint
-  lives on the work branch to avoid re-running the validated staging build.
+  Owner approved release. Main and develop advanced to ecb692b; v0.0.14
+  tag points to that exact commit. Workflow 52345784159 passed validation,
+  tag, Pages deployment and live byte-for-byte verification. Previous
+  recovery tag v0.0.13 remains c5038dd. This final checkpoint lives on the
+  work branch to avoid another deployment; no gameplay changes made.
 
 ## v0.0.13.1 · Development Efficiency · 2026-12-24
 
